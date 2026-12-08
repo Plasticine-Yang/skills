@@ -1,5 +1,11 @@
 # plasticine-skills
 
+## 1.0.1
+
+### Patch Changes
+
+- [#29](https://github.com/Plasticine-Yang/skills/pull/29) [`a48109a`](https://github.com/Plasticine-Yang/skills/commit/a48109acd09b7a8af3d7ad0b2c1ba379b607aa63) Thanks [@Plasticine-Yang](https://github.com/Plasticine-Yang)! - plasticine-design 在反塑料味与静态检查中新增杜绝原生矩形 focus 边框规则
+
 ## 1.0.0
 
 ### Major Changes
