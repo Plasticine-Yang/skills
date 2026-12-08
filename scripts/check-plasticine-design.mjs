@@ -22,7 +22,7 @@ export async function checkPlasticineDesign(skillDir) {
     const result = spawnSync(process.execPath, [join(skillLink, relScript), ...args], {
       cwd: sandbox,
       encoding: 'utf8',
-      timeout: 30_000,
+      timeout: 60_000,
     });
     assert(!result.error, result.error?.message);
     assert.equal(

@@ -234,13 +234,26 @@ async function launchChromium(browserPath, profileDir) {
     '--no-first-run',
     '--no-default-browser-check',
     '--disable-background-networking',
+    '--disable-background-timer-throttling',
+    '--disable-backgrounding-occluded-windows',
+    '--disable-breakpad',
+    '--disable-crash-reporter',
+    '--disable-dev-shm-usage',
     '--disable-extensions',
+    '--disable-renderer-backgrounding',
     '--disable-sync',
+    '--disable-features=Translate,MediaRouter,OptimizationHints,DeviceBoundSessions',
+    '--force-color-profile=srgb',
     '--metrics-recording-only',
     '--mute-audio',
     '--hide-scrollbars',
-    'about:blank',
+    '--password-store=basic',
+    '--use-mock-keychain',
   ];
+  if (process.env.CI && platform() === 'linux') {
+    args.push('--no-sandbox', '--disable-setuid-sandbox');
+  }
+  args.push('about:blank');
   const proc = spawn(browserPath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsBrowserUrl = await new Promise((resolveUrl, rejectUrl) => {
     let stderr = '';
@@ -839,7 +852,8 @@ export async function shootTarget({
     }
 
     const captures = [];
-    for (const vp of viewports) {
+    for (let vpIndex = 0; vpIndex < viewports.length; vpIndex++) {
+      const vp = viewports[vpIndex];
       const consoleErrors = [];
       const offConsole = cdp.on('Runtime.consoleAPICalled', (params) => {
         if (params.type === 'error') {
@@ -859,12 +873,28 @@ export async function shootTarget({
         mobile: vp.mobile,
       });
 
+      let offLoad = () => {};
+      let loadTimer = null;
       const loaded = new Promise((done) => {
-        const off = cdp.on('Page.loadEventFired', () => { off(); done(); });
-        setTimeout(() => { off(); done(); }, 15_000);
+        offLoad = cdp.on('Page.loadEventFired', () => {
+          clearTimeout(loadTimer);
+          offLoad();
+          done();
+        });
+        loadTimer = setTimeout(() => { offLoad(); done(); }, 15_000);
       });
-      await cdp.send('Page.navigate', { url: targetUrl });
-      await loaded;
+      if (vpIndex === 0) {
+        const navRes = await cdp.send('Page.navigate', { url: targetUrl });
+        if (!navRes?.loaderId) {
+          clearTimeout(loadTimer);
+          offLoad();
+        } else {
+          await loaded;
+        }
+      } else {
+        await cdp.send('Page.reload', { ignoreCache: true });
+        await loaded;
+      }
 
       await cdp.send('Runtime.evaluate', {
         expression: 'document.fonts ? document.fonts.ready : Promise.resolve()',
