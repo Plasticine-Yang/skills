@@ -1,6 +1,6 @@
 # Plasticine Skills
 
-我维护的 coding-agent skills。当前提供三个分组：**Collaboration** 包含先理解想法、说明做法的 `align-first`；**Engineering** 包含初始化项目的 `setup-project`；**Answer Me** 只包含纯文字解释技能 `answer-me-with-text`。
+我维护的 coding-agent skills。当前提供四个分组：**Collaboration** 包含先理解想法、说明做法的 `align-first`；**Engineering** 包含初始化项目的 `setup-project`；**Answer Me** 包含纯文字解释技能 `answer-me-with-text`；**Design** 包含统一前端与界面设计技能 `plasticine-design`。
 
 ## 安装
 
@@ -8,7 +8,7 @@
 npx skills@latest add Plasticine-Yang/skills
 ```
 
-交互菜单中可以整组选择 **Collaboration**、**Engineering** 或 **Answer Me**，也可以单独选择 skill。之后选择目标 agent 和安装范围；项目安装是默认选项，全局安装使用 `-g`。
+交互菜单中可以整组选择 **Collaboration**、**Engineering**、**Answer Me** 或 **Design**，也可以单独选择 skill。之后选择目标 agent 和安装范围；项目安装是默认选项，全局安装使用 `-g`。
 
 只安装一个 skill：
 
@@ -16,6 +16,7 @@ npx skills@latest add Plasticine-Yang/skills
 npx skills@latest add Plasticine-Yang/skills --skill align-first
 npx skills@latest add Plasticine-Yang/skills --skill setup-project
 npx skills@latest add Plasticine-Yang/skills --skill answer-me-with-text
+npx skills@latest add Plasticine-Yang/skills --skill plasticine-design
 ```
 
 查看可安装列表：
@@ -57,6 +58,18 @@ Spec、任务地图和编号 ticket 保存在 `.scratch/<feature>/` 并随代码
 | [Answer me with text](skills/answer-me/answer-me-with-text/SKILL.md) | `answer-me-with-text` | 达到 ASD-STE100 的 80% 程度去解释用户的问题。 |
 
 纯文字回答直接在聊天中输出。Skill 目录仅包含 `SKILL.md`，frontmatter 设置 `disable-model-invocation: true`。在支持该字段的 agent（例如 [Claude Code](https://code.claude.com/docs/en/skills)）中，仅允许用户手动触发，可使用 `/answer-me-with-text`。Codex 可通过选择 skill 或 `$answer-me-with-text` 显式调用；其隐式调用控制使用 `agents/openai.yaml` 的 `policy.allow_implicit_invocation`，本组当前未分发该配置文件，详见 [Codex 的调用策略](https://learn.chatgpt.com/docs/build-skills)。
+
+## Design
+
+| Skill | 用途 |
+| --- | --- |
+| [plasticine-design](skills/design/plasticine-design/SKILL.md) | 面向前端与界面设计的统一工作流：定调、`DESIGN.md` 契约、精修减法、按栈生态选型与双视口验收。 |
+
+仅允许用户手动触发：Claude Code 使用 `/plasticine-design`（frontmatter 设置 `disable-model-invocation: true`）；Codex 显式选择 skill 或输入 `$plasticine-design`（`agents/openai.yaml` 设置 `policy.allow_implicit_invocation: false`）。
+
+主 `SKILL.md` 保持在 160 行以内作为薄路由，按 `shape`、`extract`、`recreate`、`build`、`refine`、`audit` 六种意图按需加载 `references/` 文档；前端组件、动效、图标与液态玻璃（[Liquid Glass UI](https://liquidglass.onemorethink.dev/llms.txt)）作为外置生态按项目技术栈路由推荐，不将第三方组件库打包进技能。
+
+随 skill 分发三个零外部依赖的 Node.js 22+ 脚本：`scripts/design-tokens.mjs`（校验 `DESIGN.md` 并导出 CSS 变量或 W3C DTCG JSON）、`scripts/lint-ui.mjs`（本地静态反模式与基础无障碍检测）与 `scripts/shoot.mjs`（自动调用本机 Chromium 经 CDP 截取桌面 `1440x900` 与移动 `390x844` 双视口并采集布局溢出和触控热区指标）。
 
 当前分发的 skills 沿用仓库根目录的 [MIT 许可](LICENSE)。第三方模板与许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 

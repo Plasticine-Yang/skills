@@ -6,6 +6,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkSetupProject } from './check-setup-project.mjs';
+import { checkPlasticineDesign } from './check-plasticine-design.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const cli = join(root, 'node_modules/skills/bin/cli.mjs');
@@ -58,6 +59,9 @@ try {
       await compareTree(source, join(installedRoot, name));
       if (name === 'setup-project') {
         await checkSetupProject(join(installedRoot, name));
+      }
+      if (name === 'plasticine-design') {
+        await checkPlasticineDesign(join(installedRoot, name));
       }
       console.log(`Installed ${name}: all packaged files match.`);
     }

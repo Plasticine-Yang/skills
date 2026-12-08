@@ -35,6 +35,15 @@
       "skills": [
         "./skills/answer-me/answer-me-with-text"
       ]
+    },
+    {
+      "name": "design",
+      "source": "./",
+      "version": "0.5.7",
+      "description": "Unified UI/UX design workflow, DESIGN.md tokens, anti-slop linting, and visual verification",
+      "skills": [
+        "./skills/design/plasticine-design"
+      ]
     }
   ]
 }
