@@ -303,6 +303,25 @@ function buildAuditExpression(targetWidth) {
     }
   }
 
+  const activeEl = document.activeElement;
+  let activeFocus = null;
+  if (activeEl && activeEl !== document.body && activeEl !== document.documentElement) {
+    const aStyle = getComputedStyle(activeEl);
+    const outlineWidthPx = parseFloat(aStyle.outlineWidth) || 0;
+    const radiusPx = parseFloat(aStyle.borderTopLeftRadius) || 0;
+    const hasOutline = aStyle.outlineStyle !== 'none' && outlineWidthPx > 0;
+    const parentRadiusPx = activeEl.parentElement ? (parseFloat(getComputedStyle(activeEl.parentElement).borderTopLeftRadius) || 0) : 0;
+    activeFocus = {
+      tag: activeEl.tagName.toLowerCase(),
+      id: activeEl.id || null,
+      outlineStyle: aStyle.outlineStyle,
+      outlineWidth: aStyle.outlineWidth,
+      boxShadow: aStyle.boxShadow,
+      borderRadius: aStyle.borderTopLeftRadius,
+      hasRawRectOutline: hasOutline && (radiusPx <= 2 || (parentRadiusPx >= 8 && radiusPx < parentRadiusPx)),
+    };
+  }
+
   return {
     title: document.title,
     targetWidth,
@@ -316,6 +335,7 @@ function buildAuditExpression(targetWidth) {
     missingAltImages,
     smallTouchTargetCount: smallTargets.length,
     smallTouchTargets: smallTargets.slice(0, 5),
+    activeFocus,
   };
 })()`;
 }
@@ -326,6 +346,8 @@ export async function shootTarget({
   sizes = 'desktop,mobile',
   fullPage = true,
   waitMs = 300,
+  clickSelector = null,
+  focusSelector = null,
   browserPath = null,
   dryRun = false,
 } = {}) {
@@ -349,6 +371,8 @@ export async function shootTarget({
       outDir: finalOutDir,
       viewports,
       fullPage,
+      clickSelector,
+      focusSelector,
     };
   }
 
@@ -386,6 +410,9 @@ export async function shootTarget({
 
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
+    if (focusSelector || clickSelector) {
+      await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+    }
 
     const captures = [];
     for (const vp of viewports) {
@@ -420,6 +447,30 @@ export async function shootTarget({
         awaitPromise: true,
       });
       if (waitMs > 0) await new Promise((r) => setTimeout(r, Math.min(waitMs, 10_000)));
+
+      if (clickSelector) {
+        const clicked = await cdp.send('Runtime.evaluate', {
+          expression: `(() => { const el = document.querySelector(${JSON.stringify(clickSelector)}); if (!el) return false; el.click(); return true; })()`,
+          returnByValue: true,
+        });
+        if (!clicked.result?.value) {
+          consoleErrors.push(`shoot.mjs: --click selector not found: ${clickSelector}`);
+        } else {
+          await new Promise((r) => setTimeout(r, 150));
+        }
+      }
+
+      if (focusSelector) {
+        const focused = await cdp.send('Runtime.evaluate', {
+          expression: `(() => { const el = document.querySelector(${JSON.stringify(focusSelector)}); if (!el || typeof el.focus !== 'function') return false; el.focus({ focusVisible: true }); return true; })()`,
+          returnByValue: true,
+        });
+        if (!focused.result?.value) {
+          consoleErrors.push(`shoot.mjs: --focus selector not found: ${focusSelector}`);
+        } else {
+          await new Promise((r) => setTimeout(r, 100));
+        }
+      }
 
       const evalRes = await cdp.send('Runtime.evaluate', {
         expression: buildAuditExpression(vp.width),
@@ -479,7 +530,7 @@ export async function shootTarget({
 
 function usage() {
   return [
-    'Usage: node shoot.mjs <url-or-html-file> [--out <dir>] [--sizes desktop,mobile] [--viewport-only] [--wait <ms>] [--browser <path>] [--dry-run]',
+    'Usage: node shoot.mjs <url-or-html-file> [--out <dir>] [--sizes desktop,mobile] [--viewport-only] [--wait <ms>] [--click <selector>] [--focus <selector>] [--browser <path>] [--dry-run]',
   ].join('\n');
 }
 
@@ -489,6 +540,8 @@ async function runCli(argv) {
   let sizes = 'desktop,mobile';
   let fullPage = true;
   let waitMs = 300;
+  let clickSelector = null;
+  let focusSelector = null;
   let browserPath = null;
   let dryRun = false;
 
@@ -503,6 +556,8 @@ async function runCli(argv) {
     else if (arg === '--viewport-only') fullPage = false;
     else if (arg === '--full-page') fullPage = true;
     else if (arg === '--wait') waitMs = Number(argv[++i]);
+    else if (arg === '--click') clickSelector = argv[++i];
+    else if (arg === '--focus') focusSelector = argv[++i];
     else if (arg === '--browser') browserPath = argv[++i];
     else if (arg === '--dry-run') dryRun = true;
     else if (!arg.startsWith('-') && !target) target = arg;
@@ -510,7 +565,7 @@ async function runCli(argv) {
   }
   if (!target) throw new Error(`Missing target URL or HTML file.\n${usage()}`);
 
-  const result = await shootTarget({ target, outDir, sizes, fullPage, waitMs, browserPath, dryRun });
+  const result = await shootTarget({ target, outDir, sizes, fullPage, waitMs, clickSelector, focusSelector, browserPath, dryRun });
   console.log(JSON.stringify(result, null, 2));
   if (!result.ok) process.exitCode = result.available === false ? 2 : 1;
 }

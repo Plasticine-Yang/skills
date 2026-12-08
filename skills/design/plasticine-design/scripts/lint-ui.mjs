@@ -35,6 +35,57 @@ function addFinding(findings, allow, entry) {
   findings.push(entry);
 }
 
+function isInsideLayerBase(text, index) {
+  let i = 0;
+  let depth = 0;
+  const layerBaseDepths = [];
+  let pendingLayerBase = false;
+
+  while (i < index && i < text.length) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (ch === '/' && next === '*') {
+      const end = text.indexOf('*/', i + 2);
+      i = end === -1 ? index : end + 2;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      i++;
+      while (i < index && i < text.length) {
+        if (text[i] === '\\') { i += 2; continue; }
+        if (text[i] === ch) { i++; break; }
+        i++;
+      }
+      continue;
+    }
+    if (ch === '@') {
+      const rest = text.slice(i, Math.min(index, i + 40));
+      const m = rest.match(/^@layer\s+base\b/);
+      if (m) {
+        pendingLayerBase = true;
+        i += m[0].length;
+        continue;
+      }
+    }
+    if (ch === ';') {
+      pendingLayerBase = false;
+    } else if (ch === '{') {
+      depth++;
+      if (pendingLayerBase) {
+        layerBaseDepths.push(depth);
+        pendingLayerBase = false;
+      }
+    } else if (ch === '}') {
+      if (layerBaseDepths.length > 0 && layerBaseDepths[layerBaseDepths.length - 1] === depth) {
+        layerBaseDepths.pop();
+      }
+      depth = Math.max(0, depth - 1);
+    }
+    i++;
+  }
+  return layerBaseDepths.length > 0;
+}
+
 export function lintSource(content, filePath, options = {}) {
   const allow = new Set(options.allow ?? []);
   const mode = options.mode ?? null;
@@ -111,18 +162,18 @@ export function lintSource(content, filePath, options = {}) {
   }
 
   // 4. Focus outline removal without focus-visible replacement
-  //    Also warn on unlayered global :focus-visible { outline } in Tailwind CSS files,
+  //    Also error on unlayered global :focus-visible { outline } in Tailwind CSS projects,
   //    which clobbers component libraries' `outline-none` and causes ugly rectangular
   //    browser focus rings inside pill/composite inputs.
   if (isStyle) {
-    const usesTailwind = /@import\s+["']tailwindcss["']/.test(text);
+    const usesTailwind = Boolean(options.usesTailwind) || /@import\s+["']tailwindcss["']|@tailwind\b/.test(text);
     for (const match of text.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
       const selector = match[1].trim();
       const body = match[2];
       if (/outline\s*:\s*(?:none|0)(?:\s*!important)?\s*(?:;|$)/i.test(body)) {
-        const hasReplacement = /(?:box-shadow|outline-color|border-color)\s*:/i.test(body);
+        const hasReplacement = /(?:box-shadow\s*:\s*(?!none\b|0\b)|outline-color\s*:|border-color\s*:)/i.test(body);
         const isCompositeInner =
-          /\[data-glass-host\][\s\S]*(?:input|textarea)|:focus-within/.test(selector) &&
+          /(?:\[data-glass-host\][\s\S]*(?:input|textarea)|(?:input|textarea)[^,]*:focus|:focus-within)/.test(selector) &&
           /:focus-within/.test(text);
         if (!hasReplacement && !isCompositeInner) {
           const line = lineNumberAt(text, match.index);
@@ -141,13 +192,11 @@ export function lintSource(content, filePath, options = {}) {
         /^:focus-visible\s*$/.test(selector) &&
         /\boutline\s*:\s*(?!none\b|0\b)/i.test(body)
       ) {
-        const prefix = text.slice(0, match.index);
-        const inBaseLayer = /@layer\s+base\s*\{[^}]*$/s.test(prefix);
-        if (!inBaseLayer) {
+        if (!isInsideLayerBase(text, match.index)) {
           const line = lineNumberAt(text, match.index);
           addFinding(findings, allow, {
             rule: 'no-raw-focus-outline',
-            severity: 'warn',
+            severity: 'error',
             file: filePath,
             line,
             message:
@@ -387,10 +436,27 @@ export async function lintTargets(targets, options = {}) {
   let anyReducedMotion = false;
   const cwd = options.cwd ?? process.cwd();
 
+  const fileEntries = [];
+  let projectUsesTailwind = false;
   for (const absFile of uniqueFiles) {
     const content = await readFile(absFile, 'utf8');
+    if (STYLE_EXTS.has(extname(absFile).toLowerCase()) && /@import\s+["']tailwindcss["']|@tailwind\b/.test(content)) {
+      projectUsesTailwind = true;
+    }
+    fileEntries.push({ absFile, content });
+  }
+  if (!projectUsesTailwind) {
+    try {
+      const pkgText = await readFile(join(cwd, 'package.json'), 'utf8');
+      if (/"tailwindcss"\s*:/.test(pkgText)) projectUsesTailwind = true;
+    } catch {
+      // ignore missing package.json
+    }
+  }
+
+  for (const { absFile, content } of fileEntries) {
     const relFile = relative(cwd, absFile) || basename(absFile);
-    const result = lintSource(content, relFile, { allow, mode, strictTokens });
+    const result = lintSource(content, relFile, { allow, mode, strictTokens, usesTailwind: projectUsesTailwind });
     findings.push(...result.findings);
     if (result.hasMotion) anyMotion = true;
     if (result.hasReducedMotion) anyReducedMotion = true;
