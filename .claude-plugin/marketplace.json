@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Agent skills maintained by Plasticine",
-    "version": "1.0.2"
+    "version": "1.0.3"
   },
   "plugins": [
     {
       "name": "design",
       "source": "./",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "description": "Unified UI/UX design workflow, DESIGN.md tokens, anti-slop linting, and visual verification",
       "skills": [
         "./skills/design/plasticine-design"
