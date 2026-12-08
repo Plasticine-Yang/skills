@@ -111,19 +111,47 @@ export function lintSource(content, filePath, options = {}) {
   }
 
   // 4. Focus outline removal without focus-visible replacement
+  //    Also warn on unlayered global :focus-visible { outline } in Tailwind CSS files,
+  //    which clobbers component libraries' `outline-none` and causes ugly rectangular
+  //    browser focus rings inside pill/composite inputs.
   if (isStyle) {
+    const usesTailwind = /@import\s+["']tailwindcss["']/.test(text);
     for (const match of text.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
+      const selector = match[1].trim();
       const body = match[2];
       if (/outline\s*:\s*(?:none|0)(?:\s*!important)?\s*(?:;|$)/i.test(body)) {
         const hasReplacement = /(?:box-shadow|outline-color|border-color)\s*:/i.test(body);
-        if (!hasReplacement) {
+        const isCompositeInner =
+          /\[data-glass-host\][\s\S]*(?:input|textarea)|:focus-within/.test(selector) &&
+          /:focus-within/.test(text);
+        if (!hasReplacement && !isCompositeInner) {
           const line = lineNumberAt(text, match.index);
           addFinding(findings, allow, {
             rule: 'no-focus-outline-removal',
             severity: 'error',
             file: filePath,
             line,
-            message: 'CSS removes focus outline without a visible replacement (use :focus-visible).',
+            message: 'CSS removes focus outline without a visible replacement (use :focus-visible or :focus-within box-shadow).',
+            snippet: snippetAt(text, line),
+          });
+        }
+      }
+      if (
+        usesTailwind &&
+        /^:focus-visible\s*$/.test(selector) &&
+        /\boutline\s*:\s*(?!none\b|0\b)/i.test(body)
+      ) {
+        const prefix = text.slice(0, match.index);
+        const inBaseLayer = /@layer\s+base\s*\{[^}]*$/s.test(prefix);
+        if (!inBaseLayer) {
+          const line = lineNumberAt(text, match.index);
+          addFinding(findings, allow, {
+            rule: 'no-raw-focus-outline',
+            severity: 'warn',
+            file: filePath,
+            line,
+            message:
+              'Unlayered global :focus-visible { outline } overrides Tailwind outline-none and creates harsh native focus boxes inside custom inputs; wrap in @layer base and use soft box-shadow.',
             snippet: snippetAt(text, line),
           });
         }
