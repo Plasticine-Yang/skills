@@ -12,12 +12,12 @@ disable-model-invocation: true
 
 ## 六条设计底线
 
-1. **契约先行**：每页确立单一视觉锚点、单一界面模式（`persuade` / `operate` / `read`）与三维拨盘（`variance` / `motion` / `density`），先建立或读取 `DESIGN.md` 再写组件。
-2. **语义变量驱动**：色板、字体、圆角与间距由 `DESIGN.md` 统一输出 CSS 变量（优先 OKLCH）；业务组件内不散落裸写 hex 色值。
-3. **减法建立层级**：依靠字号比例、留白与栅格对齐区分主次；初版完成后必做视觉减法，去除卡片嵌套、冗余状态标签与刻板紫粉渐变。
+1. **契约先行与需求优先**：每页确立单一视觉锚点、单一界面模式（`persuade` / `operate` / `read`）与三维拨盘（`variance` / `motion` / `density`），先建立或读取 `DESIGN.md` 再写组件；用户明确指定的风格、年代感、配色或字体优先级高于反塑料味规则，禁止擅自替用户改调性。
+2. **语义变量驱动**：色板、字体、圆角与间距由 `DESIGN.md` 统一输出 CSS 变量（优先 OKLCH）；业务组件内不散落裸写 hex、脱轨字体或散乱圆角。
+3. **减法建立层级与精修边界**：依靠字号比例、留白与栅格对齐区分主次；初版完成后必做视觉减法，去除卡片嵌套、冗余状态标签、刻板渐变与浏览器默认拼装感。**精修保原貌，重做换世界**：`refine` / `polish` 保持既有视觉体系与业务文案，不借机偷换风格；缺少 `DESIGN.md` 不等于绿地，现存代码视觉规范优先于空缺文档。
 4. **原生优先与图标统一**：优先语义 HTML 与现代原生 CSS；全站统一单套线性 SVG 图标，不以 Emoji 充当 UI 图标。
-5. **克制动效与无障碍**：单页非交互入场只编排一次，尊重 `prefers-reduced-motion`；守住 WCAG AA 对比度（正文 4.5:1 / 大字 3:1）、可见 `:focus-visible` 焦点环与 44×44px 触控热区。
-6. **双门禁验收**：交付前必须通过静态反模式检测与桌面（`1440x900`）+ 移动（`390x844`）双视口视觉审图。
+5. **克制动效与无障碍**：单页非交互入场只编排一次，尊重 `prefers-reduced-motion`；守住 WCAG AA 对比度（正文 4.5:1 / 大字 3:1）、可见 `:focus-visible` 焦点环、44×44px 触控热区与生产边界韧性。
+6. **双门禁验收**：交付前必须通过静态反模式与契约漂移检测，以及桌面（`1440x900`）+ 移动（`390x844`）双视口渲染体检与视觉审图。
 
 ## 1. 嗅探项目并路由意图
 
@@ -65,20 +65,20 @@ node <skill-dir>/scripts/design-tokens.mjs export <project-root>/DESIGN.md --for
 
 初版完成后，按顺序执行三步收口：
 
-1. **视觉减法 pass**：通读界面结构，删去多余卡片边框、双层容器、装饰性标签和重复文案；确认每屏只有 1 个主视觉重心与 1 种主强调色。
-2. **静态机械体检**：运行内置零依赖检测脚本，扫描范围**必须同时包含本次改动的页面/组件与项目全局样式目录（如 `styles/` 或入口 CSS）**，修复全部 `error` 并逐项评估 `warn`：
+1. **视觉减法 pass**：通读界面结构，删去多余卡片边框、双层容器、装饰性标签和重复文案；定制 `::selection` / `caret-color` 等浏览器默认表面；确认每屏只有 1 个主视觉重心与 1 种主强调色。
+2. **静态机械体检**：运行内置零依赖检测脚本，扫描范围**必须同时包含本次改动的页面/组件与项目全局样式目录（如 `styles/` 或入口 CSS）**，修复全部 `error` 并逐项评估 `warn` / `advisory`（支持 `--tier immediate` 轻量增量检查与 `--report-unused-ignores` 清理失效行内豁免）：
 
 ```bash
-node <skill-dir>/scripts/lint-ui.mjs <modified-path> <global-styles-dir> --design <project-root>/DESIGN.md
+node <skill-dir>/scripts/lint-ui.mjs <modified-path> <global-styles-dir> --design <project-root>/DESIGN.md --report-unused-ignores
 ```
 
-3. **双视口视觉审图**：将截图写入临时目录（如项目被忽略的 `.agent-tmp/plasticine-design/` 或系统临时目录，绝不污染代码仓库）；若改动涉及表单、弹窗或输入框，额外传 `--click` / `--focus` 捕获交互与聚焦态并核对 `activeFocus.hasRawRectOutline`：
+3. **双视口渲染体检与视觉审图**：将截图写入临时目录（如项目被忽略的 `.agent-tmp/plasticine-design/` 或系统临时目录，绝不污染代码仓库）；涉及表单/弹窗/输入框时传 `--click` / `--focus`，落地页或核心首屏可传 `--thesis` / `--action` 校验首屏合约：
 
 ```bash
-node <skill-dir>/scripts/shoot.mjs <url-or-html-file> --out <temp-dir> --sizes desktop,mobile [--click "<selector>"] [--focus "<selector>"]
+node <skill-dir>/scripts/shoot.mjs <url-or-html-file> --out <temp-dir> --sizes desktop,mobile [--click "<selector>"] [--focus "<selector>"] [--thesis "<selector>" --action "<selector>"]
 ```
 
-- 亲自读取生成的桌面（`1440x900`）与移动（`390x844`）截图以及脚本返回的 JSON 指标（水平溢出、断图、缺 `alt`、小触控热区、控制台错误）。
+- 亲自读取生成的桌面（`1440x900`）与移动（`390x844`）截图以及脚本返回的 JSON 指标（水平溢出、对比度、静止隐身文本、小字号/超长行宽/跳级标题、断图、缺 `alt`、小触控热区、裸矩形聚焦框、首屏合约与控制台错误）。
 - 若宿主机未检测到本机 Chromium，按 `shoot.mjs` 输出的降级指引，改用当前环境可用的浏览器工具完成双视口检查并明确说明。
 - 发现排版碰撞、溢出、对比度不足或塑料味残留时，直接修完并重跑验收，直到问题清零。
 

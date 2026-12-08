@@ -25,6 +25,7 @@
 - **排版细节**：标题使用 `text-wrap: balance` 消除孤字，长段正文用 `text-wrap: pretty`，数值与计时器统一 `font-variant-numeric: tabular-nums`，主标题用 `clamp()` 实现无断点平滑缩放。
 - **组件级响应**：可复用卡片与侧栏组件优先 `@container`（Container Queries），不再强耦合全局屏幕宽度。
 - **状态选择器与原生命名**：用 `:has()` 简化父容器联动样式；弹窗与浮层优先原生 `<dialog>` 与 Popover API；样式层级用 `@layer` 管理权重。
+- **浏览器默认表面（Browser Surfaces）**：从 `DESIGN.md` 色板统一定制 `::selection`、`caret-color`、`text-underline-offset`、`scrollbar-color` 与表格 `tabular-nums`，消除默认浏览器控件带来的拼装感。
 - **原生过渡与滚动驱动**：路由或列表状态切换优先考察 View Transitions API（`document.startViewTransition`）；渐进增强的滚动显隐可用 CSS `animation-timeline: view()` 并做好不支持时的静态兜底。
 
 ## 4. 动效物理手感（Motion Discipline）
@@ -39,3 +40,12 @@
 - 媒体资源显式声明 `width` / `height` 或 `aspect-ratio`，保证累积布局偏移 `CLS < 0.1`。
 - 首屏以下图片使用 `loading="lazy"` 与现代格式（WebP / AVIF）；长列表超百行考虑虚拟滚动或分页。
 - 避免 `transition: all`（精确指明 `transition: transform 180ms ease, opacity 180ms ease`），防止意外触发重排或颜色闪烁。
+
+## 6. 生产边界加固（Hardening Checklist）
+
+只在理想演示数据下正常的界面不算可交付。上线前核对四类韧性边界：
+
+- **极端文本与多语言**：测试 100+ 字符标题/用户名、单字或空值、CJK 与德语（+30% 文本膨胀）；按钮不用固定死宽，Flex/Grid 子项加 `min-width: 0` 防止长文本撑爆容器。
+- **网络、并发与错误恢复**：提交动作在请求期间禁用并展示明确加载态，防连续点击重复提交；接口失败保留用户已填表单内容并提供清晰重试入口；空态需给出下一步引导，不只写“暂无数据”。
+- **浮层逃逸与焦点闭环**：禁止把绝对定位下拉菜单/气泡关在 `overflow: hidden` 祖先内导致裁切（改用 `<dialog>`、Popover API 或 Portal）；弹窗支持 `Esc` 关闭并归还焦点。
+- **手势与拖拽中断恢复**：自定义滑块、拖拽面板或横向控件条必须监听 `pointercancel`、`lostpointercapture` 与窗口 `blur`，中断后立即释放捕获并清理拖拽态，确保下次操作无需刷新即可继续。
