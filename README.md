@@ -36,7 +36,7 @@ npx skills@latest add Plasticine-Yang/skills --list
 - `scripts/lint-ui.mjs`：本地静态反模式与基础无障碍检测。
 - `scripts/shoot.mjs`：自动调用本机 Chromium 经 CDP 截取桌面 `1440x900` 与移动 `390x844` 双视口并采集布局溢出和触控热区指标。
 
-当前分发的 skill 沿用仓库根目录的 [MIT 许可](LICENSE)。第三方发布工具声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+当前分发的 skill 沿用仓库根目录的 [MIT 许可](LICENSE)。
 
 ## 版本与更新
 
@@ -54,7 +54,7 @@ npx skills@latest add "Plasticine-Yang/skills#v0.5.7"
 
 ## 开发与检查
 
-需要 Node.js 22 或更高版本，使用 npm 10。
+需要 Node.js 22 或更高版本，使用 pnpm。
 
 ```bash
 ./scripts/project ci
@@ -66,10 +66,10 @@ npx skills@latest add "Plasticine-Yang/skills#v0.5.7"
 
 ## 发版
 
-采用 Changesets 流程，仓库内所有技能与分组共用一个版本。Patch 发布可在已提交且干净的工作区使用统一命令：
+采用 Changesets 流程，仓库内所有技能与分组共用一个版本。发布 `patch`、`minor` 或 `major` 可在已提交且干净的工作区使用统一命令：
 
 ```bash
-./scripts/project release patch --summary "面向用户的改动说明"
+./scripts/project release <patch|minor|major> --summary "面向用户的改动说明"
 ```
 
 加 `--dry-run` 可先查看计划，操作细节见 [发布说明](docs/agents/release.md)。

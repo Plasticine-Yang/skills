@@ -5,7 +5,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/pr
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { command, checksFromRollup, readChecks, requestVersionChecks, finishRelease, mergeCheckedPr, validateVersion, waitFor } from './release.mjs';
+import { command, checksFromRollup, readChecks, requestVersionChecks, finishRelease, mergeCheckedPr, nextVersion, validateVersion, waitFor } from './release.mjs';
 
 function boundedWait() {
   let time = 0;
@@ -139,11 +139,17 @@ test('version PR edits use REST JSON, preserve body and avoid edits when checks 
 function versionFiles() {
   return {
     'package.json': '{"version":"1.0.1"}',
-    'package-lock.json': '{"version":"1.0.1","packages":{"":{"version":"1.0.1"}}}',
     '.claude-plugin/marketplace.json': '{"metadata":{"version":"1.0.1"},"plugins":[{"version":"1.0.1"}]}',
     'CHANGELOG.md': '# package\n\n## 1.0.1\n\n修正。',
   };
 }
+
+test('nextVersion computes patch, minor and major bumps', () => {
+  assert.equal(nextVersion('0.5.7', 'patch'), '0.5.8');
+  assert.equal(nextVersion('0.5.7', 'minor'), '0.6.0');
+  assert.equal(nextVersion('0.5.7', 'major'), '1.0.0');
+  assert.throws(() => nextVersion('0.5.7', 'alpha'), /不支持/);
+});
 
 test('version PR validates all version metadata and rejects extra implementation changes', () => {
   const files = versionFiles();
@@ -214,7 +220,7 @@ test('CLI dry run has no side effects; a failed local check preserves main and r
     await writeFile(join(project, 'package.json'), '{"name":"plasticine-skills","version":"1.0.0"}\n');
     await writeFile(join(project, '.changeset/README.md'), '# Changesets\n');
     await writeFile(join(bin, 'gh'), '#!/usr/bin/env node\nif (process.argv[2] !== "repo") { console.error("unexpected GitHub mutation"); process.exit(1); } console.log(JSON.stringify({nameWithOwner:"example/repo"}));\n', { mode: 0o755 });
-    await writeFile(join(bin, 'npm'), '#!/usr/bin/env node\nconsole.error("fixture check failed"); process.exit(1);\n', { mode: 0o755 });
+    await writeFile(join(bin, 'pnpm'), '#!/usr/bin/env node\nconsole.error("fixture check failed"); process.exit(1);\n', { mode: 0o755 });
     await git('init', '-q', '--initial-branch=main');
     await git('add', '--', '.gitignore', 'package.json', 'scripts/release.mjs', '.changeset/README.md');
     await git('commit', '-qm', '初始化发布检查项目');
@@ -225,6 +231,7 @@ test('CLI dry run has no side effects; a failed local check preserves main and r
     assert.equal(await git('status', '--porcelain'), '');
     await assert.rejects(run(process.execPath, [join(project, 'scripts/release.mjs'), 'patch', '--summary', '--dry-run'], { cwd: project, env }), /--summary/);
     assert((await cli('--dry-run')).stdout.includes('1.0.1'));
+    assert((await run(process.execPath, [join(project, 'scripts/release.mjs'), 'major', '--summary', '重构', '--dry-run'], { cwd: project, env })).stdout.includes('2.0.0'));
     assert.equal(await git('status', '--porcelain'), '');
     assert.equal(await git('branch', '--show-current'), 'main');
     await assert.rejects(cli(), /fixture check failed/);

@@ -9,7 +9,7 @@
   },
   "license": "MIT",
   "scripts": {
-    "check": "node scripts/check-skills.mjs && node scripts/check-plasticine-design.mjs && node --test scripts/release.test.mjs && npm run check-plugin-version",
+    "check": "node scripts/check-skills.mjs && node scripts/check-plasticine-design.mjs && node --test scripts/release.test.mjs && pnpm run check-plugin-version",
     "check-plugin-version": "node scripts/sync-plugin-version.mjs --check",
     "check-install": "node scripts/check-install.mjs",
     "release": "node scripts/release.mjs",
@@ -26,5 +26,5 @@
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "npm@10.9.4"
+  "packageManager": "pnpm@11.27.0"
 }
