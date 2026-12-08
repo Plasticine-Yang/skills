@@ -103,12 +103,11 @@ export async function mergeCheckedPr(github, number, head, title, wait = waitFor
 }
 
 export function validateVersion(version, files, paths) {
-  const allowed = /^(?:package(?:-lock)?\.json|CHANGELOG\.md|\.claude-plugin\/marketplace\.json|\.changeset\/(?!README\.md$)[^/]+\.md)$/;
+  const allowed = /^(?:package\.json|CHANGELOG\.md|\.claude-plugin\/marketplace\.json|\.changeset\/(?!README\.md$)[^/]+\.md)$/;
   if (paths.some((path) => !allowed.test(path))) throw new Error('版本 PR 包含版本元数据以外的改动，停止发布。');
   const pkg = JSON.parse(files['package.json']);
-  const lock = JSON.parse(files['package-lock.json']);
   const marketplace = JSON.parse(files['.claude-plugin/marketplace.json']);
-  const versions = [pkg.version, lock.version, lock.packages?.['']?.version, marketplace.metadata?.version,
+  const versions = [pkg.version, marketplace.metadata?.version,
     ...marketplace.plugins.map((plugin) => plugin.version)];
   if (versions.some((value) => value !== version) || !files['CHANGELOG.md'].includes(`\n## ${version}\n`)) {
     throw new Error(`版本 PR 未统一为 ${version}，停止发布。`);
@@ -186,7 +185,7 @@ class Github {
     await command('git', ['fetch', 'origin', 'changeset-release/main']);
     const paths = (await this.run(['pr', 'diff', String(pr.number), '--name-only'])).split('\n').filter(Boolean);
     const files = {};
-    for (const path of ['package.json', 'package-lock.json', '.claude-plugin/marketplace.json', 'CHANGELOG.md']) {
+    for (const path of ['package.json', '.claude-plugin/marketplace.json', 'CHANGELOG.md']) {
       files[path] = await command('git', ['show', `${pr.headRefOid}:${path}`]);
     }
     validateVersion(version, files, paths);
@@ -206,12 +205,23 @@ class Github {
   }
 }
 
+export function nextVersion(current, bump) {
+  const match = current.match(/^(\d+)\.(\d+)\.(\d+)$/);
+  if (!match) throw new Error(`${bump} 发布需要正式的三段版本号。`);
+  const [major, minor, patch] = match.slice(1).map(Number);
+  if (bump === 'major') return `${major + 1}.0.0`;
+  if (bump === 'minor') return `${major}.${minor + 1}.0`;
+  if (bump === 'patch') return `${major}.${minor}.${patch + 1}`;
+  throw new Error(`不支持的发布类型：${bump}。仅支持 patch、minor 或 major。`);
+}
+
 async function main(args) {
   if (args.includes('--help')) {
-    console.log('用法：./scripts/project release patch --summary "面向用户的改动" [--dry-run]\n修复失败后重跑同一命令，复用已有 Changeset 和 PR。');
+    console.log('用法：./scripts/project release <patch|minor|major> --summary "面向用户的改动" [--dry-run]\n修复失败后重跑同一命令，复用已有 Changeset 和 PR。');
     return;
   }
-  if (args.shift() !== 'patch') throw new Error('目前只支持 patch 发布。');
+  const bump = args.shift();
+  if (!['patch', 'minor', 'major'].includes(bump)) throw new Error('发布类型必须是 patch、minor 或 major。');
   let summary;
   let dryRun = false;
   while (args.length) {
@@ -225,9 +235,7 @@ async function main(args) {
   const status = await command('git', ['status', '--porcelain']);
   if (status) throw new Error(`请先提交当前改动，保持工作区与暂存区干净。\n${status}`);
   const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
-  const match = pkg.version.match(/^(\d+)\.(\d+)\.(\d+)$/);
-  if (!match) throw new Error('patch 发布需要正式的三段版本号。');
-  const version = `${match[1]}.${match[2]}.${Number(match[3]) + 1}`;
+  const version = nextVersion(pkg.version, bump);
   let branch = await command('git', ['branch', '--show-current']);
   if (!branch) throw new Error('请在本地分支上运行发布命令。');
   const directory = join(root, '.agent-tmp/release', `v${version}`);
@@ -241,7 +249,7 @@ async function main(args) {
   }
   summary ??= state?.summary;
   if (dryRun) {
-    console.log(`v${pkg.version} → v${version}\n${summary}\n检查 → patch Changeset → 修正 PR → 版本 PR → 确认 Release\n发布后保留当前分支。`);
+    console.log(`v${pkg.version} → v${version}\n${summary}\n检查 → ${bump} Changeset → 修正 PR → 版本 PR → 确认 Release\n发布后保留当前分支。`);
     return;
   }
   const repo = JSON.parse(await command('gh', ['repo', 'view', '--json', 'nameWithOwner'])).nameWithOwner;
@@ -256,11 +264,13 @@ async function main(args) {
       branch = `codex/release-v${version}`;
       await command('git', ['switch', '-c', branch]);
     }
-    state = { version, branch, summary, repo };
+    state = { version, bump, branch, summary, repo };
     await save();
   }
   if (state.repo !== repo) throw new Error('仓库与已有发布记录不匹配。');
   const github = new Github(repo, state, save, directory);
+  const prPrefix = bump === 'major' ? 'feat!' : bump === 'minor' ? 'feat' : 'fix';
+  const sourceTitle = `${prPrefix}: ${summary}`;
   let source = state.sourcePr ? await github.pr(state.sourcePr) : null;
   if (!source || source.state === 'OPEN') {
     const changesets = (await readdir(join(root, '.changeset'))).filter((name) => name.endsWith('.md') && name !== 'README.md');
@@ -268,23 +278,23 @@ async function main(args) {
       const text = await readFile(join(root, '.changeset', name), 'utf8');
       const doc = parseDocument(text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '');
       const metadata = doc.toJS();
-      if (doc.errors.length || JSON.stringify(metadata) !== JSON.stringify({ [pkg.name]: 'patch' })) {
-        throw new Error(`.changeset/${name} 不是本包的 patch 记录，停止发布。`);
+      if (doc.errors.length || JSON.stringify(metadata) !== JSON.stringify({ [pkg.name]: bump })) {
+        throw new Error(`.changeset/${name} 不是本包的 ${bump} 记录，停止发布。`);
       }
     }
     if (!changesets.length) {
-      const path = '.changeset/release-patch.md';
-      await writeFile(join(root, path), `---\n"${pkg.name}": patch\n---\n\n${summary}\n`, { flag: 'wx' });
+      const path = `.changeset/release-${bump}.md`;
+      await writeFile(join(root, path), `---\n"${pkg.name}": ${bump}\n---\n\n${summary}\n`, { flag: 'wx' });
       await command('git', ['add', '--', path]);
       console.log(await command('git', ['diff', '--cached', '--name-status']));
       console.log(await command('git', ['diff', '--cached']));
       await command('git', ['diff', '--cached', '--check']);
-      await command('git', ['commit', '-m', `chore: 添加 v${version} 的 patch 发布记录`]);
+      await command('git', ['commit', '-m', `chore: 添加 v${version} 的 ${bump} 发布记录`]);
     }
     const head = await command('git', ['rev-parse', 'HEAD']);
     if (state.checkedHead !== head) {
-      console.log(await command('npm', ['run', 'check']));
-      console.log(await command('npm', ['run', 'check-install']));
+      console.log(await command('pnpm', ['run', 'check']));
+      console.log(await command('pnpm', ['run', 'check-install']));
       state.checkedHead = head;
       await save();
     }
@@ -292,8 +302,8 @@ async function main(args) {
     const prs = await github.json(['pr', 'list', '--head', branch, '--base', 'main', '--state', 'all', '--limit', '1', '--json', prFields]);
     if (!prs.length) {
       const body = join(directory, 'source-pr.md');
-      await writeFile(body, `## Summary\n\n${summary}\n\n\`\`\`diff\n- ${pkg.version}\n+ ${version}（patch）\n\`\`\`\n\n## Evidence\n\n- **Before:** 改动尚未纳入版本记录。\n- **After:** 添加 patch Changeset；项目检查和独立安装检查通过。\n\n## Merge Danger\n\n**Door:** two-way\n\n**Blast Radius:** release\n\n合并后生成 Changesets 版本 PR，正式发布由版本 PR 完成。\n`);
-      console.log(await github.run(['pr', 'create', '--base', 'main', '--head', branch, '--title', `fix: ${summary}`,
+      await writeFile(body, `## Summary\n\n${summary}\n\n\`\`\`diff\n- ${pkg.version}\n+ ${version}（${bump}）\n\`\`\`\n\n## Evidence\n\n- **Before:** 改动尚未纳入版本记录。\n- **After:** 添加 ${bump} Changeset；项目检查和独立安装检查通过。\n\n## Merge Danger\n\n**Door:** two-way\n\n**Blast Radius:** release\n\n合并后生成 Changesets 版本 PR，正式发布由版本 PR 完成。\n`);
+      console.log(await github.run(['pr', 'create', '--base', 'main', '--head', branch, '--title', sourceTitle,
         '--body-file', body]));
       source = (await github.json(['pr', 'list', '--head', branch, '--base', 'main', '--state', 'open', '--json', prFields]))[0];
     } else source = prs[0];
@@ -302,7 +312,7 @@ async function main(args) {
     await save();
     if (source.state === 'OPEN') {
       if (source.isDraft) await github.run(['pr', 'ready', String(source.number)]);
-      await mergeCheckedPr(github, source.number, head, `fix: ${summary}`);
+      await mergeCheckedPr(github, source.number, head, sourceTitle);
       source = await github.pr(source.number);
     }
   }

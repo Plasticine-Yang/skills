@@ -1,0 +1,58 @@
+# 界面模式、三维拨盘与精选起始词典
+
+界面模式定审美方向，三维拨盘调量化参数，两者正交组合后写入 `DESIGN.md`。
+
+## 1. 三大界面模式（Surface Modes）
+
+| 模式 | 适用产品 | 默认拨盘区间（V / M / D） | 核心审美准则 |
+| --- | --- | --- | --- |
+| `persuade` 营销展示 | 官网、产品着陆页、发布页、作品集 | `variance: 6–9` / `motion: 5–8` / `density: 2–4` | 强视觉主张与记忆点；主标题用流体排版 `clamp(2.75rem, 6.5vw, 6.5rem)`、紧凑行高 `0.95–1.05`；允许首屏轻量氛围光影或精心编排的一次入场。 |
+| `operate` 工具后台 | SaaS 控制台、数据分析、编辑器、内部系统 | `variance: 2–4` / `motion: 1–3` / `density: 7–9` | 清晰、稳定、熟悉感优先；用精准对齐、数值等宽（`tabular-nums`）与低噪表面区分层级；禁用重型背景光影与炫技滚动动画。 |
+| `read` 阅读文档 | 博客、文档站、技术报告、知识库 | `variance: 3–5` / `motion: 1–2` / `density: 4–6` | 排版节奏至上；正文行宽控制在 `60–75ch`，行高不小于 `1.6`；用标题阶梯、留白与细分割线组织内容，而非把每段文章装进阴影卡片。 |
+
+## 2. 三维设计拨盘（1–10）
+
+### `variance`（构图张力）
+- **1–3 规整稳健**：对称栅格、常规 12 列/侧栏布局、可预测信息流。
+- **4–7 平衡现代**：清晰主次对比、局部 Bento 分块、适度留白节奏变化。
+- **8–10 大胆非对称**：编辑部跨栏排版、超大 Display 标题、强比例反差（仅推荐 `persuade` 或高表达场景）。
+
+### `motion`（动效强度）
+- **1–3 克制微反馈**：仅交互态过渡（`120–180ms`），零无故入场动画。
+- **4–7 标准节奏**：单次首屏编排入场、平滑弹层/Tab 切换（`180–280ms`）、适度交错延迟（stagger `30–50ms`）。
+- **8–10 强编排表现**：视差、滚动驱动进度动画、跨路由 View Transitions（必须严格守住 `prefers-reduced-motion` 且不阻断交互）。
+
+### `density`（信息密度 → 自动决定 `--pd-space-*` 阶梯）
+- **1–3 宽裕（Spacious）**：基础单位 `8px`，区块间距 `48–96px`，卡片内边距 `24–32px`。
+- **4–6 标准（Standard）**：基础单位 `6px`，区块间距 `32–64px`，卡片内边距 `16–24px`。
+- **7–10 紧凑（Dense）**：基础单位 `4px`，区块间距 `16–32px`，行高紧凑、表格行高 `36–44px`、内边距 `12–16px`。
+
+## 3. 精选 OKLCH 起始色板（拒绝默认紫粉）
+
+优先用低饱和中性底 + 单个清晰主强调色，再按产品调性微调色相 `H`：
+
+| 调性预设 | 适配模式 | Light (`bg` / `surface` / `ink` / `accent`) | Dark (`bg` / `surface` / `ink` / `accent`) |
+| --- | --- | --- | --- |
+| **Precision Slate**（冷静工程） | `operate` | `oklch(0.985 0.004 240)` / `oklch(0.96 0.006 240)` / `oklch(0.18 0.015 240)` / `oklch(0.54 0.16 250)` | `oklch(0.16 0.012 245)` / `oklch(0.2 0.014 245)` / `oklch(0.95 0.006 245)` / `oklch(0.68 0.15 250)` |
+| **Editorial Paper**（纸感编辑） | `read` | `oklch(0.98 0.008 85)` / `oklch(0.95 0.01 85)` / `oklch(0.2 0.012 60)` / `oklch(0.48 0.13 30)` | `oklch(0.17 0.008 65)` / `oklch(0.21 0.01 65)` / `oklch(0.93 0.008 85)` / `oklch(0.72 0.13 42)` |
+| **Obsidian Signal**（暗夜展台） | `persuade` | `oklch(0.985 0.003 260)` / `oklch(0.955 0.005 260)` / `oklch(0.15 0.01 260)` / `oklch(0.56 0.17 165)` | `oklch(0.13 0.008 260)` / `oklch(0.18 0.01 260)` / `oklch(0.96 0.004 260)` / `oklch(0.76 0.15 165)` |
+| **Warm Terracotta**（温润消费） | `persuade` / `read` | `oklch(0.985 0.009 70)` / `oklch(0.955 0.014 68)` / `oklch(0.22 0.02 45)` / `oklch(0.56 0.16 38)` | `oklch(0.17 0.014 45)` / `oklch(0.22 0.016 45)` / `oklch(0.94 0.01 70)` / `oklch(0.71 0.15 44)` |
+| **Botanical Utility**（清爽医疗/效率） | `operate` / `read` | `oklch(0.985 0.005 150)` / `oklch(0.955 0.009 150)` / `oklch(0.2 0.018 160)` / `oklch(0.5 0.12 160)` | `oklch(0.16 0.012 160)` / `oklch(0.2 0.015 160)` / `oklch(0.94 0.008 150)` / `oklch(0.7 0.12 160)` |
+
+## 4. 精选字体配对（含中文 CJK 回退）
+
+中英混排页面必须显式声明 CJK 回退字体，避免系统回落到粗糙宋体或默认字体：
+
+| 风格 | Display 标题 | Body 正文 | Mono 等宽 | 适配模式 |
+| --- | --- | --- | --- | --- |
+| 现代几何工程 | `'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'JetBrains Mono', ui-monospace, monospace` | `operate` |
+| 社论人文质感 | `'Fraunces', 'Songti SC', 'Noto Serif SC', serif` | `'Source Sans 3', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'IBM Plex Mono', ui-monospace, monospace` | `read` / `persuade` |
+| 硬朗工业极简 | `'Space Grotesk', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'DM Sans', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'JetBrains Mono', ui-monospace, monospace` | `persuade` / `operate` |
+| 零外链原生极速 | `system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif` | `system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif` | `ui-monospace, SFMono-Regular, Menlo, monospace` | `operate` / 内网系统 |
+
+## 5. 数据可视化选型速查
+
+- **对比类目**：优先水平条形图（长标签不旋转）或竖直柱状图。
+- **时间趋势**：折线图或面积图（系列数 ≤ 4；数据点多时关掉全量圆点）。
+- **占比构成**：类别 ≤ 5 用堆叠条形图或环形图，超过 5 类改用排序条形图。
+- **硬规则**：绝不单靠颜色传递含义（必须配合图例、直接数值标注或图形差异）；数字列统一开启 `font-variant-numeric: tabular-nums`。

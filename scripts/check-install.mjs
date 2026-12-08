@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { checkSetupProject } from './check-setup-project.mjs';
+import { checkPlasticineDesign } from './check-plasticine-design.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const cli = join(root, 'node_modules/skills/bin/cli.mjs');
@@ -40,10 +40,12 @@ async function compareTree(source, installed) {
 
 try {
   const listed = run(['add', root, '--list'], sandbox);
-  for (const name of ['build-iterated-agentic-loop', 'design-control-loop', 'answer-me-with-diagram', 'answer-me-with-html', 'answer-me-with-video', 'answer-me-with-html-renderer', 'sync-html-renderer']) {
+  for (const name of ['align-first', 'setup-project', 'answer-me-with-text', 'build-iterated-agentic-loop', 'design-control-loop', 'answer-me-with-diagram', 'answer-me-with-html', 'answer-me-with-video', 'answer-me-with-html-renderer', 'sync-html-renderer']) {
     assert(!new RegExp(`\\b${name}\\b(?!-)`).test(listed), `Installer exposed removed skill ${name}`);
   }
-  assert(!listed.includes('Agentic Loops'), 'Installer exposed removed Agentic Loops group');
+  for (const removedGroup of ['Agentic Loops', 'Collaboration', 'Engineering', 'Answer Me']) {
+    assert(!listed.includes(removedGroup), `Installer exposed removed ${removedGroup} group`);
+  }
   for (const plugin of marketplace.plugins) {
     const title = plugin.name.split('-').map((s) => s[0].toUpperCase() + s.slice(1)).join(' ');
     assert(listed.includes(title), `Installer omitted group ${title}`);
@@ -56,8 +58,8 @@ try {
       const installedRoot = join(project, '.agents/skills');
       assert.deepEqual(await readdir(installedRoot), [name], 'Single-skill install included unexpected skills');
       await compareTree(source, join(installedRoot, name));
-      if (name === 'setup-project') {
-        await checkSetupProject(join(installedRoot, name));
+      if (name === 'plasticine-design') {
+        await checkPlasticineDesign(join(installedRoot, name));
       }
       console.log(`Installed ${name}: all packaged files match.`);
     }
