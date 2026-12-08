@@ -1,5 +1,11 @@
 # plasticine-skills
 
+## 1.0.2
+
+### Patch Changes
+
+- [#31](https://github.com/Plasticine-Yang/skills/pull/31) [`c59f2ac`](https://github.com/Plasticine-Yang/skills/commit/c59f2ac5615f9d2abdb7452c73bd857500311b77) Thanks [@Plasticine-Yang](https://github.com/Plasticine-Yang)! - 强化 plasticine-design 的跨文件 Tailwind 原生聚焦框检测、build 阶段反塑料味指针与 shoot.mjs 聚焦态截图能力
+
 ## 1.0.1
 
 ### Patch Changes
