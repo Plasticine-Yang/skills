@@ -16,6 +16,44 @@ const rootLicensedSkills = new Set([
 const manualInvocationSkills = new Set([
   'plasticine-design',
 ]);
+const plasticineByteBudgets = {
+  files: {
+    'SKILL.md': 9500,
+    'references/anti-slop-and-refine.md': 8500,
+    'references/design-md-spec.md': 7000,
+    'references/ecosystem-stack.md': 7500,
+    'references/explore-and-recreate.md': 4500,
+    'references/media-prompts.md': 3000,
+    'references/modern-web-a11y.md': 7000,
+    'references/surface-and-dials.md': 7500,
+  },
+  intents: {
+    shape: {
+      loads: ['SKILL.md', 'references/design-md-spec.md', 'references/surface-and-dials.md'],
+      max: 23000,
+    },
+    extract: {
+      loads: ['SKILL.md', 'references/design-md-spec.md'],
+      max: 16000,
+    },
+    recreate: {
+      loads: ['SKILL.md', 'references/explore-and-recreate.md', 'references/design-md-spec.md'],
+      max: 20000,
+    },
+    build: {
+      loads: ['SKILL.md', 'references/anti-slop-and-refine.md', 'references/modern-web-a11y.md'],
+      max: 24000,
+    },
+    refine: {
+      loads: ['SKILL.md', 'references/anti-slop-and-refine.md'],
+      max: 17500,
+    },
+    audit: {
+      loads: ['SKILL.md', 'references/modern-web-a11y.md', 'references/anti-slop-and-refine.md'],
+      max: 24000,
+    },
+  },
+};
 let referenceCount = 0;
 
 function insideRoot(path) {
@@ -72,6 +110,33 @@ for (const plugin of marketplace.plugins) {
     if (metadata.name === 'plasticine-design') {
       const lineCount = text.replace(/\r\n/g, '\n').split('\n').length;
       assert(lineCount <= 160, `${metadata.name}: SKILL.md should stay thin (<= 160 lines, got ${lineCount})`);
+
+      const measuredBytes = new Map();
+      measuredBytes.set('SKILL.md', Buffer.byteLength(text, 'utf8'));
+      for (const file of await filesUnder(join(dir, 'references'))) {
+        if (!file.endsWith('.md')) continue;
+        const rel = relative(dir, file).replace(/\\/g, '/');
+        const content = await readFile(file, 'utf8');
+        measuredBytes.set(rel, Buffer.byteLength(content, 'utf8'));
+      }
+      for (const [rel, bytes] of measuredBytes) {
+        assert(
+          Object.hasOwn(plasticineByteBudgets.files, rel),
+          `${metadata.name}: ${rel} (${bytes} bytes) has no byte budget cap in scripts/check-skills.mjs`,
+        );
+        const cap = plasticineByteBudgets.files[rel];
+        assert(bytes <= cap, `${metadata.name}: ${rel} is ${bytes} bytes (cap ${cap})`);
+      }
+      for (const [intent, rule] of Object.entries(plasticineByteBudgets.intents)) {
+        const total = rule.loads.reduce((sum, rel) => {
+          assert(measuredBytes.has(rel), `${metadata.name}: budget intent "${intent}" references missing ${rel}`);
+          return sum + measuredBytes.get(rel);
+        }, 0);
+        assert(
+          total <= rule.max,
+          `${metadata.name}: intent "${intent}" loads ${total} bytes across ${rule.loads.join(' + ')} (cap ${rule.max})`,
+        );
+      }
     }
     // Original skills inherit the root license; imports retain their own copy.
     const licensePath = join(rootLicensedSkills.has(metadata.name) ? root : dir, 'LICENSE');

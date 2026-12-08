@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Capture desktop and mobile screenshots plus live DOM layout/a11y metrics via local Chromium CDP.
+// Capture desktop and mobile screenshots plus live DOM layout/a11y/contrast/first-viewport metrics via local Chromium CDP.
 // Zero external dependencies; requires Node.js 22+ (native WebSocket & fetch).
 import { access, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { constants as fsConstants } from 'node:fs';
@@ -234,13 +234,26 @@ async function launchChromium(browserPath, profileDir) {
     '--no-first-run',
     '--no-default-browser-check',
     '--disable-background-networking',
+    '--disable-background-timer-throttling',
+    '--disable-backgrounding-occluded-windows',
+    '--disable-breakpad',
+    '--disable-crash-reporter',
+    '--disable-dev-shm-usage',
     '--disable-extensions',
+    '--disable-renderer-backgrounding',
     '--disable-sync',
+    '--disable-features=Translate,MediaRouter,OptimizationHints,DeviceBoundSessions',
+    '--force-color-profile=srgb',
     '--metrics-recording-only',
     '--mute-audio',
     '--hide-scrollbars',
-    'about:blank',
+    '--password-store=basic',
+    '--use-mock-keychain',
   ];
+  if (process.env.CI && platform() === 'linux') {
+    args.push('--no-sandbox', '--disable-setuid-sandbox');
+  }
+  args.push('about:blank');
   const proc = spawn(browserPath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsBrowserUrl = await new Promise((resolveUrl, rejectUrl) => {
     let stderr = '';
@@ -273,9 +286,11 @@ async function launchChromium(browserPath, profileDir) {
   return { proc, pageWsUrl: pageTarget.webSocketDebuggerUrl };
 }
 
-function buildAuditExpression(targetWidth) {
+function buildAuditExpression(targetWidth, { thesisSelector = null, actionSelector = null } = {}) {
   return `(() => {
   const targetWidth = ${Number(targetWidth)};
+  const thesisSelector = ${JSON.stringify(thesisSelector)};
+  const actionSelector = ${JSON.stringify(actionSelector)};
   const docEl = document.documentElement;
   const scrollWidth = Math.max(docEl.scrollWidth, document.body ? document.body.scrollWidth : 0);
   const scrollHeight = Math.max(docEl.scrollHeight, document.body ? document.body.scrollHeight : 0);
@@ -322,6 +337,384 @@ function buildAuditExpression(targetWidth) {
     };
   }
 
+  // --- Color & WCAG contrast helpers (handles rgb, rgba, oklch, color-mix via canvas fallback) ---
+  const colorCache = new Map();
+  let probeCtx = null;
+  function parseColor(raw) {
+    if (!raw || raw === 'transparent' || raw === 'rgba(0, 0, 0, 0)') return [0, 0, 0, 0];
+    if (colorCache.has(raw)) return colorCache.get(raw);
+    const m = raw.match(/^rgba?\\(\\s*([\\d.]+)\\s*,\\s*([\\d.]+)\\s*,\\s*([\\d.]+)(?:\\s*,\\s*([\\d.]+))?\\s*\\)$/i);
+    if (m) {
+      const res = [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+      colorCache.set(raw, res);
+      return res;
+    }
+    try {
+      if (!probeCtx) {
+        const c = document.createElement('canvas');
+        c.width = 1; c.height = 1;
+        probeCtx = c.getContext('2d', { willReadFrequently: true });
+      }
+      probeCtx.clearRect(0, 0, 1, 1);
+      probeCtx.fillStyle = raw;
+      probeCtx.fillRect(0, 0, 1, 1);
+      const d = probeCtx.getImageData(0, 0, 1, 1).data;
+      const res = [d[0], d[1], d[2], d[3] / 255];
+      colorCache.set(raw, res);
+      return res;
+    } catch {
+      return [0, 0, 0, 0];
+    }
+  }
+  function blendOver(fg, bg) {
+    const a = fg[3];
+    return [
+      fg[0] * a + bg[0] * (1 - a),
+      fg[1] * a + bg[1] * (1 - a),
+      fg[2] * a + bg[2] * (1 - a),
+      1,
+    ];
+  }
+  function relLum(rgb) {
+    const ch = [rgb[0], rgb[1], rgb[2]].map((v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+  function contrastRatio(c1, c2) {
+    const l1 = relLum(c1);
+    const l2 = relLum(c2);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function fmtRgb(c) {
+    return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')';
+  }
+  function effectiveBg(el) {
+    const layers = [];
+    for (let cur = el; cur && cur.nodeType === 1; cur = cur.parentElement) {
+      const cs = getComputedStyle(cur);
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') return null; // skip gradient/photo backgrounds
+      const col = parseColor(cs.backgroundColor);
+      if (col[3] > 0.01) {
+        layers.push(col);
+        if (col[3] >= 0.99) break;
+      }
+    }
+    let bg = [255, 255, 255, 1];
+    for (let i = layers.length - 1; i >= 0; i--) {
+      bg = blendOver(layers[i], bg);
+    }
+    return bg;
+  }
+  function isSrOnly(el, rect, cs) {
+    if (rect.width <= 1 && rect.height <= 1) return true;
+    if (cs.clip === 'rect(0px, 0px, 0px, 0px)' || cs.clipPath === 'inset(50%)') return true;
+    return false;
+  }
+  function isExcludedHiddenAncestor(el) {
+    return Boolean(el.closest('[hidden], [aria-hidden="true"], template, dialog:not([open]), details:not([open]) > :not(summary), [role="menu"], [role="listbox"], [role="tooltip"]'));
+  }
+
+  // --- Runtime contrast, gray-on-color, hidden-at-rest, typography, and layout quality ---
+  const lowContrastSamples = [];
+  let lowContrastCount = 0;
+  const grayOnColorSamples = [];
+  let grayOnColorCount = 0;
+
+  let hiddenChars = 0;
+  let totalChars = 0;
+
+  const undersizedTextSamples = [];
+  let undersizedTextCount = 0;
+  const longLineSamples = [];
+  let longLineCount = 0;
+  const tightLeadingSamples = [];
+  let tightLeadingCount = 0;
+  const bodyEdgeTouchSamples = [];
+  let bodyEdgeTouchCount = 0;
+
+  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'HEAD', 'META', 'LINK', 'TITLE', 'OPTION']);
+  const CODE_TAGS = new Set(['CODE', 'PRE', 'KBD', 'SAMP', 'SUP', 'SUB']);
+  const TEXT_CHECK_TAGS = new Set(['P', 'LI', 'A', 'BUTTON', 'LABEL', 'TD', 'TH', 'SPAN', 'DD', 'DT', 'BLOCKQUOTE', 'FIGCAPTION', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'DIV']);
+  const checkedEls = new Set();
+
+  if (document.body) {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const rawText = (node.textContent || '').replace(/\\s+/g, ' ').trim();
+      if (!rawText) continue;
+      const el = node.parentElement;
+      if (!el || SKIP_TAGS.has(el.tagName) || checkedEls.has(el)) continue;
+      checkedEls.add(el);
+
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none') continue;
+      const rect = el.getBoundingClientRect();
+      if (isSrOnly(el, rect, cs)) continue;
+
+      // Track hidden-at-rest (laid-out box stuck at opacity:0 or visibility:hidden)
+      if (!isExcludedHiddenAncestor(el)) {
+        let effectiveOpacity = 1;
+        let isVisHidden = cs.visibility === 'hidden';
+        for (let cur = el; cur && cur.nodeType === 1; cur = cur.parentElement) {
+          const pcs = cur === el ? cs : getComputedStyle(cur);
+          effectiveOpacity *= parseFloat(pcs.opacity);
+          if (pcs.visibility === 'hidden') isVisHidden = true;
+          if (pcs.display === 'none') { effectiveOpacity = -1; break; }
+        }
+        if (effectiveOpacity >= 0 && rect.width > 0 && rect.height > 0) {
+          totalChars += rawText.length;
+          if (effectiveOpacity < 0.05 || isVisHidden) {
+            hiddenChars += rawText.length;
+            continue;
+          }
+        } else {
+          continue;
+        }
+      } else {
+        continue;
+      }
+
+      if (rect.width === 0 || rect.height === 0) continue;
+      const fontSize = parseFloat(cs.fontSize) || 16;
+      const fontWeight = parseInt(cs.fontWeight, 10) || 400;
+      const tag = el.tagName.toLowerCase();
+
+      // Contrast & gray-on-color (skip disabled form controls)
+      if (!el.matches(':disabled, [aria-disabled="true"]')) {
+        const bg = effectiveBg(el);
+        if (bg) {
+          const fgRaw = parseColor(cs.color);
+          const fg = blendOver(fgRaw, bg);
+          const ratio = contrastRatio(fg, bg);
+          const isLarge = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
+          const required = isLarge ? 3.0 : 4.5;
+          if (ratio < required - 0.05) {
+            lowContrastCount++;
+            if (lowContrastSamples.length < 5) {
+              lowContrastSamples.push({
+                tag,
+                text: rawText.slice(0, 40),
+                ratio: Number(ratio.toFixed(2)),
+                required,
+                color: fmtRgb(fg),
+                background: fmtRgb(bg),
+              });
+            }
+          }
+          const bgSpread = Math.max(bg[0], bg[1], bg[2]) - Math.min(bg[0], bg[1], bg[2]);
+          const fgSpread = Math.max(fg[0], fg[1], fg[2]) - Math.min(fg[0], fg[1], fg[2]);
+          const fgLum = relLum(fg);
+          if (bgSpread >= 30 && fgSpread <= 12 && fgLum > 0.08 && fgLum < 0.72 && ratio < 7.0) {
+            grayOnColorCount++;
+            if (grayOnColorSamples.length < 5) {
+              grayOnColorSamples.push({
+                tag,
+                text: rawText.slice(0, 40),
+                color: fmtRgb(fg),
+                background: fmtRgb(bg),
+                ratio: Number(ratio.toFixed(2)),
+              });
+            }
+          }
+        }
+      }
+
+      // Typography checks
+      if (TEXT_CHECK_TAGS.has(el.tagName) && !CODE_TAGS.has(el.tagName) && !el.closest('code, pre, kbd, samp, sup, sub')) {
+        const floorPx = (el.tagName === 'P' || el.tagName === 'LI') ? 12 : 11;
+        if (fontSize < floorPx) {
+          undersizedTextCount++;
+          if (undersizedTextSamples.length < 5) {
+            undersizedTextSamples.push({ tag, text: rawText.slice(0, 40), fontSizePx: Number(fontSize.toFixed(1)) });
+          }
+        }
+
+        if (el.tagName === 'P' || el.tagName === 'LI' || el.tagName === 'BLOCKQUOTE' || el.tagName === 'DD') {
+          const fullText = (el.innerText || '').trim();
+          const lineHeightPx = parseFloat(cs.lineHeight) || fontSize * 1.2;
+          const isMultiLine = rect.height > lineHeightPx * 1.75;
+          if (isMultiLine && fullText.length >= 60) {
+            const cjkCount = (fullText.match(/[\\u4e00-\\u9fff\\u3040-\\u30ff\\uac00-\\ud7af]/g) || []).length;
+            const cjkRatio = cjkCount / Math.max(1, fullText.length);
+            const avgCharWidth = cjkRatio >= 0.3 ? fontSize * 0.95 : fontSize * 0.52;
+            const approxChars = rect.width / avgCharWidth;
+            const maxChars = cjkRatio >= 0.3 ? 52 : 85;
+            if (approxChars > maxChars) {
+              longLineCount++;
+              if (longLineSamples.length < 5) {
+                longLineSamples.push({ tag, text: fullText.slice(0, 40), approxCharsPerLine: Math.round(approxChars) });
+              }
+            }
+            const lhRatio = lineHeightPx / fontSize;
+            if (lhRatio < 1.3) {
+              tightLeadingCount++;
+              if (tightLeadingSamples.length < 5) {
+                tightLeadingSamples.push({ tag, text: fullText.slice(0, 40), lineHeightRatio: Number(lhRatio.toFixed(2)) });
+              }
+            }
+          }
+          if (el.tagName === 'P' && fullText.length >= 20 && rect.width <= targetWidth) {
+            const minMargin = targetWidth <= 480 ? 12 : 16;
+            const leftGap = rect.left;
+            const rightGap = targetWidth - rect.right;
+            if ((leftGap >= 0 && leftGap < minMargin) || (rightGap >= 0 && rightGap < minMargin)) {
+              bodyEdgeTouchCount++;
+              if (bodyEdgeTouchSamples.length < 5) {
+                bodyEdgeTouchSamples.push({
+                  text: fullText.slice(0, 40),
+                  leftPx: Math.round(leftGap),
+                  rightPx: Math.round(rightGap),
+                });
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Skipped heading levels (e.g. h1 -> h3)
+  const skippedHeadings = [];
+  let prevHeadingLevel = 0;
+  for (const h of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+    const cs = getComputedStyle(h);
+    const r = h.getBoundingClientRect();
+    if (cs.display === 'none' || cs.visibility === 'hidden' || (r.width === 0 && r.height === 0)) continue;
+    const level = Number(h.tagName[1]);
+    if (prevHeadingLevel > 0 && level > prevHeadingLevel + 1) {
+      skippedHeadings.push('h' + prevHeadingLevel + '->h' + level);
+    }
+    prevHeadingLevel = level;
+  }
+
+  // Clipped positioned overlays inside overflow:hidden/clip ancestors
+  const clippedOverlaySamples = [];
+  let clippedOverlayCount = 0;
+  for (const el of document.querySelectorAll('[role="menu"], [role="listbox"], [role="tooltip"], [role="dialog"], [class*="dropdown"], [class*="popover"], [class*="tooltip"], [class*="menu"]')) {
+    const cs = getComputedStyle(el);
+    if (cs.position !== 'absolute' || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const acs = getComputedStyle(a);
+      if (acs.overflowX === 'hidden' || acs.overflowY === 'hidden' || acs.overflowX === 'clip' || acs.overflowY === 'clip') {
+        const ar = a.getBoundingClientRect();
+        if (r.left < ar.left - 2 || r.right > ar.right + 2 || r.top < ar.top - 2 || r.bottom > ar.bottom + 2) {
+          clippedOverlayCount++;
+          if (clippedOverlaySamples.length < 5) {
+            clippedOverlaySamples.push({
+              tag: el.tagName.toLowerCase(),
+              className: String(el.className || '').slice(0, 40),
+              ancestorTag: a.tagName.toLowerCase(),
+            });
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  // --- First-viewport contract & blank-stretch detection ---
+  function clipRect(a, b) {
+    return { l: Math.max(a.l, b.l), t: Math.max(a.t, b.t), r: Math.min(a.r, b.r), b: Math.min(a.b, b.b) };
+  }
+  function rectArea(r) {
+    return Math.max(0, r.r - r.l) * Math.max(0, r.b - r.t);
+  }
+  function shownBox(el) {
+    const b = el.getBoundingClientRect();
+    let box = { l: b.left, t: b.top, r: b.right, b: b.bottom };
+    for (let a = el.parentElement; a; a = a.parentElement) {
+      const acs = getComputedStyle(a);
+      if (acs.overflowX !== 'visible' || acs.overflowY !== 'visible') {
+        const ab = a.getBoundingClientRect();
+        box = clipRect(box, { l: ab.left, t: ab.top, r: ab.right, b: ab.bottom });
+      }
+    }
+    return { whole: { l: b.left, t: b.top, r: b.right, b: b.bottom }, box };
+  }
+
+  // Measure vertical coverage intervals to catch excessive blank stretches (> 0.6 viewport height)
+  const intervals = [];
+  if (document.body) {
+    for (const el of document.querySelectorAll('h1, h2, h3, h4, p, li, a, button, img, svg, canvas, video, input, textarea, select, table, pre, blockquote, hr')) {
+      if (el instanceof SVGElement && el.ownerSVGElement) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      intervals.push([Math.max(0, r.top + window.scrollY), Math.min(scrollHeight, r.bottom + window.scrollY)]);
+    }
+  }
+  intervals.sort((a, b) => a[0] - b[0]);
+  let maxGapPx = 0;
+  if (intervals.length > 0) {
+    let curEnd = intervals[0][1];
+    maxGapPx = Math.max(maxGapPx, intervals[0][0]);
+    for (let i = 1; i < intervals.length; i++) {
+      if (intervals[i][0] > curEnd) {
+        maxGapPx = Math.max(maxGapPx, intervals[i][0] - curEnd);
+      }
+      if (intervals[i][1] > curEnd) curEnd = intervals[i][1];
+    }
+    maxGapPx = Math.max(maxGapPx, Math.max(0, scrollHeight - curEnd));
+  }
+  const maxBlankStretchRatio = innerHeight > 0 ? Number((maxGapPx / innerHeight).toFixed(2)) : 0;
+
+  let thesisCheck = null;
+  if (thesisSelector) {
+    const els = Array.from(document.querySelectorAll(thesisSelector));
+    let totalA = 0;
+    let shownA = 0;
+    for (const el of els) {
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+      const { whole, box } = shownBox(el);
+      const wA = rectArea(whole);
+      if (wA <= 0) continue;
+      totalA += wA;
+      shownA += rectArea(clipRect(box, { l: 0, t: 0, r: innerWidth, b: innerHeight }));
+    }
+    const visibleShare = totalA > 0 ? Number((shownA / totalA).toFixed(2)) : 0;
+    thesisCheck = { selector: thesisSelector, matched: els.length, visibleShare, passed: els.length > 0 && visibleShare >= 0.5 };
+  }
+
+  let actionCheck = null;
+  if (actionSelector) {
+    const el = document.querySelector(actionSelector);
+    if (!el) {
+      actionCheck = { selector: actionSelector, matched: 0, insideViewport: false, deadLink: false, passed: false };
+    } else {
+      const cs = getComputedStyle(el);
+      const visible = cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) >= 0.05;
+      const { whole, box } = shownBox(el);
+      const wA = rectArea(whole);
+      const visA = rectArea(clipRect(box, { l: 0, t: 0, r: innerWidth, b: innerHeight }));
+      const insideViewport = visible && wA > 0 && whole.t >= 0 && whole.l >= 0 && whole.b <= innerHeight && whole.r <= innerWidth && visA >= wA - 1;
+      const link = el.closest('a');
+      const href = link ? (link.getAttribute('href') || '').trim() : null;
+      const deadLink = Boolean(
+        link && (
+          href === '' ||
+          href === '#' ||
+          /^javascript:/i.test(href) ||
+          (href.startsWith('#') && !document.getElementById(decodeURIComponent(href.slice(1))))
+        ),
+      );
+      actionCheck = {
+        selector: actionSelector,
+        matched: 1,
+        insideViewport,
+        deadLink,
+        passed: insideViewport && !deadLink,
+      };
+    }
+  }
+
+  const hiddenRatio = totalChars > 0 ? Number((hiddenChars / totalChars).toFixed(2)) : 0;
+
   return {
     title: document.title,
     targetWidth,
@@ -336,6 +729,39 @@ function buildAuditExpression(targetWidth) {
     smallTouchTargetCount: smallTargets.length,
     smallTouchTargets: smallTargets.slice(0, 5),
     activeFocus,
+    contrast: {
+      lowContrastCount,
+      lowContrastSamples,
+      grayOnColorCount,
+      grayOnColorSamples,
+    },
+    hiddenAtRest: {
+      hiddenChars,
+      totalChars,
+      hiddenRatio,
+      suspicious: hiddenChars >= 40 && hiddenRatio >= 0.25,
+    },
+    typography: {
+      undersizedTextCount,
+      undersizedTextSamples,
+      longLineCount,
+      longLineSamples,
+      tightLeadingCount,
+      tightLeadingSamples,
+      skippedHeadings,
+    },
+    layoutQuality: {
+      bodyEdgeTouchCount,
+      bodyEdgeTouchSamples,
+      clippedOverlayCount,
+      clippedOverlaySamples,
+    },
+    firstViewport: {
+      maxBlankStretchRatio,
+      blankStretchExceeded: maxBlankStretchRatio > 0.6 && scrollHeight > innerHeight,
+      thesis: thesisCheck,
+      action: actionCheck,
+    },
   };
 })()`;
 }
@@ -348,6 +774,9 @@ export async function shootTarget({
   waitMs = 300,
   clickSelector = null,
   focusSelector = null,
+  thesisSelector = null,
+  actionSelector = null,
+  reducedMotion = false,
   browserPath = null,
   dryRun = false,
 } = {}) {
@@ -373,6 +802,9 @@ export async function shootTarget({
       fullPage,
       clickSelector,
       focusSelector,
+      thesisSelector,
+      actionSelector,
+      reducedMotion,
     };
   }
 
@@ -413,9 +845,15 @@ export async function shootTarget({
     if (focusSelector || clickSelector) {
       await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     }
+    if (reducedMotion) {
+      await cdp.send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+      });
+    }
 
     const captures = [];
-    for (const vp of viewports) {
+    for (let vpIndex = 0; vpIndex < viewports.length; vpIndex++) {
+      const vp = viewports[vpIndex];
       const consoleErrors = [];
       const offConsole = cdp.on('Runtime.consoleAPICalled', (params) => {
         if (params.type === 'error') {
@@ -435,12 +873,28 @@ export async function shootTarget({
         mobile: vp.mobile,
       });
 
+      let offLoad = () => {};
+      let loadTimer = null;
       const loaded = new Promise((done) => {
-        const off = cdp.on('Page.loadEventFired', () => { off(); done(); });
-        setTimeout(() => { off(); done(); }, 15_000);
+        offLoad = cdp.on('Page.loadEventFired', () => {
+          clearTimeout(loadTimer);
+          offLoad();
+          done();
+        });
+        loadTimer = setTimeout(() => { offLoad(); done(); }, 15_000);
       });
-      await cdp.send('Page.navigate', { url: targetUrl });
-      await loaded;
+      if (vpIndex === 0) {
+        const navRes = await cdp.send('Page.navigate', { url: targetUrl });
+        if (!navRes?.loaderId) {
+          clearTimeout(loadTimer);
+          offLoad();
+        } else {
+          await loaded;
+        }
+      } else {
+        await cdp.send('Page.reload', { ignoreCache: true });
+        await loaded;
+      }
 
       await cdp.send('Runtime.evaluate', {
         expression: 'document.fonts ? document.fonts.ready : Promise.resolve()',
@@ -473,7 +927,7 @@ export async function shootTarget({
       }
 
       const evalRes = await cdp.send('Runtime.evaluate', {
-        expression: buildAuditExpression(vp.width),
+        expression: buildAuditExpression(vp.width, { thesisSelector, actionSelector }),
         returnByValue: true,
       });
       const metrics = evalRes.result?.value ?? {};
@@ -530,7 +984,7 @@ export async function shootTarget({
 
 function usage() {
   return [
-    'Usage: node shoot.mjs <url-or-html-file> [--out <dir>] [--sizes desktop,mobile] [--viewport-only] [--wait <ms>] [--click <selector>] [--focus <selector>] [--browser <path>] [--dry-run]',
+    'Usage: node shoot.mjs <url-or-html-file> [--out <dir>] [--sizes desktop,mobile] [--viewport-only] [--wait <ms>] [--click <selector>] [--focus <selector>] [--thesis <selector>] [--action <selector>] [--reduced-motion] [--browser <path>] [--dry-run]',
   ].join('\n');
 }
 
@@ -542,6 +996,9 @@ async function runCli(argv) {
   let waitMs = 300;
   let clickSelector = null;
   let focusSelector = null;
+  let thesisSelector = null;
+  let actionSelector = null;
+  let reducedMotion = false;
   let browserPath = null;
   let dryRun = false;
 
@@ -558,6 +1015,9 @@ async function runCli(argv) {
     else if (arg === '--wait') waitMs = Number(argv[++i]);
     else if (arg === '--click') clickSelector = argv[++i];
     else if (arg === '--focus') focusSelector = argv[++i];
+    else if (arg === '--thesis') thesisSelector = argv[++i];
+    else if (arg === '--action') actionSelector = argv[++i];
+    else if (arg === '--reduced-motion') reducedMotion = true;
     else if (arg === '--browser') browserPath = argv[++i];
     else if (arg === '--dry-run') dryRun = true;
     else if (!arg.startsWith('-') && !target) target = arg;
@@ -565,7 +1025,20 @@ async function runCli(argv) {
   }
   if (!target) throw new Error(`Missing target URL or HTML file.\n${usage()}`);
 
-  const result = await shootTarget({ target, outDir, sizes, fullPage, waitMs, clickSelector, focusSelector, browserPath, dryRun });
+  const result = await shootTarget({
+    target,
+    outDir,
+    sizes,
+    fullPage,
+    waitMs,
+    clickSelector,
+    focusSelector,
+    thesisSelector,
+    actionSelector,
+    reducedMotion,
+    browserPath,
+    dryRun,
+  });
   console.log(JSON.stringify(result, null, 2));
   if (!result.ok) process.exitCode = result.available === false ? 2 : 1;
 }

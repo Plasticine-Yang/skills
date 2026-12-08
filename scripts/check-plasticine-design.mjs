@@ -22,7 +22,7 @@ export async function checkPlasticineDesign(skillDir) {
     const result = spawnSync(process.execPath, [join(skillLink, relScript), ...args], {
       cwd: sandbox,
       encoding: 'utf8',
-      timeout: 30_000,
+      timeout: 60_000,
     });
     assert(!result.error, result.error?.message);
     assert.equal(
@@ -123,16 +123,25 @@ export async function checkPlasticineDesign(skillDir) {
       '      <meta name="viewport" content="width=device-width, user-scalable=no" />',
       '      <img src="/a.png" />',
       '      <button className="outline-none from-purple-500 to-pink-500 transition-all"><svg /></button>',
-      '      <h2>🚀 Launch</h2>',
-      '      <div style={{ color: "#ff00aa" }} className="card">',
+      '      <span className="uppercase tracking-widest text-xs">EYEBROW</span>',
+      '      <h2 className="bg-clip-text text-transparent">🚀 Launch</h2>',
+      '      <span className="inline-block w-2 h-2 rounded-full animate-pulse" />',
+      '      <div style={{ color: "#ff00aa" }} className="card rounded-xl border-l-4">',
       '        <div className="rounded-xl border p-4">nested</div>',
       '      </div>',
+      '      <marquee>news</marquee>',
       '      <GlassCard className="min-h-screen">full screen glass</GlassCard>',
       '    </div>',
       '  );',
       '}',
     ].join('\n'));
-    await writeFile(join(badDir, 'bad.css'), '.x:focus { outline: none; }\n@keyframes spin { to { transform: rotate(360deg); } }\n');
+    await writeFile(join(badDir, 'bad.css'), [
+      '.x:focus { outline: none; }',
+      '.glow { box-shadow: 0 0 24px #3b82f6; font-family: "Comic Sans MS", sans-serif; border-radius: 17px; }',
+      '.bouncy { transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }',
+      '@keyframes spin { to { transform: rotate(360deg); } }',
+      '',
+    ].join('\n'));
 
     const badLint = JSON.parse(runScript('scripts/lint-ui.mjs', [badDir, '--design', masterDesign, '--json'], { expectStatus: 1 }).stdout);
     const rulesHit = new Set(badLint.findings.map((f) => f.rule));
@@ -149,9 +158,51 @@ export async function checkPlasticineDesign(skillDir) {
       'respect-reduced-motion',
       'liquid-glass-guard',
       'no-heavy-shader-in-operate',
+      'no-gradient-text',
+      'no-side-tab',
+      'no-glow-halo',
+      'no-pulsing-dot',
+      'no-marquee',
+      'no-bounce-easing',
+      'no-kicker-above-heading',
+      'design-system-font',
+      'design-system-radius',
     ]) {
       assert(rulesHit.has(expectedRule), `Expected lint rule "${expectedRule}" to fire; got: ${[...rulesHit].join(', ')}`);
     }
+
+    // 5a. lint-ui.mjs: immediate tier, --no-advisory, --quiet-clean, and inline ignores + --report-unused-ignores
+    const immLint = JSON.parse(
+      runScript('scripts/lint-ui.mjs', [badDir, '--design', masterDesign, '--tier', 'immediate', '--json'], { expectStatus: 1 }).stdout,
+    );
+    const immRules = new Set(immLint.findings.map((f) => f.rule));
+    assert(immRules.has('no-gradient-text') && immRules.has('design-system-font') && immRules.has('no-glow-halo'));
+    assert(!immRules.has('no-marquee') && !immRules.has('no-bounce-easing') && !immRules.has('respect-reduced-motion'));
+
+    const noAdvLint = JSON.parse(
+      runScript('scripts/lint-ui.mjs', [badDir, '--design', masterDesign, '--no-advisory', '--json'], { expectStatus: 1 }).stdout,
+    );
+    assert.equal(noAdvLint.advisories, 0);
+    assert(!noAdvLint.findings.some((f) => f.rule === 'no-bounce-easing' || f.rule === 'design-system-radius'));
+
+    const quietOut = runScript('scripts/lint-ui.mjs', [cleanDir, '--design', masterDesign, '--quiet-clean']).stdout;
+    assert.equal(quietOut, '', `Expected 0-byte stdout for --quiet-clean, got: ${JSON.stringify(quietOut)}`);
+
+    const ignoreDir = join(sandbox, 'ignore-app');
+    await mkdir(ignoreDir, { recursive: true });
+    await writeFile(join(ignoreDir, 'sample.css'), [
+      '/* pd-disable-next-line no-glow-halo: intentional brand neon fixture */',
+      '.brand-neon { box-shadow: 0 0 24px #3b82f6; }',
+      '/* pd-disable-next-line no-marquee: stale waiver */',
+      '.plain { color: inherit; }',
+      '',
+    ].join('\n'));
+    const ignoreLint = JSON.parse(
+      runScript('scripts/lint-ui.mjs', [ignoreDir, '--report-unused-ignores', '--json']).stdout,
+    );
+    assert(!ignoreLint.findings.some((f) => f.rule === 'no-glow-halo'), 'Inline pd-disable-next-line should suppress no-glow-halo');
+    assert.equal(ignoreLint.unusedIgnoreCount, 1);
+    assert(ignoreLint.findings.some((f) => f.rule === 'unused-ignore' && f.ignoredRule === 'no-marquee'));
 
     // 5b. lint-ui.mjs: cross-file Tailwind + @layer base focus-visible detection
     const twBadDir = join(sandbox, 'tw-bad-app');
@@ -201,20 +252,55 @@ export async function checkPlasticineDesign(skillDir) {
       '<!doctype html>',
       '<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
       '<title>Shoot Fixture</title>',
-      '<style>body{margin:0;font-family:sans-serif}.wide{width:600px;height:40px;background:#334155}#name:focus{outline:2px solid #3291ff}</style>',
-      '</head><body><h1>Fixture</h1><div class="wide">overflow on mobile</div><button id="open" style="width:20px;height:20px" onclick="document.getElementById(\'name\').dataset.opened=\'1\'">x</button><input id="name" type="text" /></body></html>',
+      '<style>',
+      'body{margin:0;font-family:sans-serif;background:#ffffff;color:#111827}',
+      '.wide{width:600px;height:40px;background:#334155;color:#ffffff}',
+      '#name:focus{outline:2px solid #3291ff}',
+      '.low-c{color:#cccccc;background:#ffffff}',
+      '.tiny{font-size:9px}',
+      '.stuck{opacity:0}',
+      '.tight{font-size:16px;line-height:1.1;width:1100px}',
+      '.clip-box{position:relative;overflow:hidden;width:120px;height:32px}',
+      '.clip-menu{position:absolute;top:24px;left:0;width:200px;height:80px;background:#fff}',
+      '</style>',
+      '</head><body>',
+      '<h1 id="hero">Fixture</h1>',
+      '<h3>Skipped Heading</h3>',
+      '<a id="cta" href="#">Dead CTA</a>',
+      '<p class="low-c">Low contrast copy touching edge</p>',
+      '<p class="tiny">Tiny unreadable text</p>',
+      '<p class="tight">This is a very long multi-line paragraph with tight leading and overly wide measure designed to trigger both line length and tight leading checks in our live Chromium audit fixture.</p>',
+      '<div class="stuck">This hidden paragraph simulates a broken reveal animation that leaves a large block of copy stuck at opacity zero after page load completes.</div>',
+      '<div class="clip-box"><div class="clip-menu" role="menu">Clipped menu</div></div>',
+      '<div class="wide">overflow on mobile</div>',
+      '<button id="open" style="width:20px;height:20px" onclick="document.getElementById(\'name\').dataset.opened=\'1\'">x</button>',
+      '<input id="name" type="text" />',
+      '</body></html>',
     ].join('\n'));
 
-    const dryOut = JSON.parse(runScript('scripts/shoot.mjs', [shotFixture, '--sizes', 'desktop,mobile', '--click', '#open', '--focus', '#name', '--dry-run']).stdout);
+    const dryOut = JSON.parse(
+      runScript('scripts/shoot.mjs', [
+        shotFixture, '--sizes', 'desktop,mobile', '--click', '#open', '--focus', '#name',
+        '--thesis', '#hero', '--action', '#cta', '--reduced-motion', '--dry-run',
+      ]).stdout,
+    );
     assert.equal(dryOut.ok, true);
     assert.equal(dryOut.dryRun, true);
     assert.equal(dryOut.viewports.length, 2);
     assert.equal(dryOut.clickSelector, '#open');
     assert.equal(dryOut.focusSelector, '#name');
+    assert.equal(dryOut.thesisSelector, '#hero');
+    assert.equal(dryOut.actionSelector, '#cta');
+    assert.equal(dryOut.reducedMotion, true);
 
     if (dryOut.available) {
       const shotOutDir = join(sandbox, 'shots');
-      const liveOut = JSON.parse(runScript('scripts/shoot.mjs', [shotFixture, '--out', shotOutDir, '--sizes', 'desktop,mobile', '--click', '#open', '--focus', '#name', '--wait', '50']).stdout);
+      const liveOut = JSON.parse(
+        runScript('scripts/shoot.mjs', [
+          shotFixture, '--out', shotOutDir, '--sizes', 'desktop,mobile',
+          '--click', '#open', '--focus', '#name', '--thesis', '#hero', '--action', '#cta', '--wait', '50',
+        ]).stdout,
+      );
       assert.equal(liveOut.ok, true);
       assert.equal(liveOut.captures.length, 2);
       const desktopCap = liveOut.captures.find((c) => c.name === 'desktop');
@@ -222,15 +308,26 @@ export async function checkPlasticineDesign(skillDir) {
       assert.equal(desktopCap.metrics.horizontalOverflow, false);
       assert.equal(desktopCap.metrics.activeFocus?.id, 'name');
       assert.equal(desktopCap.metrics.activeFocus?.hasRawRectOutline, true);
+      assert(desktopCap.metrics.contrast.lowContrastCount >= 1, 'Expected lowContrastCount >= 1');
+      assert.equal(desktopCap.metrics.hiddenAtRest.suspicious, true, 'Expected hiddenAtRest.suspicious = true');
+      assert(desktopCap.metrics.typography.undersizedTextCount >= 1, 'Expected undersizedTextCount >= 1');
+      assert(desktopCap.metrics.typography.longLineCount >= 1, 'Expected longLineCount >= 1');
+      assert(desktopCap.metrics.typography.tightLeadingCount >= 1, 'Expected tightLeadingCount >= 1');
+      assert(desktopCap.metrics.typography.skippedHeadings.includes('h1->h3'), 'Expected skipped h1->h3');
+      assert(desktopCap.metrics.layoutQuality.bodyEdgeTouchCount >= 1, 'Expected bodyEdgeTouchCount >= 1');
+      assert(desktopCap.metrics.layoutQuality.clippedOverlayCount >= 1, 'Expected clippedOverlayCount >= 1');
+      assert.equal(desktopCap.metrics.firstViewport.thesis?.passed, true, 'Expected #hero thesis visible in first viewport');
+      assert.equal(desktopCap.metrics.firstViewport.action?.deadLink, true, 'Expected href="#" CTA flagged as deadLink');
+      assert.equal(desktopCap.metrics.firstViewport.action?.passed, false, 'Dead link CTA should fail action check');
       assert.equal(mobileCap.metrics.horizontalOverflow, true, '600px element should trigger mobile horizontalOverflow');
       assert(mobileCap.metrics.smallTouchTargetCount >= 1, '20x20 button should trigger smallTouchTargets on mobile');
       for (const cap of liveOut.captures) {
         const pngHeader = (await readFile(cap.screenshot)).subarray(0, 4);
         assert.deepEqual([...pngHeader], [0x89, 0x50, 0x4e, 0x47], `Expected valid PNG file at ${cap.screenshot}`);
       }
-      console.log('Plasticine design: tokens, lint, symlinked CLI, dry-run, and live Chromium dual-viewport capture passed.');
+      console.log('Plasticine design: tokens, lint (P1/P2), symlinked CLI, dry-run, and live Chromium dual-viewport audit passed.');
     } else {
-      console.log('Plasticine design: tokens, lint, symlinked CLI, and shoot dry-run passed (no local Chromium for live capture).');
+      console.log('Plasticine design: tokens, lint (P1/P2), symlinked CLI, and shoot dry-run passed (no local Chromium for live capture).');
     }
   } finally {
     await rm(sandbox, { recursive: true, force: true });

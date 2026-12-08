@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Local mechanical anti-slop and baseline accessibility detector for UI files.
+// Local mechanical anti-slop, design-system drift, and baseline accessibility detector for UI files.
 // Zero external dependencies; requires Node.js 22+.
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { basename, extname, join, relative, resolve } from 'node:path';
@@ -16,6 +16,26 @@ const IGNORE_DIRS = new Set([
 const TOKEN_FILE_RE = /(?:^|\/)(?:tokens?|theme|palette|colors?|variables?|tailwind\.config)\.[^/]+$/i;
 const EMOJI_RE = /(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/u;
 const HEX_RE = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g;
+const GENERIC_FONTS = new Set([
+  'sans-serif', 'serif', 'monospace', 'cursive', 'fantasy', 'system-ui',
+  'ui-sans-serif', 'ui-serif', 'ui-monospace', 'ui-rounded', 'emoji', 'math', 'fangsong',
+  '-apple-system', 'blinkmacsystemfont', 'inherit', 'initial', 'unset', 'revert',
+]);
+
+export const IMMEDIATE_TIER_RULES = new Set([
+  'no-viewport-zoom-lock',
+  'img-requires-alt',
+  'icon-button-requires-label',
+  'no-focus-outline-removal',
+  'no-raw-focus-outline',
+  'liquid-glass-guard',
+  'no-gradient-text',
+  'no-glow-halo',
+  'no-side-tab',
+  'no-raw-hex-in-components',
+  'design-system-font',
+  'design-system-radius',
+]);
 
 function lineNumberAt(text, index) {
   let line = 1;
@@ -30,9 +50,96 @@ function snippetAt(text, line) {
   return (lines[line - 1] ?? '').trim().slice(0, 120);
 }
 
-function addFinding(findings, allow, entry) {
-  if (allow.has(entry.rule)) return;
-  findings.push(entry);
+function parseInlineIgnores(text) {
+  const directives = [];
+  const lines = text.split('\n');
+  const directiveRe = /\bpd-disable(?:-(next-line|line))?\s+([a-z0-9_*, -]+?)(?:\s*(?::|--)\s*.*)?(?:\*\/|-->|$)/i;
+  for (let i = 0; i < lines.length; i++) {
+    const lineText = lines[i];
+    if (!/pd-disable/i.test(lineText)) continue;
+    if (!/(?:\/\/|\/\*|<!--)/.test(lineText)) continue;
+    const match = lineText.match(directiveRe);
+    if (!match) continue;
+    const modifier = (match[1] ?? '').toLowerCase();
+    const kind = modifier === 'next-line' ? 'next-line' : modifier === 'line' ? 'line' : 'file';
+    const rawRules = match[2]
+      .split(/[,\s]+/)
+      .map((r) => r.trim().toLowerCase())
+      .filter((r) => r && /^[a-z0-9*-]+$/.test(r));
+    const lineNo = i + 1;
+    const targetLine = kind === 'next-line' ? lineNo + 1 : kind === 'line' ? lineNo : 0;
+    for (const rule of rawRules) {
+      directives.push({ kind, line: lineNo, targetLine, rule, used: false });
+    }
+  }
+  return directives;
+}
+
+function consumeInlineIgnore(directives, rule, line) {
+  for (const d of directives) {
+    if (d.rule !== rule && d.rule !== '*') continue;
+    if (d.kind === 'file' || d.targetLine === line) {
+      d.used = true;
+      return true;
+    }
+  }
+  return false;
+}
+
+function hasChromaticColor(expr) {
+  for (const hexMatch of expr.matchAll(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g)) {
+    const h = hexMatch[1];
+    const r = h.length === 3 ? parseInt(h[0] + h[0], 16) : parseInt(h.slice(0, 2), 16);
+    const g = h.length === 3 ? parseInt(h[1] + h[1], 16) : parseInt(h.slice(2, 4), 16);
+    const b = h.length === 3 ? parseInt(h[2] + h[2], 16) : parseInt(h.slice(4, 6), 16);
+    if (Math.max(r, g, b) - Math.min(r, g, b) >= 28) return true;
+  }
+  for (const rgbMatch of expr.matchAll(/rgba?\(\s*(\d+(?:\.\d+)?)\s*[,\s]\s*(\d+(?:\.\d+)?)\s*[,\s]\s*(\d+(?:\.\d+)?)/gi)) {
+    const r = Number(rgbMatch[1]);
+    const g = Number(rgbMatch[2]);
+    const b = Number(rgbMatch[3]);
+    if (Math.max(r, g, b) - Math.min(r, g, b) >= 28) return true;
+  }
+  for (const hslMatch of expr.matchAll(/hsla?\(\s*[\d.]+(?:deg)?\s*[,\s]\s*([\d.]+)%/gi)) {
+    if (Number(hslMatch[1]) >= 22) return true;
+  }
+  for (const oklchMatch of expr.matchAll(/oklch\(\s*[\d.]+%?\s+([\d.]+)/gi)) {
+    if (Number(oklchMatch[1]) >= 0.05) return true;
+  }
+  return false;
+}
+
+function extractDesignFonts(designData) {
+  if (!designData?.typography || typeof designData.typography !== 'object') return null;
+  const allowed = new Set();
+  for (const key of ['display', 'body', 'mono']) {
+    const stack = designData.typography[key];
+    if (typeof stack !== 'string') continue;
+    for (const part of stack.split(',')) {
+      const cleaned = part.trim().replace(/^['"]|['"]$/g, '').toLowerCase();
+      if (cleaned) allowed.add(cleaned);
+    }
+  }
+  return allowed.size > 0 ? allowed : null;
+}
+
+function parseLengthPx(raw) {
+  const trimmed = String(raw ?? '').trim().toLowerCase();
+  if (trimmed === '0') return 0;
+  const m = trimmed.match(/^(-?\d+(?:\.\d+)?)(px|rem)$/);
+  if (!m) return null;
+  const val = Number(m[1]);
+  return m[2] === 'rem' ? val * 16 : val;
+}
+
+function extractDesignRadiiPx(designData) {
+  if (!designData?.radius || typeof designData.radius !== 'object') return null;
+  const allowed = [];
+  for (const val of Object.values(designData.radius)) {
+    const px = parseLengthPx(val);
+    if (px !== null) allowed.push(px);
+  }
+  return allowed.length > 0 ? allowed : null;
 }
 
 function isInsideLayerBase(text, index) {
@@ -90,6 +197,9 @@ export function lintSource(content, filePath, options = {}) {
   const allow = new Set(options.allow ?? []);
   const mode = options.mode ?? null;
   const strictTokens = Boolean(options.strictTokens);
+  const tier = options.tier ?? 'all';
+  const noAdvisory = Boolean(options.noAdvisory);
+  const designData = options.designData ?? null;
   const ext = extname(filePath).toLowerCase();
   const isMarkup = MARKUP_EXTS.has(ext);
   const isStyle = STYLE_EXTS.has(ext);
@@ -97,13 +207,22 @@ export function lintSource(content, filePath, options = {}) {
   const isTokenFile = TOKEN_FILE_RE.test(normalizedPath);
   const findings = [];
   const text = content.replace(/\r\n/g, '\n');
+  const directives = parseInlineIgnores(text);
+
+  function addFinding(entry) {
+    if (allow.has(entry.rule)) return;
+    if (tier === 'immediate' && !IMMEDIATE_TIER_RULES.has(entry.rule)) return;
+    if (noAdvisory && entry.severity === 'advisory') return;
+    if (consumeInlineIgnore(directives, entry.rule, entry.line)) return;
+    findings.push(entry);
+  }
 
   // 1. Viewport zoom lock
   if (isMarkup) {
     for (const match of text.matchAll(/<meta\b[^>]*name=["']viewport["'][^>]*>/gi)) {
       if (/user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1(?:\.0+)?\b/i.test(match[0])) {
         const line = lineNumberAt(text, match.index);
-        addFinding(findings, allow, {
+        addFinding({
           rule: 'no-viewport-zoom-lock',
           severity: 'error',
           file: filePath,
@@ -121,7 +240,7 @@ export function lintSource(content, filePath, options = {}) {
       const attrs = match[1];
       if (!/\balt\s*=/i.test(attrs) && !/\{\.\.\./.test(attrs)) {
         const line = lineNumberAt(text, match.index);
-        addFinding(findings, allow, {
+        addFinding({
           rule: 'img-requires-alt',
           severity: 'error',
           file: filePath,
@@ -149,7 +268,7 @@ export function lintSource(content, filePath, options = {}) {
         .trim();
       if (textOnly === '') {
         const line = lineNumberAt(text, match.index);
-        addFinding(findings, allow, {
+        addFinding({
           rule: 'icon-button-requires-label',
           severity: 'error',
           file: filePath,
@@ -161,15 +280,14 @@ export function lintSource(content, filePath, options = {}) {
     }
   }
 
-  // 4. Focus outline removal without focus-visible replacement
-  //    Also error on unlayered global :focus-visible { outline } in Tailwind CSS projects,
-  //    which clobbers component libraries' `outline-none` and causes ugly rectangular
-  //    browser focus rings inside pill/composite inputs.
+  // 4. Focus outline removal, unlayered Tailwind :focus-visible, plus CSS-block slop rules
   if (isStyle) {
     const usesTailwind = Boolean(options.usesTailwind) || /@import\s+["']tailwindcss["']|@tailwind\b/.test(text);
     for (const match of text.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
       const selector = match[1].trim();
       const body = match[2];
+      const bodyStart = match.index + match[1].length + 1;
+
       if (/outline\s*:\s*(?:none|0)(?:\s*!important)?\s*(?:;|$)/i.test(body)) {
         const hasReplacement = /(?:box-shadow\s*:\s*(?!none\b|0\b)|outline-color\s*:|border-color\s*:)/i.test(body);
         const isCompositeInner =
@@ -177,7 +295,7 @@ export function lintSource(content, filePath, options = {}) {
           /:focus-within/.test(text);
         if (!hasReplacement && !isCompositeInner) {
           const line = lineNumberAt(text, match.index);
-          addFinding(findings, allow, {
+          addFinding({
             rule: 'no-focus-outline-removal',
             severity: 'error',
             file: filePath,
@@ -194,7 +312,7 @@ export function lintSource(content, filePath, options = {}) {
       ) {
         if (!isInsideLayerBase(text, match.index)) {
           const line = lineNumberAt(text, match.index);
-          addFinding(findings, allow, {
+          addFinding({
             rule: 'no-raw-focus-outline',
             severity: 'error',
             file: filePath,
@@ -205,14 +323,74 @@ export function lintSource(content, filePath, options = {}) {
           });
         }
       }
+
+      // 4b. Gradient text in CSS
+      const clipMatch = body.match(/(?:-webkit-)?background-clip\s*:\s*text\b/i);
+      if (clipMatch && /(?:color\s*:\s*transparent|-webkit-text-fill-color\s*:\s*transparent)/i.test(body)) {
+        const line = lineNumberAt(text, bodyStart + clipMatch.index);
+        addFinding({
+          rule: 'no-gradient-text',
+          severity: 'warn',
+          file: filePath,
+          line,
+          message: 'Gradient text detected; use solid color with typography weight and scale for emphasis.',
+          snippet: snippetAt(text, line),
+        });
+      }
+
+      // 4c. Side-tab thick accent bar on rounded box
+      const hasNonZeroRadius = /\bborder-radius\s*:\s*(?!0(?:px|rem|em|%)?\s*(?:;|!|$))/i.test(body);
+      const sideBorderMatch = body.match(/\bborder-(?:left|right|inline-start|inline-end)(?:-width)?\s*:\s*(?:[3-9]|\d{2,})px\b/i);
+      if (hasNonZeroRadius && sideBorderMatch) {
+        const line = lineNumberAt(text, bodyStart + sideBorderMatch.index);
+        addFinding({
+          rule: 'no-side-tab',
+          severity: 'warn',
+          file: filePath,
+          line,
+          message: 'Thick single-side border on a rounded container (side-tab slop); use a full subtle border, surface tint, or leading icon.',
+          snippet: snippetAt(text, line),
+        });
+      }
+
+      // 4d. Chromatic zero-offset glow halo in box-shadow / text-shadow
+      for (const shadowMatch of body.matchAll(/\b(?:box|text)-shadow\s*:\s*([^;}\n]+)/gi)) {
+        const val = shadowMatch[1];
+        if (/\b0(?:px)?\s+0(?:px)?\s+(?:1[2-9]|[2-9]\d|\d{3,})px\b/i.test(val) && hasChromaticColor(val)) {
+          const line = lineNumberAt(text, bodyStart + shadowMatch.index);
+          addFinding({
+            rule: 'no-glow-halo',
+            severity: 'warn',
+            file: filePath,
+            line,
+            message: 'Zero-offset chromatic glow shadow detected; use neutral offset elevation shadows instead.',
+            snippet: snippetAt(text, line),
+          });
+        }
+      }
+
+      // 4e. Infinite marquee animation in CSS
+      const marqueeMatch = body.match(/\banimation(?:-name)?\s*:[^;}\n]*\bmarquee\b[^;}\n]*/i);
+      if (marqueeMatch && (/\binfinite\b/i.test(body) || /\bmarquee\b/i.test(marqueeMatch[0]))) {
+        const line = lineNumberAt(text, bodyStart + marqueeMatch.index);
+        addFinding({
+          rule: 'no-marquee',
+          severity: 'warn',
+          file: filePath,
+          line,
+          message: 'Auto-scrolling marquee animation detected; let readers control pace instead of continuous scrolling.',
+          snippet: snippetAt(text, line),
+        });
+      }
     }
   }
+
   if (isMarkup) {
     for (const match of text.matchAll(/class(?:Name)?\s*=\s*(["'`])([\s\S]*?)\1/g)) {
       const classes = match[2];
+      const line = lineNumberAt(text, match.index);
       if (/\b(?:focus:)?outline-none\b/.test(classes) && !/\bfocus-visible:(?:outline|ring)\b/.test(classes)) {
-        const line = lineNumberAt(text, match.index);
-        addFinding(findings, allow, {
+        addFinding({
           rule: 'no-focus-outline-removal',
           severity: 'error',
           file: filePath,
@@ -221,6 +399,120 @@ export function lintSource(content, filePath, options = {}) {
           snippet: snippetAt(text, line),
         });
       }
+      if (/\bbg-clip-text\b/.test(classes) && /\btext-transparent\b/.test(classes)) {
+        addFinding({
+          rule: 'no-gradient-text',
+          severity: 'warn',
+          file: filePath,
+          line,
+          message: 'Tailwind gradient text (bg-clip-text + text-transparent) detected; use solid color emphasis.',
+          snippet: snippetAt(text, line),
+        });
+      }
+      if (
+        /\brounded-(?:md|lg|xl|2xl|3xl|full)\b/.test(classes) &&
+        /\bborder-(?:l|r|s|e)-(?:[48]|\[(?:[3-9]|\d{2,})px\])\b/.test(classes)
+      ) {
+        addFinding({
+          rule: 'no-side-tab',
+          severity: 'warn',
+          file: filePath,
+          line,
+          message: 'Thick single-side border on a rounded container (side-tab slop); use a full subtle border or surface tint.',
+          snippet: snippetAt(text, line),
+        });
+      }
+      if (
+        /\bblur-(?:2xl|3xl)\b/.test(classes) &&
+        /\bbg-(?:purple|violet|fuchsia|pink|cyan|indigo)-[3456]00\b/.test(classes)
+      ) {
+        addFinding({
+          rule: 'no-glow-halo',
+          severity: 'warn',
+          file: filePath,
+          line,
+          message: 'Decorative chromatic blur glow blob detected; ground surfaces with deliberate tone instead.',
+          snippet: snippetAt(text, line),
+        });
+      }
+      if (
+        /\banimate-(?:pulse|ping)\b/.test(classes) &&
+        /\brounded-full\b/.test(classes) &&
+        /\b(?:(?:w|h|size)-(?:1|1\.5|2|2\.5|3)|dot|status)\b/.test(classes)
+      ) {
+        addFinding({
+          rule: 'no-pulsing-dot',
+          severity: 'warn',
+          file: filePath,
+          line,
+          message: 'Decorative pulsing status dot detected; use a calm static indicator unless bound to genuinely live telemetry.',
+          snippet: snippetAt(text, line),
+        });
+      }
+      if (/\banimate-bounce\b/.test(classes)) {
+        addFinding({
+          rule: 'no-bounce-easing',
+          severity: 'advisory',
+          file: filePath,
+          line,
+          message: 'Bounce animation detected; prefer smooth exponential deceleration (ease-out).',
+          snippet: snippetAt(text, line),
+        });
+      }
+    }
+
+    // <marquee> tag
+    for (const match of text.matchAll(/<marquee\b/gi)) {
+      const line = lineNumberAt(text, match.index);
+      addFinding({
+        rule: 'no-marquee',
+        severity: 'warn',
+        file: filePath,
+        line,
+        message: '<marquee> element detected; avoid continuous auto-scrolling content.',
+        snippet: snippetAt(text, line),
+      });
+    }
+
+    // Kicker/eyebrow label directly above heading (advisory)
+    const lines = text.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const lineText = lines[i];
+      if (
+        /\buppercase\b/.test(lineText) &&
+        /\btracking-(?:wide|wider|widest)\b/.test(lineText) &&
+        /\btext-(?:xs|\[(?:9|10|11)px\])\b/.test(lineText) &&
+        !/<h[1-6]\b/i.test(lineText)
+      ) {
+        const lookahead = lines.slice(i + 1, i + 4).join('\n');
+        if (/<h[1-3]\b/i.test(lookahead)) {
+          addFinding({
+            rule: 'no-kicker-above-heading',
+            severity: 'advisory',
+            file: filePath,
+            line: i + 1,
+            message: 'Uppercase tracked kicker/eyebrow label above heading; consider letting the heading speak on its own.',
+            snippet: lineText.trim().slice(0, 120),
+          });
+        }
+      }
+    }
+  }
+
+  // Bounce/overshoot cubic-bezier easing (advisory)
+  for (const match of text.matchAll(/cubic-bezier\(\s*[^,]+,\s*(-?[\d.]+)\s*,\s*[^,]+,\s*(-?[\d.]+)\s*\)/gi)) {
+    const y1 = Number(match[1]);
+    const y2 = Number(match[2]);
+    if (y1 < 0 || y1 > 1.05 || y2 < 0 || y2 > 1.05) {
+      const line = lineNumberAt(text, match.index);
+      addFinding({
+        rule: 'no-bounce-easing',
+        severity: 'advisory',
+        file: filePath,
+        line,
+        message: `Overshoot/bounce cubic-bezier (${match[0]}) detected; prefer smooth deceleration curve unless physically justified.`,
+        snippet: snippetAt(text, line),
+      });
     }
   }
 
@@ -228,7 +520,7 @@ export function lintSource(content, filePath, options = {}) {
   const twSlopRe = /\bfrom-(?:purple|indigo|violet)-[4567]00\b[^"'`\n]*\bto-(?:pink|fuchsia|purple|rose)-[4567]00\b/gi;
   for (const match of text.matchAll(twSlopRe)) {
     const line = lineNumberAt(text, match.index);
-    addFinding(findings, allow, {
+    addFinding({
       rule: 'no-ai-purple-slop',
       severity: 'warn',
       file: filePath,
@@ -243,7 +535,7 @@ export function lintSource(content, filePath, options = {}) {
     const hasPink = /#(?:ec4899|d946ef|f43f5e|db2777)\b/.test(grad);
     if (hasPurple && hasPink) {
       const line = lineNumberAt(text, match.index);
-      addFinding(findings, allow, {
+      addFinding({
         rule: 'no-ai-purple-slop',
         severity: 'warn',
         file: filePath,
@@ -263,7 +555,7 @@ export function lintSource(content, filePath, options = {}) {
       if (tag === 'span' && !/\b(?:icon|badge|chip|pill)\b/i.test(attrs)) continue;
       if (EMOJI_RE.test(inner)) {
         const line = lineNumberAt(text, match.index);
-        addFinding(findings, allow, {
+        addFinding({
           rule: 'no-emoji-as-ui-icon',
           severity: 'warn',
           file: filePath,
@@ -285,7 +577,7 @@ export function lintSource(content, filePath, options = {}) {
       for (const hexMatch of lineText.matchAll(HEX_RE)) {
         const before = lineText.slice(0, hexMatch.index);
         if (/(?:href|xlink:href|url\(|filter|clip-path|mask)\s*=?\s*["']?$/i.test(before)) continue;
-        addFinding(findings, allow, {
+        addFinding({
           rule: 'no-raw-hex-in-components',
           severity: 'warn',
           file: filePath,
@@ -298,10 +590,62 @@ export function lintSource(content, filePath, options = {}) {
     }
   }
 
+  // 7b. Design-system drift checks linked to DESIGN.md (typography & radius)
+  if (!isTokenFile && isStyle && designData) {
+    const allowedFonts = extractDesignFonts(designData);
+    const allowedRadii = extractDesignRadiiPx(designData);
+    const lines = text.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const lineText = lines[i];
+      if (/^\s*--[a-zA-Z0-9-]+\s*:/.test(lineText)) continue;
+      if (/^\s*(?:\/\/|\/\*|\*)/.test(lineText)) continue;
+
+      if (allowedFonts) {
+        const fontMatch = lineText.match(/\bfont-family\s*:\s*([^;}\n]+)/i);
+        if (fontMatch && !/\bvar\(/i.test(fontMatch[1])) {
+          const primary = fontMatch[1].split(',')[0].trim().replace(/^['"]|['"]$/g, '').toLowerCase();
+          if (primary && !GENERIC_FONTS.has(primary) && !allowedFonts.has(primary)) {
+            addFinding({
+              rule: 'design-system-font',
+              severity: 'warn',
+              file: filePath,
+              line: i + 1,
+              message: `Font "${primary}" is not declared in DESIGN.md typography; use --pd-font-* or update DESIGN.md.`,
+              snippet: lineText.trim().slice(0, 120),
+            });
+          }
+        }
+      }
+
+      if (allowedRadii) {
+        const radMatch = lineText.match(/\bborder-radius\s*:\s*([^;}\n]+)/i);
+        if (radMatch && !/\b(?:var|calc|inherit|initial|unset)\b/i.test(radMatch[1]) && !radMatch[1].includes('%') && !radMatch[1].includes('/')) {
+          const tokens = radMatch[1].trim().replace(/!important$/i, '').trim().split(/\s+/);
+          for (const tok of tokens) {
+            const px = parseLengthPx(tok);
+            if (px === null || px <= 0 || px >= 999) continue;
+            const matchesScale = allowedRadii.some((r) => Math.abs(r - px) <= 0.5);
+            if (!matchesScale) {
+              addFinding({
+                rule: 'design-system-radius',
+                severity: 'advisory',
+                file: filePath,
+                line: i + 1,
+                message: `Border radius "${tok}" is outside DESIGN.md radius scale (${allowedRadii.map((r) => `${r}px`).join(', ')}); use --pd-radius-*.`,
+                snippet: lineText.trim().slice(0, 120),
+              });
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+
   // 8. transition: all / transition-all
   for (const match of text.matchAll(/\btransition-all\b|transition\s*:\s*all\b/g)) {
     const line = lineNumberAt(text, match.index);
-    addFinding(findings, allow, {
+    addFinding({
       rule: 'no-transition-all',
       severity: 'warn',
       file: filePath,
@@ -325,7 +669,7 @@ export function lintSource(content, filePath, options = {}) {
         const isCard = cardTagRe.test(open[0]);
         cardTagRe.lastIndex = 0;
         if (isCard && stack.some((s) => s.isCard)) {
-          addFinding(findings, allow, {
+          addFinding({
             rule: 'no-nested-cards',
             severity: 'warn',
             file: filePath,
@@ -346,7 +690,7 @@ export function lintSource(content, filePath, options = {}) {
   if (/liquid-glass|liquidglass|GlassCard|GlassButton/i.test(text)) {
     for (const match of text.matchAll(/shadcn@latest/g)) {
       const line = lineNumberAt(text, match.index);
-      addFinding(findings, allow, {
+      addFinding({
         rule: 'liquid-glass-guard',
         severity: 'error',
         file: filePath,
@@ -358,7 +702,7 @@ export function lintSource(content, filePath, options = {}) {
     for (const match of text.matchAll(/<GlassCard\b([^>]*)>/g)) {
       if (/\b(?:min-h-screen|h-screen|w-screen)\b/.test(match[1])) {
         const line = lineNumberAt(text, match.index);
-        addFinding(findings, allow, {
+        addFinding({
           rule: 'liquid-glass-guard',
           severity: 'warn',
           file: filePath,
@@ -374,7 +718,7 @@ export function lintSource(content, filePath, options = {}) {
   if (mode === 'operate') {
     for (const match of text.matchAll(/@paper-design\/shaders|<MeshGradient\b|<LiquidMetal\b/g)) {
       const line = lineNumberAt(text, match.index);
-      addFinding(findings, allow, {
+      addFinding({
         rule: 'no-heavy-shader-in-operate',
         severity: 'warn',
         file: filePath,
@@ -385,10 +729,22 @@ export function lintSource(content, filePath, options = {}) {
     }
   }
 
+  const unusedIgnores = directives
+    .filter((d) => !d.used && (tier !== 'immediate' || d.rule === '*' || IMMEDIATE_TIER_RULES.has(d.rule)))
+    .map((d) => ({
+      rule: 'unused-ignore',
+      severity: 'warn',
+      file: filePath,
+      line: d.line,
+      ignoredRule: d.rule,
+      message: `Unused inline ignore for "${d.rule}" (no matching finding was suppressed).`,
+      snippet: snippetAt(text, d.line),
+    }));
+
   const hasMotion = /@keyframes\b|\banimation\s*:|\banimate-(?!none\b)/.test(text);
   const hasReducedMotion = /prefers-reduced-motion|\bmotion-reduce:/.test(text);
 
-  return { findings, hasMotion, hasReducedMotion };
+  return { findings, unusedIgnores, hasMotion, hasReducedMotion };
 }
 
 async function collectFiles(targetPath) {
@@ -417,9 +773,17 @@ export async function lintTargets(targets, options = {}) {
   const allow = new Set(options.allow ?? []);
   let mode = options.mode ?? null;
   let strictTokens = Boolean(options.strictTokens);
+  let designData = options.designData ?? null;
+  const tier = options.tier ?? 'all';
+  if (tier !== 'all' && tier !== 'immediate') {
+    throw new Error(`Invalid --tier "${tier}". Expected "all" or "immediate".`);
+  }
+  const noAdvisory = Boolean(options.noAdvisory);
+  const reportUnusedIgnores = Boolean(options.reportUnusedIgnores);
 
   if (options.designPath) {
     const { data } = await loadDesign(options.designPath);
+    designData = data;
     mode = mode ?? data.mode ?? null;
     strictTokens = true;
     for (const rule of data.allow ?? []) allow.add(rule);
@@ -432,6 +796,7 @@ export async function lintTargets(targets, options = {}) {
   const uniqueFiles = [...new Set(allFiles)];
 
   const findings = [];
+  const unusedIgnores = [];
   let anyMotion = false;
   let anyReducedMotion = false;
   const cwd = options.cwd ?? process.cwd();
@@ -456,13 +821,26 @@ export async function lintTargets(targets, options = {}) {
 
   for (const { absFile, content } of fileEntries) {
     const relFile = relative(cwd, absFile) || basename(absFile);
-    const result = lintSource(content, relFile, { allow, mode, strictTokens, usesTailwind: projectUsesTailwind });
+    const result = lintSource(content, relFile, {
+      allow,
+      mode,
+      strictTokens,
+      tier,
+      noAdvisory,
+      designData,
+      usesTailwind: projectUsesTailwind,
+    });
     findings.push(...result.findings);
+    unusedIgnores.push(...result.unusedIgnores);
     if (result.hasMotion) anyMotion = true;
     if (result.hasReducedMotion) anyReducedMotion = true;
   }
 
-  if (anyMotion && !anyReducedMotion && !allow.has('respect-reduced-motion')) {
+  if (reportUnusedIgnores) {
+    findings.push(...unusedIgnores);
+  }
+
+  if (tier === 'all' && anyMotion && !anyReducedMotion && !allow.has('respect-reduced-motion')) {
     findings.push({
       rule: 'respect-reduced-motion',
       severity: 'warn',
@@ -475,11 +853,15 @@ export async function lintTargets(targets, options = {}) {
 
   const errors = findings.filter((f) => f.severity === 'error').length;
   const warnings = findings.filter((f) => f.severity === 'warn').length;
+  const advisories = findings.filter((f) => f.severity === 'advisory').length;
   return {
     filesScanned: uniqueFiles.length,
     mode,
+    tier,
     errors,
     warnings,
+    advisories,
+    unusedIgnoreCount: unusedIgnores.length,
     passed: errors === 0,
     findings,
   };
@@ -487,14 +869,18 @@ export async function lintTargets(targets, options = {}) {
 
 function usage() {
   return [
-    'Usage: node lint-ui.mjs <path...> [--design <DESIGN.md>] [--strict-tokens] [--fail-on-warn] [--json]',
+    'Usage: node lint-ui.mjs <path...> [--design <DESIGN.md>] [--tier all|immediate] [--strict-tokens] [--no-advisory] [--report-unused-ignores] [--quiet-clean] [--fail-on-warn] [--json]',
   ].join('\n');
 }
 
 async function runCli(argv) {
   const targets = [];
   let designPath = null;
+  let tier = 'all';
   let strictTokens = false;
+  let noAdvisory = false;
+  let reportUnusedIgnores = false;
+  let quietClean = false;
   let failOnWarn = false;
   let asJson = false;
 
@@ -505,7 +891,11 @@ async function runCli(argv) {
       return;
     }
     if (arg === '--design') designPath = argv[++i];
+    else if (arg === '--tier') tier = argv[++i];
     else if (arg === '--strict-tokens') strictTokens = true;
+    else if (arg === '--no-advisory') noAdvisory = true;
+    else if (arg === '--report-unused-ignores') reportUnusedIgnores = true;
+    else if (arg === '--quiet-clean') quietClean = true;
     else if (arg === '--fail-on-warn') failOnWarn = true;
     else if (arg === '--json') asJson = true;
     else if (arg.startsWith('-')) throw new Error(`Unknown option: ${arg}`);
@@ -513,11 +903,22 @@ async function runCli(argv) {
   }
   if (targets.length === 0) throw new Error(`At least one file or directory is required.\n${usage()}`);
 
-  const report = await lintTargets(targets, { designPath, strictTokens });
+  const report = await lintTargets(targets, {
+    designPath,
+    tier,
+    strictTokens,
+    noAdvisory,
+    reportUnusedIgnores,
+  });
+  if (quietClean && report.findings.length === 0) {
+    return;
+  }
   if (asJson) {
     console.log(JSON.stringify(report, null, 2));
   } else {
-    console.log(`Scanned ${report.filesScanned} file(s): ${report.errors} error(s), ${report.warnings} warning(s).`);
+    console.log(
+      `Scanned ${report.filesScanned} file(s) [${report.tier}]: ${report.errors} error(s), ${report.warnings} warning(s), ${report.advisories} advisory(ies).`,
+    );
     for (const f of report.findings) {
       const loc = f.line > 0 ? `${f.file}:${f.line}` : f.file;
       console.log(`  [${f.severity.toUpperCase()}] ${loc} (${f.rule}) ${f.message}`);
