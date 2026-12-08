@@ -28,7 +28,7 @@ disable-model-invocation: true
 | `shape` 新建定调 | 0-to-1 新产品、新页面或需求含糊 | [契约规范](references/design-md-spec.md)、[模式与拨盘](references/surface-and-dials.md)；方向未定时读 [发散与复刻](references/explore-and-recreate.md) |
 | `extract` 逆向抽取 | 已有项目缺少 `DESIGN.md`，需要沉淀视觉体系 | [契约规范](references/design-md-spec.md) |
 | `recreate` 截图复刻 | 用户给出参考截图或线上站要求 1:1 还原 | [发散与复刻](references/explore-and-recreate.md)、[契约规范](references/design-md-spec.md) |
-| `build` 契约开发 | 已有 `DESIGN.md`，新增或修改页面与组件 | 读取项目 `DESIGN.md` 及单页覆写，按需读 [现代 Web 与无障碍](references/modern-web-a11y.md) |
+| `build` 契约开发 | 已有 `DESIGN.md`，新增或修改页面与组件 | 读取项目 `DESIGN.md` 及单页覆写、[反塑料味与精修](references/anti-slop-and-refine.md)，按需读 [现代 Web 与无障碍](references/modern-web-a11y.md) |
 | `refine` 精修减法 | 去 AI 塑料味、`critique` / `polish` / `distill` / `bolder` / `quieter` | [反塑料味与精修](references/anti-slop-and-refine.md) |
 | `audit` 体检验收 | 排查视觉溢出、对比度、键盘焦点与响应断点 | [现代 Web 与无障碍](references/modern-web-a11y.md)、[反塑料味与精修](references/anti-slop-and-refine.md) |
 
@@ -66,16 +66,16 @@ node <skill-dir>/scripts/design-tokens.mjs export <project-root>/DESIGN.md --for
 初版完成后，按顺序执行三步收口：
 
 1. **视觉减法 pass**：通读界面结构，删去多余卡片边框、双层容器、装饰性标签和重复文案；确认每屏只有 1 个主视觉重心与 1 种主强调色。
-2. **静态机械体检**：运行内置零依赖检测脚本，修复全部 `error` 并逐项评估 `warn`：
+2. **静态机械体检**：运行内置零依赖检测脚本，扫描范围**必须同时包含本次改动的页面/组件与项目全局样式目录（如 `styles/` 或入口 CSS）**，修复全部 `error` 并逐项评估 `warn`：
 
 ```bash
-node <skill-dir>/scripts/lint-ui.mjs <target-path> --design <project-root>/DESIGN.md
+node <skill-dir>/scripts/lint-ui.mjs <modified-path> <global-styles-dir> --design <project-root>/DESIGN.md
 ```
 
-3. **双视口视觉审图**：将截图写入临时目录（如项目被忽略的 `.agent-tmp/plasticine-design/` 或系统临时目录，绝不污染代码仓库）：
+3. **双视口视觉审图**：将截图写入临时目录（如项目被忽略的 `.agent-tmp/plasticine-design/` 或系统临时目录，绝不污染代码仓库）；若改动涉及表单、弹窗或输入框，额外传 `--click` / `--focus` 捕获交互与聚焦态并核对 `activeFocus.hasRawRectOutline`：
 
 ```bash
-node <skill-dir>/scripts/shoot.mjs <url-or-html-file> --out <temp-dir> --sizes desktop,mobile
+node <skill-dir>/scripts/shoot.mjs <url-or-html-file> --out <temp-dir> --sizes desktop,mobile [--click "<selector>"] [--focus "<selector>"]
 ```
 
 - 亲自读取生成的桌面（`1440x900`）与移动（`390x844`）截图以及脚本返回的 JSON 指标（水平溢出、断图、缺 `alt`、小触控热区、控制台错误）。

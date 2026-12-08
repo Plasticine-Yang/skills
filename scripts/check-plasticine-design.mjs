@@ -153,6 +153,34 @@ export async function checkPlasticineDesign(skillDir) {
       assert(rulesHit.has(expectedRule), `Expected lint rule "${expectedRule}" to fire; got: ${[...rulesHit].join(', ')}`);
     }
 
+    // 5b. lint-ui.mjs: cross-file Tailwind + @layer base focus-visible detection
+    const twBadDir = join(sandbox, 'tw-bad-app');
+    await mkdir(twBadDir, { recursive: true });
+    await writeFile(join(twBadDir, 'tailwind.css'), '@import "tailwindcss";\n');
+    await writeFile(
+      join(twBadDir, 'base.css'),
+      '@layer base {\n  p { margin: 0; }\n}\n:focus-visible {\n  outline: 2px solid #3291ff;\n}\n',
+    );
+    const twBadLint = JSON.parse(
+      runScript('scripts/lint-ui.mjs', [twBadDir, '--design', masterDesign, '--json'], { expectStatus: 1 }).stdout,
+    );
+    assert(
+      twBadLint.findings.some((f) => f.rule === 'no-raw-focus-outline' && f.severity === 'error'),
+      `Expected cross-file no-raw-focus-outline error; got: ${JSON.stringify(twBadLint.findings)}`,
+    );
+
+    const twCleanDir = join(sandbox, 'tw-clean-app');
+    await mkdir(twCleanDir, { recursive: true });
+    await writeFile(join(twCleanDir, 'tailwind.css'), '@import "tailwindcss";\n');
+    await writeFile(
+      join(twCleanDir, 'base.css'),
+      '@layer base {\n  p { margin: 0; }\n  :focus-visible {\n    outline: none;\n    box-shadow: 0 0 0 2px var(--pd-color-accent);\n  }\n}\n',
+    );
+    const twCleanLint = JSON.parse(
+      runScript('scripts/lint-ui.mjs', [twCleanDir, '--design', masterDesign, '--json']).stdout,
+    );
+    assert.equal(twCleanLint.errors, 0, JSON.stringify(twCleanLint.findings));
+
     // 6. lint-ui.mjs: allow list in DESIGN.md suppresses exempted rule
     const exemptDesign = join(sandbox, 'exempt-DESIGN.md');
     await writeFile(exemptDesign, (await readFile(masterDesign, 'utf8')).replace('mode: operate', 'mode: operate\nallow: [no-ai-purple-slop, no-heavy-shader-in-operate]'));
@@ -173,23 +201,27 @@ export async function checkPlasticineDesign(skillDir) {
       '<!doctype html>',
       '<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
       '<title>Shoot Fixture</title>',
-      '<style>body{margin:0;font-family:sans-serif}.wide{width:600px;height:40px;background:#334155}</style>',
-      '</head><body><h1>Fixture</h1><div class="wide">overflow on mobile</div><button style="width:20px;height:20px">x</button></body></html>',
+      '<style>body{margin:0;font-family:sans-serif}.wide{width:600px;height:40px;background:#334155}#name:focus{outline:2px solid #3291ff}</style>',
+      '</head><body><h1>Fixture</h1><div class="wide">overflow on mobile</div><button id="open" style="width:20px;height:20px" onclick="document.getElementById(\'name\').dataset.opened=\'1\'">x</button><input id="name" type="text" /></body></html>',
     ].join('\n'));
 
-    const dryOut = JSON.parse(runScript('scripts/shoot.mjs', [shotFixture, '--sizes', 'desktop,mobile', '--dry-run']).stdout);
+    const dryOut = JSON.parse(runScript('scripts/shoot.mjs', [shotFixture, '--sizes', 'desktop,mobile', '--click', '#open', '--focus', '#name', '--dry-run']).stdout);
     assert.equal(dryOut.ok, true);
     assert.equal(dryOut.dryRun, true);
     assert.equal(dryOut.viewports.length, 2);
+    assert.equal(dryOut.clickSelector, '#open');
+    assert.equal(dryOut.focusSelector, '#name');
 
     if (dryOut.available) {
       const shotOutDir = join(sandbox, 'shots');
-      const liveOut = JSON.parse(runScript('scripts/shoot.mjs', [shotFixture, '--out', shotOutDir, '--sizes', 'desktop,mobile', '--wait', '50']).stdout);
+      const liveOut = JSON.parse(runScript('scripts/shoot.mjs', [shotFixture, '--out', shotOutDir, '--sizes', 'desktop,mobile', '--click', '#open', '--focus', '#name', '--wait', '50']).stdout);
       assert.equal(liveOut.ok, true);
       assert.equal(liveOut.captures.length, 2);
       const desktopCap = liveOut.captures.find((c) => c.name === 'desktop');
       const mobileCap = liveOut.captures.find((c) => c.name === 'mobile');
       assert.equal(desktopCap.metrics.horizontalOverflow, false);
+      assert.equal(desktopCap.metrics.activeFocus?.id, 'name');
+      assert.equal(desktopCap.metrics.activeFocus?.hasRawRectOutline, true);
       assert.equal(mobileCap.metrics.horizontalOverflow, true, '600px element should trigger mobile horizontalOverflow');
       assert(mobileCap.metrics.smallTouchTargetCount >= 1, '20x20 button should trigger smallTouchTargets on mobile');
       for (const cap of liveOut.captures) {
