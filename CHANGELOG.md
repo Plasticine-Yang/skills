@@ -1,5 +1,11 @@
 # plasticine-skills
 
+## 1.0.0
+
+### Major Changes
+
+- [#27](https://github.com/Plasticine-Yang/skills/pull/27) [`3f674be`](https://github.com/Plasticine-Yang/skills/commit/3f674bedecf5ff5a3a7c157edbd340cc74cf72af) Thanks [@Plasticine-Yang](https://github.com/Plasticine-Yang)! - 新增 plasticine-design 统一 UI 设计技能，移除旧技能分组并切换为 pnpm
+
 ## 0.5.7
 
 ### Patch Changes
