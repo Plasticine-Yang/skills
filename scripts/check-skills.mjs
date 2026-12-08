@@ -11,13 +11,9 @@ const names = new Set();
 const declared = new Set();
 const groups = new Set();
 const rootLicensedSkills = new Set([
-  'align-first',
-  'setup-project',
-  'answer-me-with-text',
   'plasticine-design',
 ]);
 const manualInvocationSkills = new Set([
-  'setup-project',
   'plasticine-design',
 ]);
 let referenceCount = 0;
@@ -76,9 +72,6 @@ for (const plugin of marketplace.plugins) {
     if (metadata.name === 'plasticine-design') {
       const lineCount = text.replace(/\r\n/g, '\n').split('\n').length;
       assert(lineCount <= 160, `${metadata.name}: SKILL.md should stay thin (<= 160 lines, got ${lineCount})`);
-    }
-    if (metadata.name === 'setup-project') {
-      assert((await readFile(join(dir, 'licenses/mattpocock-skills.txt'), 'utf8')).includes('Copyright (c) 2026 Matt Pocock'));
     }
     // Original skills inherit the root license; imports retain their own copy.
     const licensePath = join(rootLicensedSkills.has(metadata.name) ? root : dir, 'LICENSE');

@@ -148,7 +148,7 @@ function versionFiles() {
 test('version PR validates all version metadata and rejects extra implementation changes', () => {
   const files = versionFiles();
   validateVersion('1.0.1', files, [...Object.keys(files), '.changeset/fix.md']);
-  assert.throws(() => validateVersion('1.0.1', files, ['skills/engineering/setup-project/SKILL.md']), /元数据以外/);
+  assert.throws(() => validateVersion('1.0.1', files, ['skills/design/plasticine-design/SKILL.md']), /元数据以外/);
   assert.throws(() => validateVersion('1.0.1', { ...files, 'package.json': '{"version":"1.0.2"}' }, Object.keys(files)), /未统一/);
   assert.throws(() => validateVersion('1.0.1', { ...files, 'CHANGELOG.md': '# old' }, Object.keys(files)), /未统一/);
 });

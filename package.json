@@ -2,14 +2,14 @@
   "name": "plasticine-skills",
   "version": "0.5.7",
   "private": true,
-  "description": "Plasticine's agent skills for coding workflows and clear explanations",
+  "description": "Plasticine's agent skills for UI/UX design",
   "repository": {
     "type": "git",
     "url": "https://github.com/Plasticine-Yang/skills"
   },
   "license": "MIT",
   "scripts": {
-    "check": "node scripts/check-skills.mjs && node scripts/check-setup-project.mjs && node scripts/check-plasticine-design.mjs && node --test scripts/release.test.mjs && npm run check-plugin-version",
+    "check": "node scripts/check-skills.mjs && node scripts/check-plasticine-design.mjs && node --test scripts/release.test.mjs && npm run check-plugin-version",
     "check-plugin-version": "node scripts/sync-plugin-version.mjs --check",
     "check-install": "node scripts/check-install.mjs",
     "release": "node scripts/release.mjs",
