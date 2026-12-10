@@ -25,8 +25,8 @@ disable-model-invocation: true
 
 | 意图分支 | 适用场景 | 必读参考文档 |
 | --- | --- | --- |
-| `shape` 新建定调 | 0-to-1 新产品、新页面或需求含糊 | [契约规范](references/design-md-spec.md)、[模式与拨盘](references/surface-and-dials.md)；方向未定时读 [发散与复刻](references/explore-and-recreate.md) |
-| `extract` 逆向抽取 | 已有项目缺少 `DESIGN.md`，需要沉淀视觉体系 | [契约规范](references/design-md-spec.md) |
+| `shape` 新建定调 | 0-to-1 新产品、新页面，或从 `presets/` 选用起始风格 | [契约规范](references/design-md-spec.md)、[模式与拨盘](references/surface-and-dials.md)；方向未定时读 [发散与复刻](references/explore-and-recreate.md) |
+| `extract` 逆向抽取 | 已有项目缺 `DESIGN.md`、导入外部规范或沉淀风格进 `presets/` | [契约规范](references/design-md-spec.md) |
 | `recreate` 截图复刻 | 用户给出参考截图或线上站要求 1:1 还原 | [发散与复刻](references/explore-and-recreate.md)、[契约规范](references/design-md-spec.md) |
 | `build` 契约开发 | 已有 `DESIGN.md`，新增或修改页面与组件 | 读取项目 `DESIGN.md` 及单页覆写、[反塑料味与精修](references/anti-slop-and-refine.md)，按需读 [现代 Web 与无障碍](references/modern-web-a11y.md) |
 | `refine` 精修减法 | 去 AI 塑料味、`critique` / `polish` / `distill` / `bolder` / `quieter` | [反塑料味与精修](references/anti-slop-and-refine.md) |
@@ -42,10 +42,12 @@ disable-model-invocation: true
 
 1. **契约落盘或复用**：
    - 若已有 `DESIGN.md`，先完整读取它与对应 `design/pages/<page>.md`，绝不在未经用户授权时覆盖既有设计决策。
-   - 若缺失 `DESIGN.md`，用脚手架初始化并补全双层契约（YAML tokens + Markdown 视觉原则），然后校验并导出变量：
+   - 若缺失 `DESIGN.md`：可用脚手架按模式或内置 `presets/` 初始化，或将外部纯文本 `DESIGN.md` 适配补齐 YAML frontmatter 后校验并导出变量：
 
 ```bash
+node <skill-dir>/scripts/design-tokens.mjs presets
 node <skill-dir>/scripts/design-tokens.mjs init --mode <persuade|operate|read> --out <project-root>/DESIGN.md
+# 或选用内置风格预设：init --preset <slug> --name "App" --out <project-root>/DESIGN.md
 node <skill-dir>/scripts/design-tokens.mjs validate <project-root>/DESIGN.md
 node <skill-dir>/scripts/design-tokens.mjs export <project-root>/DESIGN.md --format css
 ```

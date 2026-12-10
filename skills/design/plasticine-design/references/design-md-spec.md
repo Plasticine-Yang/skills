@@ -19,7 +19,7 @@
 ### 推荐可选字段
 
 - `name`：项目或产品名称。
-- `colors` 扩展键：`surface-raised`、`border`、`ink-muted`、`accent-ink`、`danger`、`warning`、`success`。
+- `colors` 扩展键：`surface-raised`、`surface-recessed`（输入凹槽与滑块轨道）、`border`、`ink-muted`、`accent-ink`、`danger`、`warning`、`success`。
 - `dark`：暗色模式对应的语义色表，结构同 `colors`。
 - `typography` 扩展键：`mono`、`base-size`（默认 `16px`）、`line-height`（默认 `1.55`）。
 - `radius`：`sm`、`md`、`lg`（及可选 `full`）。
@@ -30,7 +30,8 @@
 
 - **产品真相不随换皮改变**：产品受众、核心任务、真实业务文案与合规约束属于产品真相；`DESIGN.md` 只管视觉决策，视觉改版不得顺手编造数据或篡改业务事实。
 - **0-to-1 先种子后固化**：完全从零新建时，可先落盘方向、模式与核心色作为种子，待首版界面视觉稳定后，再把收敛后的真实字阶、圆角与配色回写固化进 `DESIGN.md`，避免事前拍脑袋造出大量未消费 token。
-- **使用命名法则（Named Rules）**：在正文用简短可引用的命名法则记录最关键的红线（如“**单强调色法则**：每屏主强调色面积不超过 10%”“**默认扁平法则**：静态无阴影，仅状态抬升时加柔和阴影”），比泛泛列表更能稳定约束后续迭代。
+- **使用命名法则（Named Rules）**：在正文用简短命名法则写清关键红线（如“**单强调色法则**：主强调色面积 ≤ 5%–10%”“**默认扁平法则**：静态无阴影，仅状态抬升时加柔和阴影”），比泛泛列表更能稳定约束迭代。
+- **正文具象化**：在正文写明材质隐喻、1 个视觉母题、控件解剖（主次按钮/输入槽/加载态）与风格级禁用字表，避免流于泛泛形容词。
 
 ## 2. 模糊需求补全（Enhance Brief）
 
@@ -53,20 +54,27 @@
 4. 运行初始化并写入 `DESIGN.md` 后，立即执行 `design-tokens.mjs validate`，确保文件无字段缺失。
 5. 若发现现有代码存在严重视觉漂移（如 6 种相近灰色、3 套按钮圆角），在 `DESIGN.md` 正文记录目标收敛规则，并与用户确认是否顺手统一，不擅自大规模重构无关页面。
 
-## 4. Master + Page Override 覆写机制
+## 4. 外部导入与内置 `presets/` 风格库
+
+- **单项目导入（不改 skill）**：收到社区或外部纯 Markdown `DESIGN.md`（如 `designsmd.vercel.app`、`yunn-design`）时，完整保留原文材质与反模式正文，仅在顶部补齐 `plasticine-design/v1` YAML（色号转 OKLCH，补 `mode`/`dials`/`typography`），落盘至项目根目录 `DESIGN.md` 并通过 `validate`。
+- **内置 `presets/` 风格库（按需读取）**：仅当用户要求把喜爱的设计抽成长期复用预设时，整理为合法 `plasticine-design/v1` 文件写入 `<skill-dir>/presets/<slug>.md`（克制在 3–8 套高频风格，不在常规任务预加载）；新建项目时用 `presets` 查看并用 `init --preset <slug>` 初始化。
+
+## 5. Master + Page Override 覆写机制
 
 - 项目根目录 `DESIGN.md` 为全局主契约。
 - 当某个特殊页面需要局部偏离全局拨盘或色板（例如整体是 `operate` 后台，但包含一个 `persuade` 产品介绍页）时，在 `design/pages/<page-slug>.md` 中仅写需要覆写的 YAML 键与该页原则。
 - 读取顺序：先读 `DESIGN.md`，再检查 `design/pages/<page-slug>.md` 并以单页字段覆盖同名主字段。
 - 已有 `DESIGN.md` 严禁未经用户明确授权直接用 `--force` 覆盖重建。
 
-## 5. `design-tokens.mjs` 常用命令
+## 6. `design-tokens.mjs` 常用命令
 
 脚本位于 `<skill-dir>/scripts/design-tokens.mjs`（按实际安装路径解析）：
 
 ```bash
-# 1. 按界面模式生成起始契约（若目标已存在默认拒绝覆盖）
+# 1. 查看内置风格预设，或按模式/预设生成起始契约（默认拒绝覆盖已有文件）
+node <skill-dir>/scripts/design-tokens.mjs presets [--json]
 node <skill-dir>/scripts/design-tokens.mjs init --mode operate --out DESIGN.md
+node <skill-dir>/scripts/design-tokens.mjs init --preset dieter-rams-functional --name "App" --out DESIGN.md
 
 # 2. 校验 YAML 字段、拨盘范围与模式一致性
 node <skill-dir>/scripts/design-tokens.mjs validate DESIGN.md
