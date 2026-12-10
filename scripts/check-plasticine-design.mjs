@@ -55,8 +55,17 @@ export async function checkPlasticineDesign(skillDir) {
     const presetsOut = JSON.parse(runScript('scripts/design-tokens.mjs', ['presets', '--json']).stdout);
     assert(Array.isArray(presetsOut), 'presets --json should return an array');
     const presetSlugs = new Set(presetsOut.map((p) => p.slug));
-    assert(presetSlugs.has('dieter-rams-functional'), 'Expected dieter-rams-functional preset');
-    assert(presetSlugs.has('thermal-receipt'), 'Expected thermal-receipt preset');
+    for (const expectedSlug of [
+      'acid-swiss-neo-brutal',
+      'clinical-sterile-lab',
+      'dieter-rams-functional',
+      'kids-crayon',
+      'museum-plaque',
+      'remote-hub',
+      'thermal-receipt',
+    ]) {
+      assert(presetSlugs.has(expectedSlug), `Expected ${expectedSlug} preset`);
+    }
     for (const p of presetsOut) {
       const presetFile = join(skillLink, 'presets', `${p.slug}.md`);
       const pVal = JSON.parse(runScript('scripts/design-tokens.mjs', ['validate', presetFile, '--json']).stdout);
