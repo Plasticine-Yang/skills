@@ -115,6 +115,72 @@ export async function checkPlasticineDesign(skillDir) {
     assert.equal(dtcg.dials.density.$value, 8);
     assert.equal(dtcg.spacing['1'].$value, '4px', 'Dense operate mode should export 4px base unit');
 
+    // 2a. Multi-theme export (--themes-dir, --theme-attr) & validation
+    const themesDir = join(sandbox, 'themes');
+    await mkdir(themesDir, { recursive: true });
+    await writeFile(join(themesDir, 'braun.md'), [
+      '---',
+      'colors:',
+      '  accent: "oklch(0.60 0.19 38)"',
+      'dark:',
+      '  accent: "oklch(0.69 0.18 40)"',
+      'radius:',
+      '  md: 8px',
+      '---',
+      'Braun industrial skin override.',
+      '',
+    ].join('\n'));
+    await writeFile(join(themesDir, 'paper.md'), [
+      '---',
+      'dials: { density: 4 }',
+      'colors:',
+      '  bg: "oklch(0.97 0.008 85)"',
+      '---',
+      'Warm paper skin override.',
+      '',
+    ].join('\n'));
+
+    const multiVal = JSON.parse(
+      runScript('scripts/design-tokens.mjs', ['validate', masterDesign, '--themes-dir', themesDir, '--json']).stdout,
+    );
+    assert.equal(multiVal.valid, true);
+    assert.equal(multiVal.themes.length, 2);
+
+    const multiCss = runScript('scripts/design-tokens.mjs', [
+      'export', masterDesign, '--themes-dir', themesDir, '--format', 'css',
+    ]).stdout;
+    assert(multiCss.includes(':root[data-skin="braun"],'));
+    assert(multiCss.includes('--pd-color-accent: oklch(0.60 0.19 38);'));
+    assert(multiCss.includes(':root[data-skin="braun"][data-theme="dark"],'));
+    assert(multiCss.includes('--pd-color-accent: oklch(0.69 0.18 40);'));
+    assert(multiCss.includes(':root[data-skin="braun"]:not([data-theme="light"]),'));
+    assert(multiCss.includes(':root[data-skin="paper"],'));
+    assert(multiCss.includes('--pd-space-1: 6px;'), 'Paper density=4 override should emit 6px base unit');
+
+    const customAttrCss = runScript('scripts/design-tokens.mjs', [
+      'export', masterDesign, '--themes-dir', themesDir, '--theme-attr', 'data-palette', '--format', 'css',
+    ]).stdout;
+    assert(customAttrCss.includes(':root[data-palette="braun"],'));
+
+    const multiDtcg = JSON.parse(
+      runScript('scripts/design-tokens.mjs', ['export', masterDesign, '--themes-dir', themesDir, '--format', 'dtcg']).stdout,
+    );
+    assert.equal(multiDtcg.themes.braun.color.accent.$value, 'oklch(0.60 0.19 38)');
+    assert.equal(multiDtcg.themes.paper.spacing['1'].$value, '6px');
+
+    runScript('scripts/design-tokens.mjs', [
+      'export', masterDesign, '--themes-dir', themesDir, '--theme-attr', 'data-theme', '--format', 'css',
+    ], { expectStatus: 1 });
+    runScript('scripts/design-tokens.mjs', [
+      'export', masterDesign, '--themes-dir', themesDir, '--theme-attr', 'bad_attr', '--format', 'css',
+    ], { expectStatus: 1 });
+
+    const badThemesDir = join(sandbox, 'bad-themes');
+    await mkdir(badThemesDir, { recursive: true });
+    await writeFile(join(badThemesDir, 'broken.md'), '---\ncolors:\n  bg: not-a-color\n---\nBroken theme.\n');
+    runScript('scripts/design-tokens.mjs', ['validate', masterDesign, '--themes-dir', badThemesDir, '--json'], { expectStatus: 1 });
+    runScript('scripts/design-tokens.mjs', ['export', masterDesign, '--themes-dir', badThemesDir, '--format', 'css'], { expectStatus: 1 });
+
     // 3. Invalid DESIGN.md rejection
     const badDesign = join(sandbox, 'bad-DESIGN.md');
     await writeFile(badDesign, '---\nschema: wrong/v0\nmode: chaotic\ndials: { variance: 15, motion: 0, density: 5 }\ncolors:\n  bg: not-a-color\ntypography:\n  display: Inter\n---\n');
