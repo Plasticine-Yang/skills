@@ -1,5 +1,11 @@
 # plasticine-skills
 
+## 1.1.0
+
+### Minor Changes
+
+- [#35](https://github.com/Plasticine-Yang/skills/pull/35) [`6abae80`](https://github.com/Plasticine-Yang/skills/commit/6abae80d66f8c0f8cc5c081e2ab87ca42c51b33c) Thanks [@Plasticine-Yang](https://github.com/Plasticine-Yang)! - plasticine-design 新增 7 套内置风格预设、具象材质契约、外部 DESIGN.md 导入、多主题目录导出与双阶段盲测探索
+
 ## 1.0.3
 
 ### Patch Changes
