@@ -51,6 +51,51 @@ export async function checkPlasticineDesign(skillDir) {
     await symlink(opDesign, symlinkTarget);
     runScript('scripts/design-tokens.mjs', ['init', '--mode', 'operate', '--out', symlinkTarget, '--force'], { expectStatus: 1 });
 
+    // 1a. design-tokens.mjs: presets listing, validation, CSS surface-recessed export, init --preset, and guards
+    const presetsOut = JSON.parse(runScript('scripts/design-tokens.mjs', ['presets', '--json']).stdout);
+    assert(Array.isArray(presetsOut), 'presets --json should return an array');
+    const presetSlugs = new Set(presetsOut.map((p) => p.slug));
+    for (const expectedSlug of [
+      'acid-swiss-neo-brutal',
+      'clinical-sterile-lab',
+      'dieter-rams-functional',
+      'kids-crayon',
+      'museum-plaque',
+      'remote-hub',
+      'thermal-receipt',
+    ]) {
+      assert(presetSlugs.has(expectedSlug), `Expected ${expectedSlug} preset`);
+    }
+    for (const p of presetsOut) {
+      const presetFile = join(skillLink, 'presets', `${p.slug}.md`);
+      const pVal = JSON.parse(runScript('scripts/design-tokens.mjs', ['validate', presetFile, '--json']).stdout);
+      assert.equal(pVal.valid, true, `Preset ${p.slug} failed validation: ${pVal.errors.join('; ')}`);
+      assert.deepEqual(pVal.errors, []);
+      assert.deepEqual(pVal.warnings, [], `Preset ${p.slug} emitted warnings: ${pVal.warnings.join('; ')}`);
+      const pCss = runScript('scripts/design-tokens.mjs', ['export', presetFile, '--format', 'css']).stdout;
+      assert(pCss.includes('--pd-color-surface-recessed:'), `Preset ${p.slug} CSS export missing --pd-color-surface-recessed`);
+    }
+
+    const presetDesignOut = join(sandbox, 'preset-DESIGN.md');
+    const initPresetRes = JSON.parse(
+      runScript('scripts/design-tokens.mjs', [
+        'init', '--preset', 'dieter-rams-functional', '--name', 'Synth Console', '--out', presetDesignOut,
+      ]).stdout,
+    );
+    assert.equal(initPresetRes.preset, 'dieter-rams-functional');
+    assert.equal(initPresetRes.mode, 'operate');
+    assert.equal(initPresetRes.name, 'Synth Console');
+    const initPresetVal = JSON.parse(runScript('scripts/design-tokens.mjs', ['validate', presetDesignOut, '--json']).stdout);
+    assert.equal(initPresetVal.valid, true);
+    assert.deepEqual(initPresetVal.errors, []);
+    const presetDesignText = await readFile(presetDesignOut, 'utf8');
+    assert(presetDesignText.includes('name: "Synth Console"'), 'Expected custom name written into initialized preset');
+    assert(presetDesignText.includes('博朗') || presetDesignText.includes('Dieter Rams'), 'Expected preset body preserved');
+
+    runScript('scripts/design-tokens.mjs', ['init', '--preset', '../escape', '--out', join(sandbox, 'bad1.md')], { expectStatus: 1 });
+    runScript('scripts/design-tokens.mjs', ['init', '--preset', 'nonexistent-style', '--out', join(sandbox, 'bad2.md')], { expectStatus: 1 });
+    runScript('scripts/design-tokens.mjs', ['init', '--preset', 'dieter-rams-functional', '--mode', 'read', '--out', join(sandbox, 'bad3.md')], { expectStatus: 1 });
+
     // 2. Page override merge + CSS & DTCG export
     const masterDesign = join(sandbox, 'master-DESIGN.md');
     await tokensMod.initDesignMd({ mode: 'operate', name: 'Console', outPath: masterDesign });
@@ -78,6 +123,72 @@ export async function checkPlasticineDesign(skillDir) {
     assert.equal(dtcg.color.bg.$type, 'color');
     assert.equal(dtcg.dials.density.$value, 8);
     assert.equal(dtcg.spacing['1'].$value, '4px', 'Dense operate mode should export 4px base unit');
+
+    // 2a. Multi-theme export (--themes-dir, --theme-attr) & validation
+    const themesDir = join(sandbox, 'themes');
+    await mkdir(themesDir, { recursive: true });
+    await writeFile(join(themesDir, 'braun.md'), [
+      '---',
+      'colors:',
+      '  accent: "oklch(0.60 0.19 38)"',
+      'dark:',
+      '  accent: "oklch(0.69 0.18 40)"',
+      'radius:',
+      '  md: 8px',
+      '---',
+      'Braun industrial skin override.',
+      '',
+    ].join('\n'));
+    await writeFile(join(themesDir, 'paper.md'), [
+      '---',
+      'dials: { density: 4 }',
+      'colors:',
+      '  bg: "oklch(0.97 0.008 85)"',
+      '---',
+      'Warm paper skin override.',
+      '',
+    ].join('\n'));
+
+    const multiVal = JSON.parse(
+      runScript('scripts/design-tokens.mjs', ['validate', masterDesign, '--themes-dir', themesDir, '--json']).stdout,
+    );
+    assert.equal(multiVal.valid, true);
+    assert.equal(multiVal.themes.length, 2);
+
+    const multiCss = runScript('scripts/design-tokens.mjs', [
+      'export', masterDesign, '--themes-dir', themesDir, '--format', 'css',
+    ]).stdout;
+    assert(multiCss.includes(':root[data-skin="braun"],'));
+    assert(multiCss.includes('--pd-color-accent: oklch(0.60 0.19 38);'));
+    assert(multiCss.includes(':root[data-skin="braun"][data-theme="dark"],'));
+    assert(multiCss.includes('--pd-color-accent: oklch(0.69 0.18 40);'));
+    assert(multiCss.includes(':root[data-skin="braun"]:not([data-theme="light"]),'));
+    assert(multiCss.includes(':root[data-skin="paper"],'));
+    assert(multiCss.includes('--pd-space-1: 6px;'), 'Paper density=4 override should emit 6px base unit');
+
+    const customAttrCss = runScript('scripts/design-tokens.mjs', [
+      'export', masterDesign, '--themes-dir', themesDir, '--theme-attr', 'data-palette', '--format', 'css',
+    ]).stdout;
+    assert(customAttrCss.includes(':root[data-palette="braun"],'));
+
+    const multiDtcg = JSON.parse(
+      runScript('scripts/design-tokens.mjs', ['export', masterDesign, '--themes-dir', themesDir, '--format', 'dtcg']).stdout,
+    );
+    assert.equal(multiDtcg.themes.braun.color.accent.$value, 'oklch(0.60 0.19 38)');
+    assert.equal(multiDtcg.themes.paper.spacing['1'].$value, '6px');
+
+    runScript('scripts/design-tokens.mjs', [
+      'export', masterDesign, '--themes-dir', themesDir, '--theme-attr', 'data-theme', '--format', 'css',
+    ], { expectStatus: 1 });
+    runScript('scripts/design-tokens.mjs', [
+      'export', masterDesign, '--themes-dir', themesDir, '--theme-attr', 'bad_attr', '--format', 'css',
+    ], { expectStatus: 1 });
+
+    const badThemesDir = join(sandbox, 'bad-themes');
+    await mkdir(badThemesDir, { recursive: true });
+    await writeFile(join(badThemesDir, 'broken.md'), '---\ncolors:\n  bg: not-a-color\n---\nBroken theme.\n');
+    runScript('scripts/design-tokens.mjs', ['validate', masterDesign, '--themes-dir', badThemesDir, '--json'], { expectStatus: 1 });
+    runScript('scripts/design-tokens.mjs', ['export', masterDesign, '--themes-dir', badThemesDir, '--format', 'css'], { expectStatus: 1 });
 
     // 3. Invalid DESIGN.md rejection
     const badDesign = join(sandbox, 'bad-DESIGN.md');
