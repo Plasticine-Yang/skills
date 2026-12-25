@@ -1,5 +1,11 @@
 # plasticine-skills
 
+## 1.2.0
+
+### Minor Changes
+
+- [#37](https://github.com/Plasticine-Yang/skills/pull/37) [`af242c3`](https://github.com/Plasticine-Yang/skills/commit/af242c3f548fc844f46d371dd18b1eacd94cf933) Thanks [@Plasticine-Yang](https://github.com/Plasticine-Yang)! - plasticine-design 升级两层加载与全 UI 编前 anti-slop 门禁，明确原生表单控件边界并强化脚本体检，移除内置预设与液态玻璃
+
 ## 1.1.0
 
 ### Minor Changes
