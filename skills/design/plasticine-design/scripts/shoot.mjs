@@ -308,6 +308,15 @@ function buildAuditExpression(targetWidth, { thesisSelector = null, actionSelect
     const rect = el.getBoundingClientRect();
     const style = getComputedStyle(el);
     if (rect.width === 0 || rect.height === 0 || style.visibility === 'hidden' || style.display === 'none') continue;
+    // WCAG 2.5.8 inline exception: exempt inline <a> links embedded inside running prose
+    if (el.tagName === 'A' && style.display === 'inline') {
+      const proseParent = el.closest('p, li, dd, blockquote, figcaption');
+      if (proseParent) {
+        const linkText = (el.textContent || '').trim();
+        const parentText = (proseParent.textContent || '').trim();
+        if (parentText.length > linkText.length + 4) continue;
+      }
+    }
     if (rect.width < minTarget || rect.height < minTarget) {
       smallTargets.push({
         tag: el.tagName.toLowerCase(),
@@ -639,8 +648,13 @@ function buildAuditExpression(targetWidth, { thesisSelector = null, actionSelect
   // Measure vertical coverage intervals to catch excessive blank stretches (> 0.6 viewport height)
   const intervals = [];
   if (document.body) {
-    for (const el of document.querySelectorAll('h1, h2, h3, h4, p, li, a, button, img, svg, canvas, video, input, textarea, select, table, pre, blockquote, hr')) {
+    for (const el of document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, a, button, img, svg, canvas, video, input, textarea, select, table, pre, blockquote, hr, div, span, dd, dt, figcaption')) {
       if (el instanceof SVGElement && el.ownerSVGElement) continue;
+      const tag = el.tagName;
+      if (tag === 'DIV' || tag === 'SPAN' || tag === 'DD' || tag === 'DT' || tag === 'FIGCAPTION') {
+        const hasDirectText = Array.from(el.childNodes).some((n) => n.nodeType === 3 && (n.textContent || '').trim().length > 0);
+        if (!hasDirectText) continue;
+      }
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
       const r = el.getBoundingClientRect();
@@ -777,10 +791,14 @@ export async function shootTarget({
   thesisSelector = null,
   actionSelector = null,
   reducedMotion = false,
+  colorScheme = null,
   browserPath = null,
   dryRun = false,
 } = {}) {
   if (!target) throw new Error('A target URL or local HTML file path is required.');
+  if (colorScheme !== null && colorScheme !== 'light' && colorScheme !== 'dark') {
+    throw new Error(`Invalid --color-scheme "${colorScheme}". Expected "light" or "dark".`);
+  }
   const viewports = typeof sizes === 'string' ? parseSizes(sizes) : sizes;
   const isUrl = /^https?:\/\//i.test(target);
   const resolvedTarget = isUrl ? target : resolve(target);
@@ -805,6 +823,7 @@ export async function shootTarget({
       thesisSelector,
       actionSelector,
       reducedMotion,
+      colorScheme,
     };
   }
 
@@ -845,10 +864,11 @@ export async function shootTarget({
     if (focusSelector || clickSelector) {
       await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     }
-    if (reducedMotion) {
-      await cdp.send('Emulation.setEmulatedMedia', {
-        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
-      });
+    const mediaFeatures = [];
+    if (reducedMotion) mediaFeatures.push({ name: 'prefers-reduced-motion', value: 'reduce' });
+    if (colorScheme) mediaFeatures.push({ name: 'prefers-color-scheme', value: colorScheme });
+    if (mediaFeatures.length > 0) {
+      await cdp.send('Emulation.setEmulatedMedia', { features: mediaFeatures });
     }
 
     const captures = [];
@@ -956,6 +976,7 @@ export async function shootTarget({
       browser,
       target: resolvedTarget,
       outDir: finalOutDir,
+      colorScheme,
       captures,
     };
     const reportPath = join(finalOutDir, 'report.json');
@@ -984,7 +1005,7 @@ export async function shootTarget({
 
 function usage() {
   return [
-    'Usage: node shoot.mjs <url-or-html-file> [--out <dir>] [--sizes desktop,mobile] [--viewport-only] [--wait <ms>] [--click <selector>] [--focus <selector>] [--thesis <selector>] [--action <selector>] [--reduced-motion] [--browser <path>] [--dry-run]',
+    'Usage: node shoot.mjs <url-or-html-file> [--out <dir>] [--sizes desktop,mobile] [--viewport-only] [--wait <ms>] [--click <selector>] [--focus <selector>] [--thesis <selector>] [--action <selector>] [--reduced-motion] [--color-scheme light|dark] [--browser <path>] [--dry-run]',
   ].join('\n');
 }
 
@@ -999,6 +1020,7 @@ async function runCli(argv) {
   let thesisSelector = null;
   let actionSelector = null;
   let reducedMotion = false;
+  let colorScheme = null;
   let browserPath = null;
   let dryRun = false;
 
@@ -1018,6 +1040,7 @@ async function runCli(argv) {
     else if (arg === '--thesis') thesisSelector = argv[++i];
     else if (arg === '--action') actionSelector = argv[++i];
     else if (arg === '--reduced-motion') reducedMotion = true;
+    else if (arg === '--color-scheme') colorScheme = argv[++i];
     else if (arg === '--browser') browserPath = argv[++i];
     else if (arg === '--dry-run') dryRun = true;
     else if (!arg.startsWith('-') && !target) target = arg;
@@ -1036,6 +1059,7 @@ async function runCli(argv) {
     thesisSelector,
     actionSelector,
     reducedMotion,
+    colorScheme,
     browserPath,
     dryRun,
   });

@@ -54,10 +54,9 @@
 4. 写入 `DESIGN.md` 后立即运行 `design-tokens.mjs validate`。
 5. 若现存代码有严重漂移（如 6 种相近灰），在正文记录收敛规则并与用户确认，不擅自改无关页面。
 
-## 4. 外部导入与内置 `presets/` 风格库
+## 4. 外部 `DESIGN.md` 导入
 
-- **单项目导入（不改 skill）**：收到社区或外部纯 Markdown `DESIGN.md`（如 `designsmd.vercel.app`、`yunn-design`）时，完整保留原文材质与反模式正文，仅在顶部补齐 `plasticine-design/v1` YAML（色号转 OKLCH，补 `mode`/`dials`/`typography`），落盘至项目根目录 `DESIGN.md` 并通过 `validate`。
-- **内置 `presets/` 风格库（按需读取）**：仅当用户要求把喜爱的设计抽成长期复用预设时，整理为合法 `plasticine-design/v1` 文件写入 `<skill-dir>/presets/<slug>.md`（克制在 3–8 套高频风格，不在常规任务预加载）；新建项目时用 `presets` 查看并用 `init --preset <slug>` 初始化。
+收到社区或外部纯 Markdown `DESIGN.md`（如 `designsmd.vercel.app`）时，完整保留原文材质与反模式正文，仅在顶部补齐 `plasticine-design/v1` YAML（色号转 OKLCH，补 `mode`/`dials`/`typography`），落盘至项目根目录 `DESIGN.md` 并通过 `validate`（内置 OKLCH WCAG AA 对比度校验：正文与 `accent-ink/accent` ≥ 4.5:1）。
 
 ## 5. Master + Page / Theme Override 覆写机制
 
@@ -70,12 +69,10 @@
 脚本位于 `<skill-dir>/scripts/design-tokens.mjs`：
 
 ```bash
-# 1. 列出内置预设，或按模式/预设初始化（拒绝覆盖已有文件）
-node <skill-dir>/scripts/design-tokens.mjs presets [--json]
+# 1. 按界面模式初始化（拒绝覆盖已有文件）
 node <skill-dir>/scripts/design-tokens.mjs init --mode operate --out DESIGN.md
-node <skill-dir>/scripts/design-tokens.mjs init --preset dieter-rams-functional --name "App" --out DESIGN.md
 
-# 2. 校验主契约与可选多主题目录
+# 2. 校验主契约（含 WCAG AA 对比度检查）与可选多主题目录
 node <skill-dir>/scripts/design-tokens.mjs validate DESIGN.md [--themes-dir design/themes]
 
 # 3. 导出 CSS 变量（支持 --page 单页覆写，--themes-dir 多皮肤合并，--theme-attr 默认 data-skin）

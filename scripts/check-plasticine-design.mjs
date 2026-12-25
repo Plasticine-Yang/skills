@@ -34,15 +34,22 @@ export async function checkPlasticineDesign(skillDir) {
   }
 
   try {
-    // 1. design-tokens.mjs: init across all three surface modes, overwrite guard, symlink guard
+    // 1. design-tokens.mjs: init across all three surface modes, template validation, overwrite guard, symlink guard
     for (const mode of ['persuade', 'operate', 'read']) {
       const outPath = join(sandbox, `${mode}-DESIGN.md`);
       const initOut = JSON.parse(runScript('scripts/design-tokens.mjs', ['init', '--mode', mode, '--name', `App ${mode}`, '--out', outPath]).stdout);
       assert.equal(initOut.mode, mode);
       const valOut = JSON.parse(runScript('scripts/design-tokens.mjs', ['validate', outPath, '--json']).stdout);
-      assert.equal(valOut.valid, true, `${mode} preset failed validation: ${valOut.errors.join('; ')}`);
+      assert.equal(valOut.valid, true, `${mode} mode failed validation: ${valOut.errors.join('; ')}`);
       assert.deepEqual(valOut.errors, []);
+      assert.deepEqual(valOut.warnings, [], `${mode} mode emitted warnings: ${valOut.warnings.join('; ')}`);
     }
+
+    const templatePath = join(skillLink, 'templates/DESIGN.template.md');
+    const tplVal = JSON.parse(runScript('scripts/design-tokens.mjs', ['validate', templatePath, '--json']).stdout);
+    assert.equal(tplVal.valid, true, `DESIGN.template.md failed validation: ${tplVal.errors.join('; ')}`);
+    assert.deepEqual(tplVal.errors, []);
+    assert.deepEqual(tplVal.warnings, [], `DESIGN.template.md emitted warnings: ${tplVal.warnings.join('; ')}`);
 
     const opDesign = join(sandbox, 'operate-DESIGN.md');
     runScript('scripts/design-tokens.mjs', ['init', '--mode', 'operate', '--out', opDesign], { expectStatus: 1 });
@@ -51,50 +58,36 @@ export async function checkPlasticineDesign(skillDir) {
     await symlink(opDesign, symlinkTarget);
     runScript('scripts/design-tokens.mjs', ['init', '--mode', 'operate', '--out', symlinkTarget, '--force'], { expectStatus: 1 });
 
-    // 1a. design-tokens.mjs: presets listing, validation, CSS surface-recessed export, init --preset, and guards
-    const presetsOut = JSON.parse(runScript('scripts/design-tokens.mjs', ['presets', '--json']).stdout);
-    assert(Array.isArray(presetsOut), 'presets --json should return an array');
-    const presetSlugs = new Set(presetsOut.map((p) => p.slug));
-    for (const expectedSlug of [
-      'acid-swiss-neo-brutal',
-      'clinical-sterile-lab',
-      'dieter-rams-functional',
-      'kids-crayon',
-      'museum-plaque',
-      'remote-hub',
-      'thermal-receipt',
-    ]) {
-      assert(presetSlugs.has(expectedSlug), `Expected ${expectedSlug} preset`);
-    }
-    for (const p of presetsOut) {
-      const presetFile = join(skillLink, 'presets', `${p.slug}.md`);
-      const pVal = JSON.parse(runScript('scripts/design-tokens.mjs', ['validate', presetFile, '--json']).stdout);
-      assert.equal(pVal.valid, true, `Preset ${p.slug} failed validation: ${pVal.errors.join('; ')}`);
-      assert.deepEqual(pVal.errors, []);
-      assert.deepEqual(pVal.warnings, [], `Preset ${p.slug} emitted warnings: ${pVal.warnings.join('; ')}`);
-      const pCss = runScript('scripts/design-tokens.mjs', ['export', presetFile, '--format', 'css']).stdout;
-      assert(pCss.includes('--pd-color-surface-recessed:'), `Preset ${p.slug} CSS export missing --pd-color-surface-recessed`);
-    }
+    // Removed presets CLI must fail cleanly
+    runScript('scripts/design-tokens.mjs', ['presets'], { expectStatus: 1 });
+    runScript('scripts/design-tokens.mjs', ['init', '--preset', 'dieter-rams-functional', '--out', join(sandbox, 'bad.md')], { expectStatus: 1 });
 
-    const presetDesignOut = join(sandbox, 'preset-DESIGN.md');
-    const initPresetRes = JSON.parse(
-      runScript('scripts/design-tokens.mjs', [
-        'init', '--preset', 'dieter-rams-functional', '--name', 'Synth Console', '--out', presetDesignOut,
-      ]).stdout,
+    // 1a. design-tokens.mjs: WCAG AA contrast validation rejects low-contrast palettes
+    const lowContrastDesign = join(sandbox, 'low-contrast-DESIGN.md');
+    await writeFile(lowContrastDesign, [
+      '---',
+      'schema: plasticine-design/v1',
+      'mode: operate',
+      'dials: { variance: 3, motion: 2, density: 7 }',
+      'colors:',
+      '  bg: "oklch(0.98 0.002 240)"',
+      '  surface: "oklch(0.96 0.002 240)"',
+      '  ink: "oklch(0.75 0.005 240)"',
+      '  accent: "oklch(0.75 0.14 78)"',
+      '  accent-ink: "oklch(0.99 0.002 78)"',
+      'typography:',
+      '  display: "IBM Plex Sans, sans-serif"',
+      '  body: "IBM Plex Sans, sans-serif"',
+      '---',
+      'Low contrast fixture contract with enough markdown body text.',
+      '',
+    ].join('\n'));
+    const lowContrastReport = JSON.parse(
+      runScript('scripts/design-tokens.mjs', ['validate', lowContrastDesign, '--json'], { expectStatus: 1 }).stdout,
     );
-    assert.equal(initPresetRes.preset, 'dieter-rams-functional');
-    assert.equal(initPresetRes.mode, 'operate');
-    assert.equal(initPresetRes.name, 'Synth Console');
-    const initPresetVal = JSON.parse(runScript('scripts/design-tokens.mjs', ['validate', presetDesignOut, '--json']).stdout);
-    assert.equal(initPresetVal.valid, true);
-    assert.deepEqual(initPresetVal.errors, []);
-    const presetDesignText = await readFile(presetDesignOut, 'utf8');
-    assert(presetDesignText.includes('name: "Synth Console"'), 'Expected custom name written into initialized preset');
-    assert(presetDesignText.includes('博朗') || presetDesignText.includes('Dieter Rams'), 'Expected preset body preserved');
-
-    runScript('scripts/design-tokens.mjs', ['init', '--preset', '../escape', '--out', join(sandbox, 'bad1.md')], { expectStatus: 1 });
-    runScript('scripts/design-tokens.mjs', ['init', '--preset', 'nonexistent-style', '--out', join(sandbox, 'bad2.md')], { expectStatus: 1 });
-    runScript('scripts/design-tokens.mjs', ['init', '--preset', 'dieter-rams-functional', '--mode', 'read', '--out', join(sandbox, 'bad3.md')], { expectStatus: 1 });
+    assert.equal(lowContrastReport.valid, false);
+    assert(lowContrastReport.errors.some((e) => e.includes('colors.ink on colors.bg')), `Expected ink/bg contrast error: ${lowContrastReport.errors}`);
+    assert(lowContrastReport.errors.some((e) => e.includes('colors.accent-ink on colors.accent')), `Expected accent-ink/accent contrast error: ${lowContrastReport.errors}`);
 
     // 2. Page override merge + CSS & DTCG export
     const masterDesign = join(sandbox, 'master-DESIGN.md');
@@ -105,14 +98,14 @@ export async function checkPlasticineDesign(skillDir) {
       'mode: persuade',
       'dials: { variance: 8, motion: 6, density: 2 }',
       'colors:',
-      '  accent: "oklch(0.62 0.18 160)"',
+      '  accent: "oklch(0.49 0.14 160)"',
       '---',
       'Landing hero override rationale.',
       '',
     ].join('\n'));
 
     const css = runScript('scripts/design-tokens.mjs', ['export', masterDesign, '--page', pageOverride, '--format', 'css']).stdout;
-    assert(css.includes('--pd-color-accent: oklch(0.62 0.18 160);'));
+    assert(css.includes('--pd-color-accent: oklch(0.49 0.14 160);'));
     assert(css.includes('--pd-space-1: 8px;'), 'Spacious density=2 should export 8px base unit');
     assert(css.includes('[data-theme="dark"]'));
     assert(css.includes('@media (prefers-color-scheme: dark)'));
@@ -130,7 +123,7 @@ export async function checkPlasticineDesign(skillDir) {
     await writeFile(join(themesDir, 'braun.md'), [
       '---',
       'colors:',
-      '  accent: "oklch(0.60 0.19 38)"',
+      '  accent: "oklch(0.51 0.18 38)"',
       'dark:',
       '  accent: "oklch(0.69 0.18 40)"',
       'radius:',
@@ -159,7 +152,7 @@ export async function checkPlasticineDesign(skillDir) {
       'export', masterDesign, '--themes-dir', themesDir, '--format', 'css',
     ]).stdout;
     assert(multiCss.includes(':root[data-skin="braun"],'));
-    assert(multiCss.includes('--pd-color-accent: oklch(0.60 0.19 38);'));
+    assert(multiCss.includes('--pd-color-accent: oklch(0.51 0.18 38);'));
     assert(multiCss.includes(':root[data-skin="braun"][data-theme="dark"],'));
     assert(multiCss.includes('--pd-color-accent: oklch(0.69 0.18 40);'));
     assert(multiCss.includes(':root[data-skin="braun"]:not([data-theme="light"]),'));
@@ -174,7 +167,7 @@ export async function checkPlasticineDesign(skillDir) {
     const multiDtcg = JSON.parse(
       runScript('scripts/design-tokens.mjs', ['export', masterDesign, '--themes-dir', themesDir, '--format', 'dtcg']).stdout,
     );
-    assert.equal(multiDtcg.themes.braun.color.accent.$value, 'oklch(0.60 0.19 38)');
+    assert.equal(multiDtcg.themes.braun.color.accent.$value, 'oklch(0.51 0.18 38)');
     assert.equal(multiDtcg.themes.paper.spacing['1'].$value, '6px');
 
     runScript('scripts/design-tokens.mjs', [
@@ -227,7 +220,6 @@ export async function checkPlasticineDesign(skillDir) {
     await mkdir(badDir, { recursive: true });
     await writeFile(join(badDir, 'Page.tsx'), [
       'import { MeshGradient } from "@paper-design/shaders";',
-      '// Install via npx shadcn@latest add liquid-glass',
       'export function Page() {',
       '  return (',
       '    <div>',
@@ -235,18 +227,24 @@ export async function checkPlasticineDesign(skillDir) {
       '      <img src="/a.png" />',
       '      <button className="outline-none from-purple-500 to-pink-500 transition-all"><svg /></button>',
       '      <span className="uppercase tracking-widest text-xs">EYEBROW</span>',
-      '      <h2 className="bg-clip-text text-transparent">🚀 Launch</h2>',
+      '      <h2 className="bg-clip-text text-transparent font-[\'Comic_Sans\'] rounded-[17px]">🚀 Launch</h2>',
       '      <span className="inline-block w-2 h-2 rounded-full animate-pulse" />',
-      '      <div style={{ color: "#ff00aa" }} className="card rounded-xl border-l-4">',
-      '        <div className="rounded-xl border p-4">nested</div>',
-      '      </div>',
+      '      <select><option>A</option></select>',
+      '      <input type="date" />',
+      '      <select className="appearance-none"><option>Custom</option></select>',
+      '      <input type="checkbox" className="sr-only" />',
+      '      <div style={{ color: "#ff00aa80" }} className="card rounded-xl border-l-4">',
+      '        <div',
+      '          className="rounded-xl border p-4"',
+      '        >multiline nested</div>',
+      '      </div><div className="card">sibling same line</div>',
       '      <marquee>news</marquee>',
-      '      <GlassCard className="min-h-screen">full screen glass</GlassCard>',
       '    </div>',
       '  );',
       '}',
     ].join('\n'));
     await writeFile(join(badDir, 'bad.css'), [
+      '#facade { color: inherit; }',
       '.x:focus { outline: none; }',
       '.glow { box-shadow: 0 0 24px #3b82f6; font-family: "Comic Sans MS", sans-serif; border-radius: 17px; }',
       '.bouncy { transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }',
@@ -263,11 +261,11 @@ export async function checkPlasticineDesign(skillDir) {
       'no-focus-outline-removal',
       'no-ai-purple-slop',
       'no-emoji-as-ui-icon',
+      'no-unstyled-native-control',
       'no-raw-hex-in-components',
       'no-transition-all',
       'no-nested-cards',
       'respect-reduced-motion',
-      'liquid-glass-guard',
       'no-heavy-shader-in-operate',
       'no-gradient-text',
       'no-side-tab',
@@ -281,6 +279,15 @@ export async function checkPlasticineDesign(skillDir) {
     ]) {
       assert(rulesHit.has(expectedRule), `Expected lint rule "${expectedRule}" to fire; got: ${[...rulesHit].join(', ')}`);
     }
+    const nativeHits = badLint.findings.filter((f) => f.rule === 'no-unstyled-native-control');
+    assert.equal(nativeHits.length, 2, `Expected exactly 2 unstyled native controls (bare select + date), got: ${JSON.stringify(nativeHits)}`);
+    const nestedHits = badLint.findings.filter((f) => f.rule === 'no-nested-cards');
+    assert.equal(nestedHits.length, 1, `Expected exactly 1 nested card (multiline JSX), not sibling after </div>, got: ${JSON.stringify(nestedHits)}`);
+    const hexHits = badLint.findings.filter((f) => f.rule === 'no-raw-hex-in-components');
+    assert(hexHits.some((f) => f.message.includes('#ff00aa80')), 'Expected 8-digit hex #ff00aa80 to be flagged');
+    assert(!hexHits.some((f) => f.message.includes('#facade')), 'CSS ID selector #facade must not be flagged as hex color');
+    assert(badLint.findings.some((f) => f.rule === 'design-system-font' && f.file.endsWith('Page.tsx')), 'Expected JSX Tailwind arbitrary font drift detection');
+    assert(badLint.findings.some((f) => f.rule === 'design-system-radius' && f.file.endsWith('Page.tsx')), 'Expected JSX Tailwind arbitrary radius drift detection');
 
     // 5a. lint-ui.mjs: immediate tier, --no-advisory, --quiet-clean, and inline ignores + --report-unused-ignores
     const immLint = JSON.parse(
@@ -315,20 +322,22 @@ export async function checkPlasticineDesign(skillDir) {
     assert.equal(ignoreLint.unusedIgnoreCount, 1);
     assert(ignoreLint.findings.some((f) => f.rule === 'unused-ignore' && f.ignoredRule === 'no-marquee'));
 
-    // 5b. lint-ui.mjs: cross-file Tailwind + @layer base focus-visible detection
+    // 5b. lint-ui.mjs: cross-file Tailwind + @layer base focus-visible detection (including comments & *:focus-visible)
     const twBadDir = join(sandbox, 'tw-bad-app');
     await mkdir(twBadDir, { recursive: true });
     await writeFile(join(twBadDir, 'tailwind.css'), '@import "tailwindcss";\n');
     await writeFile(
       join(twBadDir, 'base.css'),
-      '@layer base {\n  p { margin: 0; }\n}\n:focus-visible {\n  outline: 2px solid #3291ff;\n}\n',
+      '@layer base {\n  p { margin: 0; }\n}\n/* global focus ring */\n:focus-visible {\n  outline: 2px solid #3291ff;\n}\n*:focus-visible {\n  outline: 2px solid #3291ff;\n}\n',
     );
     const twBadLint = JSON.parse(
       runScript('scripts/lint-ui.mjs', [twBadDir, '--design', masterDesign, '--json'], { expectStatus: 1 }).stdout,
     );
-    assert(
-      twBadLint.findings.some((f) => f.rule === 'no-raw-focus-outline' && f.severity === 'error'),
-      `Expected cross-file no-raw-focus-outline error; got: ${JSON.stringify(twBadLint.findings)}`,
+    const rawFocusHits = twBadLint.findings.filter((f) => f.rule === 'no-raw-focus-outline' && f.severity === 'error');
+    assert.equal(
+      rawFocusHits.length,
+      2,
+      `Expected 2 cross-file no-raw-focus-outline errors (commented :focus-visible + *:focus-visible); got: ${JSON.stringify(twBadLint.findings)}`,
     );
 
     const twCleanDir = join(sandbox, 'tw-clean-app');
@@ -365,6 +374,7 @@ export async function checkPlasticineDesign(skillDir) {
       '<title>Shoot Fixture</title>',
       '<style>',
       'body{margin:0;font-family:sans-serif;background:#ffffff;color:#111827}',
+      '@media (prefers-color-scheme: dark) { body { background:#0f172a; color:#f8fafc; } }',
       '.wide{width:600px;height:40px;background:#334155;color:#ffffff}',
       '#name:focus{outline:2px solid #3291ff}',
       '.low-c{color:#cccccc;background:#ffffff}',
@@ -378,7 +388,8 @@ export async function checkPlasticineDesign(skillDir) {
       '<h1 id="hero">Fixture</h1>',
       '<h3>Skipped Heading</h3>',
       '<a id="cta" href="#">Dead CTA</a>',
-      '<p class="low-c">Low contrast copy touching edge</p>',
+      '<p class="low-c">Low contrast copy touching edge with <a href="https://example.com">inline link</a> inside prose</p>',
+      '<div style="height:260px">Direct div text preventing false blank stretch gap</div>',
       '<p class="tiny">Tiny unreadable text</p>',
       '<p class="tight">This is a very long multi-line paragraph with tight leading and overly wide measure designed to trigger both line length and tight leading checks in our live Chromium audit fixture.</p>',
       '<div class="stuck">This hidden paragraph simulates a broken reveal animation that leaves a large block of copy stuck at opacity zero after page load completes.</div>',
@@ -392,7 +403,7 @@ export async function checkPlasticineDesign(skillDir) {
     const dryOut = JSON.parse(
       runScript('scripts/shoot.mjs', [
         shotFixture, '--sizes', 'desktop,mobile', '--click', '#open', '--focus', '#name',
-        '--thesis', '#hero', '--action', '#cta', '--reduced-motion', '--dry-run',
+        '--thesis', '#hero', '--action', '#cta', '--reduced-motion', '--color-scheme', 'dark', '--dry-run',
       ]).stdout,
     );
     assert.equal(dryOut.ok, true);
@@ -403,6 +414,7 @@ export async function checkPlasticineDesign(skillDir) {
     assert.equal(dryOut.thesisSelector, '#hero');
     assert.equal(dryOut.actionSelector, '#cta');
     assert.equal(dryOut.reducedMotion, true);
+    assert.equal(dryOut.colorScheme, 'dark');
 
     if (dryOut.available) {
       const shotOutDir = join(sandbox, 'shots');
@@ -432,13 +444,30 @@ export async function checkPlasticineDesign(skillDir) {
       assert.equal(desktopCap.metrics.firstViewport.action?.passed, false, 'Dead link CTA should fail action check');
       assert.equal(mobileCap.metrics.horizontalOverflow, true, '600px element should trigger mobile horizontalOverflow');
       assert(mobileCap.metrics.smallTouchTargetCount >= 1, '20x20 button should trigger smallTouchTargets on mobile');
+      assert(
+        !mobileCap.metrics.smallTouchTargets.some((t) => t.text === 'inline link'),
+        `Inline prose <a> link should be exempted from smallTouchTargets: ${JSON.stringify(mobileCap.metrics.smallTouchTargets)}`,
+      );
       for (const cap of liveOut.captures) {
         const pngHeader = (await readFile(cap.screenshot)).subarray(0, 4);
         assert.deepEqual([...pngHeader], [0x89, 0x50, 0x4e, 0x47], `Expected valid PNG file at ${cap.screenshot}`);
       }
-      console.log('Plasticine design: tokens, lint (P1/P2), symlinked CLI, dry-run, and live Chromium dual-viewport audit passed.');
+
+      // Verify --color-scheme dark activates prefers-color-scheme: dark media query
+      const darkOutDir = join(sandbox, 'shots-dark');
+      const darkOut = JSON.parse(
+        runScript('scripts/shoot.mjs', [
+          shotFixture, '--out', darkOutDir, '--sizes', 'desktop', '--color-scheme', 'dark', '--wait', '50',
+        ]).stdout,
+      );
+      assert.equal(darkOut.ok, true);
+      assert.equal(darkOut.colorScheme, 'dark');
+      const darkPngHeader = (await readFile(darkOut.captures[0].screenshot)).subarray(0, 4);
+      assert.deepEqual([...darkPngHeader], [0x89, 0x50, 0x4e, 0x47]);
+
+      console.log('Plasticine design: tokens (WCAG), lint (v2), symlinked CLI, dry-run, and live Chromium light/dark audit passed.');
     } else {
-      console.log('Plasticine design: tokens, lint (P1/P2), symlinked CLI, and shoot dry-run passed (no local Chromium for live capture).');
+      console.log('Plasticine design: tokens (WCAG), lint (v2), symlinked CLI, and shoot dry-run passed (no local Chromium for live capture).');
     }
   } finally {
     await rm(sandbox, { recursive: true, force: true });

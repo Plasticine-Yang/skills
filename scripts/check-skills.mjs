@@ -19,9 +19,10 @@ const manualInvocationSkills = new Set([
 const plasticineByteBudgets = {
   files: {
     'SKILL.md': 9500,
-    'references/anti-slop-and-refine.md': 8500,
-    'references/design-md-spec.md': 7000,
-    'references/ecosystem-stack.md': 7500,
+    'references/anti-slop.md': 6000,
+    'references/refine-modes.md': 4000,
+    'references/design-md-spec.md': 6500,
+    'references/ecosystem-stack.md': 4000,
     'references/explore-and-recreate.md': 4500,
     'references/media-prompts.md': 3000,
     'references/modern-web-a11y.md': 7000,
@@ -29,28 +30,28 @@ const plasticineByteBudgets = {
   },
   intents: {
     shape: {
-      loads: ['SKILL.md', 'references/design-md-spec.md', 'references/surface-and-dials.md'],
-      max: 23000,
+      loads: ['SKILL.md', 'references/design-md-spec.md', 'references/surface-and-dials.md', 'references/anti-slop.md'],
+      max: 28500,
     },
     extract: {
       loads: ['SKILL.md', 'references/design-md-spec.md'],
       max: 16000,
     },
     recreate: {
-      loads: ['SKILL.md', 'references/explore-and-recreate.md', 'references/design-md-spec.md'],
-      max: 20000,
+      loads: ['SKILL.md', 'references/explore-and-recreate.md', 'references/design-md-spec.md', 'references/anti-slop.md'],
+      max: 25500,
     },
     build: {
-      loads: ['SKILL.md', 'references/anti-slop-and-refine.md', 'references/modern-web-a11y.md'],
-      max: 24000,
+      loads: ['SKILL.md', 'references/anti-slop.md', 'references/modern-web-a11y.md'],
+      max: 22000,
     },
     refine: {
-      loads: ['SKILL.md', 'references/anti-slop-and-refine.md'],
-      max: 17500,
+      loads: ['SKILL.md', 'references/refine-modes.md', 'references/anti-slop.md'],
+      max: 19000,
     },
     audit: {
-      loads: ['SKILL.md', 'references/modern-web-a11y.md', 'references/anti-slop-and-refine.md'],
-      max: 24000,
+      loads: ['SKILL.md', 'references/modern-web-a11y.md', 'references/anti-slop.md'],
+      max: 22000,
     },
   },
 };

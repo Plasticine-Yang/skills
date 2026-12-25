@@ -4,9 +4,9 @@
 
 ## 1. 无障碍底线（CRITICAL）
 
-- **色彩对比度**：正文文本与背景 ≥ `4.5:1`，大号文本（≥ 18px 粗体或 ≥ 24px 常规）及 UI 边框/图标 ≥ `3:1`。亮暗双主题分别核验。
+- **色彩对比度**：正文文本与背景 ≥ `4.5:1`，大号文本（≥ 18px 粗体或 ≥ 24px 常规）及 UI 边框/图标 ≥ `3:1`。若声明了 `dark` 色板，需用 `shoot.mjs --color-scheme dark` 与亮色分别核验。
 - **键盘导航与焦点环**：所有交互元素支持 `Tab` / `Shift+Tab` / `Enter` / `Space` / `Esc` 操作；绝不裸写 `outline: none`，自定义焦点样式必须使用 `:focus-visible` 提供清晰高对比环。
-- **语义化结构与 ARIA**：优先使用原生 `<button>`、`<a href>`、`<nav>`、`<main>`、`<dialog>`、`<details>`；纯图标按钮必须提供 `aria-label`；装饰性 SVG 标记 `aria-hidden="true"`；所有 `<img>` 必带 `alt`（纯装饰图用 `alt=""`）。
+- **语义化结构与 ARIA**：语义结构保持原生 `<button>`、`<a href>`、`<nav>`、`<main>`、`<dialog>`、`<details>`；外观失控的表单选择器（`<select>`、`date`、`time`、`checkbox`、`radio`、`range`）必须通过组件库或 `appearance: none` 全量定制；纯图标按钮必须提供 `aria-label`；装饰性 SVG 标记 `aria-hidden="true"`；所有 `<img>` 必带 `alt`（纯装饰图用 `alt=""`）。
 - **表单与错误反馈**：始终提供可见 `<label>`（禁止仅用 `placeholder` 充当标签）；错误提示紧贴对应输入项并通过 `aria-describedby` 关联，提交失败时焦点移至首个错误字段或错误摘要。
 - **禁止锁死缩放**：`<meta name="viewport">` 严禁包含 `user-scalable=no` 或 `maximum-scale=1`。
 
