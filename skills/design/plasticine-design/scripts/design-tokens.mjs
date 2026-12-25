@@ -6,8 +6,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const skillRoot = dirname(dirname(fileURLToPath(import.meta.url)));
-const presetsDir = join(skillRoot, 'presets');
-const PRESET_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const THEME_ATTR_RE = /^data-[a-z0-9-]+$/;
 
 function validateThemeAttr(attr) {
@@ -35,7 +34,7 @@ const MODE_PRESETS = {
       border: 'oklch(0.88 0.006 260)',
       ink: 'oklch(0.15 0.01 260)',
       'ink-muted': 'oklch(0.45 0.012 260)',
-      accent: 'oklch(0.56 0.17 165)',
+      accent: 'oklch(0.49 0.135 165)',
       'accent-ink': 'oklch(0.99 0.002 165)',
       danger: 'oklch(0.57 0.2 25)',
       success: 'oklch(0.56 0.14 150)',
@@ -52,8 +51,8 @@ const MODE_PRESETS = {
       'accent-ink': 'oklch(0.14 0.012 165)',
     },
     typography: {
-      display: "'Space Grotesk', 'PingFang SC', 'Noto Sans SC', sans-serif",
-      body: "'DM Sans', 'PingFang SC', 'Noto Sans SC', sans-serif",
+      display: "'Bricolage Grotesque', 'PingFang SC', 'Noto Sans SC', sans-serif",
+      body: "'Instrument Sans', 'PingFang SC', 'Noto Sans SC', sans-serif",
       mono: "'JetBrains Mono', ui-monospace, monospace",
       'base-size': '16px',
       'line-height': 1.6,
@@ -100,31 +99,31 @@ const MODE_PRESETS = {
   read: {
     dials: { variance: 4, motion: 1, density: 5 },
     colors: {
-      bg: 'oklch(0.98 0.008 85)',
-      surface: 'oklch(0.95 0.01 85)',
-      'surface-raised': 'oklch(0.995 0.004 85)',
-      'surface-recessed': 'oklch(0.925 0.011 85)',
-      border: 'oklch(0.87 0.012 80)',
-      ink: 'oklch(0.2 0.012 60)',
-      'ink-muted': 'oklch(0.47 0.012 65)',
-      accent: 'oklch(0.48 0.13 30)',
-      'accent-ink': 'oklch(0.99 0.004 85)',
+      bg: 'oklch(0.985 0.004 245)',
+      surface: 'oklch(0.955 0.006 245)',
+      'surface-raised': 'oklch(0.996 0.002 245)',
+      'surface-recessed': 'oklch(0.928 0.008 245)',
+      border: 'oklch(0.875 0.01 245)',
+      ink: 'oklch(0.19 0.012 245)',
+      'ink-muted': 'oklch(0.46 0.012 245)',
+      accent: 'oklch(0.46 0.13 245)',
+      'accent-ink': 'oklch(0.99 0.003 245)',
       danger: 'oklch(0.55 0.19 25)',
       success: 'oklch(0.52 0.13 150)',
     },
     dark: {
-      bg: 'oklch(0.17 0.008 65)',
-      surface: 'oklch(0.21 0.01 65)',
-      'surface-raised': 'oklch(0.25 0.01 65)',
-      'surface-recessed': 'oklch(0.145 0.008 65)',
-      border: 'oklch(0.32 0.01 65)',
-      ink: 'oklch(0.93 0.008 85)',
-      'ink-muted': 'oklch(0.7 0.01 75)',
-      accent: 'oklch(0.72 0.13 42)',
-      'accent-ink': 'oklch(0.15 0.008 65)',
+      bg: 'oklch(0.16 0.008 245)',
+      surface: 'oklch(0.205 0.01 245)',
+      'surface-raised': 'oklch(0.245 0.01 245)',
+      'surface-recessed': 'oklch(0.135 0.008 245)',
+      border: 'oklch(0.32 0.012 245)',
+      ink: 'oklch(0.94 0.006 245)',
+      'ink-muted': 'oklch(0.70 0.01 245)',
+      accent: 'oklch(0.72 0.12 245)',
+      'accent-ink': 'oklch(0.15 0.008 245)',
     },
     typography: {
-      display: "'Fraunces', 'Songti SC', 'Noto Serif SC', serif",
+      display: "'Newsreader', 'Songti SC', 'Noto Serif SC', serif",
       body: "'Source Sans 3', 'PingFang SC', 'Noto Sans SC', sans-serif",
       mono: "'IBM Plex Mono', ui-monospace, monospace",
       'base-size': '17px',
@@ -311,6 +310,81 @@ export function mergeDesign(base, override) {
   return merged;
 }
 
+function srgbToLinear(c) {
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+function clamp01(v) {
+  return Math.min(1, Math.max(0, v));
+}
+
+export function parseColorToLuminance(raw) {
+  if (typeof raw !== 'string') return null;
+  const value = raw.trim();
+
+  // oklch(L C H [/ alpha])
+  const oklchMatch = value.match(
+    /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)(%?)\s+(-?[\d.]+)(?:deg)?(?:\s*\/\s*([\d.]+)(%?))?\s*\)$/i,
+  );
+  if (oklchMatch) {
+    if (oklchMatch[6] !== undefined) {
+      const alpha = oklchMatch[7] === '%' ? Number(oklchMatch[6]) / 100 : Number(oklchMatch[6]);
+      if (alpha < 0.999) return null;
+    }
+    const L = oklchMatch[2] === '%' ? Number(oklchMatch[1]) / 100 : Number(oklchMatch[1]);
+    const C = oklchMatch[4] === '%' ? Number(oklchMatch[3]) * 0.004 : Number(oklchMatch[3]);
+    const H = (Number(oklchMatch[5]) * Math.PI) / 180;
+    const a = C * Math.cos(H);
+    const b = C * Math.sin(H);
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+    const l = l_ * l_ * l_;
+    const m = m_ * m_ * m_;
+    const s = s_ * s_ * s_;
+    const r = clamp01(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s);
+    const g = clamp01(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s);
+    const bl = clamp01(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  }
+
+  // #rgb / #rrggbb / #rgba / #rrggbbaa
+  const hexMatch = value.match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/);
+  if (hexMatch) {
+    const h = hexMatch[1];
+    if (h.length === 4 && parseInt(h[3] + h[3], 16) < 255) return null;
+    if (h.length === 8 && parseInt(h.slice(6, 8), 16) < 255) return null;
+    const r = (h.length <= 4 ? parseInt(h[0] + h[0], 16) : parseInt(h.slice(0, 2), 16)) / 255;
+    const g = (h.length <= 4 ? parseInt(h[1] + h[1], 16) : parseInt(h.slice(2, 4), 16)) / 255;
+    const bl = (h.length <= 4 ? parseInt(h[2] + h[2], 16) : parseInt(h.slice(4, 6), 16)) / 255;
+    return 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(bl);
+  }
+
+  // rgb(r, g, b) or rgb(r g b [/ a])
+  const rgbMatch = value.match(
+    /^rgb\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*\/\s*([\d.]+)(%?))?\s*\)$/i,
+  );
+  if (rgbMatch) {
+    if (rgbMatch[4] !== undefined) {
+      const alpha = rgbMatch[5] === '%' ? Number(rgbMatch[4]) / 100 : Number(rgbMatch[4]);
+      if (alpha < 0.999) return null;
+    }
+    const r = clamp01(Number(rgbMatch[1]) / 255);
+    const g = clamp01(Number(rgbMatch[2]) / 255);
+    const bl = clamp01(Number(rgbMatch[3]) / 255);
+    return 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(bl);
+  }
+
+  return null;
+}
+
+export function contrastRatio(colorA, colorB) {
+  const l1 = parseColorToLuminance(colorA);
+  const l2 = parseColorToLuminance(colorB);
+  if (l1 === null || l2 === null) return null;
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
 export function validateDesign(data, body = '') {
   const errors = [];
   const warnings = [];
@@ -365,6 +439,32 @@ export function validateDesign(data, body = '') {
         errors.push(`${paletteName}.${token} is not a valid CSS color: ${JSON.stringify(val)}`);
       } else if (!val.trim().startsWith('oklch(')) {
         warnings.push(`${paletteName}.${token} uses "${val}"; prefer oklch() for perceptual consistency`);
+      }
+    }
+
+    // WCAG AA contrast checks for each palette
+    const requiredPairs = [
+      ['ink', 'bg', 4.5],
+      ['ink', 'surface', 4.5],
+      ['ink-muted', 'bg', 4.5],
+      ['ink-muted', 'surface', 4.5],
+      ['accent-ink', 'accent', 4.5],
+    ];
+    for (const [fgKey, bgKey, minRatio] of requiredPairs) {
+      if (!palette[fgKey] || !palette[bgKey]) continue;
+      const ratio = contrastRatio(palette[fgKey], palette[bgKey]);
+      if (ratio !== null && ratio < minRatio) {
+        errors.push(
+          `${paletteName}.${fgKey} on ${paletteName}.${bgKey} contrast is ${ratio.toFixed(2)}:1 (requires >= ${minRatio}:1)`,
+        );
+      }
+    }
+    if (palette.accent && palette.bg) {
+      const accentBgRatio = contrastRatio(palette.accent, palette.bg);
+      if (accentBgRatio !== null && accentBgRatio < 3.0) {
+        warnings.push(
+          `${paletteName}.accent on ${paletteName}.bg contrast is ${accentBgRatio.toFixed(2)}:1 (prefer >= 3.0:1 for non-text UI affordances)`,
+        );
       }
     }
   }
@@ -449,7 +549,7 @@ export function exportCss(data, options = {}) {
   if (themes.length > 0) {
     const themeAttr = validateThemeAttr(options.themeAttr ?? 'data-skin');
     for (const theme of themes) {
-      if (!PRESET_SLUG_RE.test(theme.slug)) {
+      if (!SLUG_RE.test(theme.slug)) {
         throw new Error(`Invalid theme slug "${theme.slug}". Expected lowercase kebab-case.`);
       }
       lines.push('', `/* Theme: ${theme.slug} */`);
@@ -570,53 +670,7 @@ function renderPresetYaml(mode, name) {
   return lines.join('\n');
 }
 
-export async function listPresets() {
-  let entries;
-  try {
-    entries = await readdir(presetsDir, { withFileTypes: true });
-  } catch (error) {
-    if (error.code === 'ENOENT') return [];
-    throw error;
-  }
-  const items = [];
-  for (const entry of entries) {
-    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
-    const slug = basename(entry.name, '.md');
-    if (!PRESET_SLUG_RE.test(slug)) continue;
-    const fullPath = join(presetsDir, entry.name);
-    const { data } = parseDesignMd(await readFile(fullPath, 'utf8'));
-    items.push({
-      slug,
-      name: data.name ?? slug,
-      mode: data.mode,
-      dials: data.dials,
-      path: fullPath,
-    });
-  }
-  return items.sort((a, b) => a.slug.localeCompare(b.slug));
-}
-
-function replaceFrontmatterName(rawText, name) {
-  const normalized = rawText.replace(/\r\n/g, '\n');
-  const match = normalized.match(/^---\n([\s\S]*?)\n---(?:\n([\s\S]*))?$/);
-  if (!match) return rawText;
-  const fmLines = match[1].split('\n');
-  const nameLine = `name: ${formatYamlValue(name)}`;
-  const idx = fmLines.findIndex((line) => /^name\s*:/.test(line));
-  if (idx !== -1) {
-    fmLines[idx] = nameLine;
-  } else {
-    const schemaIdx = fmLines.findIndex((line) => /^schema\s*:/.test(line));
-    fmLines.splice(schemaIdx === -1 ? 0 : schemaIdx + 1, 0, nameLine);
-  }
-  const rest = match[2] ?? '';
-  return `---\n${fmLines.join('\n')}\n---\n${rest}`;
-}
-
-export async function initDesignMd({ mode = null, preset = null, name = null, outPath = 'DESIGN.md', force = false } = {}) {
-  if (preset && mode) {
-    throw new Error('Cannot combine --preset and --mode; a preset defines its own mode.');
-  }
+export async function initDesignMd({ mode = null, name = null, outPath = 'DESIGN.md', force = false } = {}) {
   const target = resolve(outPath);
   try {
     const stat = await lstat(target);
@@ -624,34 +678,6 @@ export async function initDesignMd({ mode = null, preset = null, name = null, ou
     if (!force) throw new Error(`File already exists: ${outPath}. Pass --force only with explicit user approval.`);
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
-  }
-
-  if (preset) {
-    if (!PRESET_SLUG_RE.test(preset)) {
-      throw new Error(`Invalid --preset "${preset}". Expected lowercase kebab-case slug.`);
-    }
-    const presetPath = join(presetsDir, `${preset}.md`);
-    let rawPreset;
-    try {
-      rawPreset = await readFile(presetPath, 'utf8');
-    } catch (error) {
-      if (error.code === 'ENOENT') {
-        const available = (await listPresets()).map((p) => p.slug);
-        throw new Error(`Unknown preset "${preset}". Available presets: ${available.join(', ') || '(none)'}`);
-      }
-      throw error;
-    }
-    const parsed = parseDesignMd(rawPreset);
-    const report = validateDesign(parsed.data, parsed.body);
-    if (!report.valid) {
-      throw new Error(`Invalid preset "${preset}":\n- ${report.errors.join('\n- ')}`);
-    }
-    const hasCustomName = typeof name === 'string' && name.trim().length > 0;
-    const finalName = hasCustomName ? name.trim() : (parsed.data.name ?? preset);
-    const content = hasCustomName ? replaceFrontmatterName(rawPreset, finalName) : rawPreset;
-    await mkdir(dirname(target), { recursive: true });
-    await writeFile(target, content.endsWith('\n') ? content : `${content}\n`, 'utf8');
-    return { path: target, mode: parsed.data.mode, name: finalName, preset };
   }
 
   const effectiveMode = mode ?? 'operate';
@@ -692,7 +718,7 @@ export async function loadThemesDir(baseData, baseBody, themesDir) {
   for (const entry of entries) {
     if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
     const slug = basename(entry.name, '.md');
-    if (!PRESET_SLUG_RE.test(slug)) {
+    if (!SLUG_RE.test(slug)) {
       throw new Error(`Invalid theme filename "${entry.name}". Expected lowercase kebab-case "<slug>.md".`);
     }
     const fullPath = join(dirPath, entry.name);
@@ -708,8 +734,7 @@ export async function loadThemesDir(baseData, baseBody, themesDir) {
 function usage() {
   return [
     'Usage:',
-    '  node design-tokens.mjs presets [--json]',
-    '  node design-tokens.mjs init [--mode persuade|operate|read | --preset <slug>] [--name "App"] [--out DESIGN.md] [--force]',
+    '  node design-tokens.mjs init [--mode persuade|operate|read] [--name "App"] [--out DESIGN.md] [--force]',
     '  node design-tokens.mjs validate <DESIGN.md> [--page <override.md>] [--themes-dir <dir>] [--json]',
     '  node design-tokens.mjs export <DESIGN.md> --format css|dtcg [--page <override.md>] [--themes-dir <dir>] [--theme-attr data-skin] [--out <file>]',
   ].join('\n');
@@ -722,41 +747,19 @@ async function runCli(argv) {
     return;
   }
 
-  if (command === 'presets') {
-    let asJson = false;
-    for (const arg of rest) {
-      if (arg === '--json') asJson = true;
-      else throw new Error(`Unknown option: ${arg}`);
-    }
-    const items = (await listPresets()).map(({ slug, name, mode, dials }) => ({ slug, name, mode, dials }));
-    if (asJson) {
-      console.log(JSON.stringify(items, null, 2));
-    } else if (items.length === 0) {
-      console.log('(no presets found)');
-    } else {
-      for (const p of items) {
-        const dials = p.dials ? `${p.dials.variance}/${p.dials.motion}/${p.dials.density}` : '-';
-        console.log(`${p.slug}  [${p.mode}]  ${dials}  ${p.name}`);
-      }
-    }
-    return;
-  }
-
   if (command === 'init') {
     let mode = null;
-    let preset = null;
     let name = null;
     let outPath = 'DESIGN.md';
     let force = false;
     for (let i = 0; i < rest.length; i++) {
       if (rest[i] === '--mode') mode = rest[++i];
-      else if (rest[i] === '--preset') preset = rest[++i];
       else if (rest[i] === '--name') name = rest[++i];
       else if (rest[i] === '--out') outPath = rest[++i];
       else if (rest[i] === '--force') force = true;
       else throw new Error(`Unknown option: ${rest[i]}`);
     }
-    const result = await initDesignMd({ mode, preset, name, outPath, force });
+    const result = await initDesignMd({ mode, name, outPath, force });
     console.log(JSON.stringify(result, null, 2));
     return;
   }

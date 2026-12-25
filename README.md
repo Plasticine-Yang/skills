@@ -28,13 +28,13 @@ npx skills@latest add Plasticine-Yang/skills --list
 
 仅允许用户手动触发：Claude Code 使用 `/plasticine-design`（frontmatter 设置 `disable-model-invocation: true`）；Codex 显式选择 skill 或输入 `$plasticine-design`（`agents/openai.yaml` 设置 `policy.allow_implicit_invocation: false`）。
 
-主 `SKILL.md` 保持在 160 行以内作为薄路由，按 `shape`、`extract`、`recreate`、`build`、`refine`、`audit` 六种意图按需加载 `references/` 文档；前端组件、动效、图标与液态玻璃（[Liquid Glass UI](https://liquidglass.onemorethink.dev/llms.txt)）作为外置生态按项目技术栈路由推荐，不将第三方组件库打包进技能。
+主 `SKILL.md` 保持在 160 行以内作为薄路由，采用“6 意图按需加载 + 全 UI 编前必读 `anti-slop.md`”两层模型，并将精修调档拆分为纯 5 动作的 `refine-modes.md`；前端组件、动效与图标按项目技术栈路由推荐，不将第三方组件库打包进技能。
 
 随 skill 分发三个零外部依赖的 Node.js 22+ 脚本：
 
-- `scripts/design-tokens.mjs`：校验 `DESIGN.md` 并导出 CSS 变量或 W3C DTCG JSON。
-- `scripts/lint-ui.mjs`：本地静态反模式与基础无障碍检测。
-- `scripts/shoot.mjs`：自动调用本机 Chromium 经 CDP 截取桌面 `1440x900` 与移动 `390x844` 双视口并采集布局溢出和触控热区指标。
+- `scripts/design-tokens.mjs`：校验 `DESIGN.md`（含 OKLCH WCAG AA 对比度检查）并导出 CSS 变量（支持 `--themes-dir` 多主题）或 W3C DTCG JSON。
+- `scripts/lint-ui.mjs`：本地静态反模式、裸原生表单控件与基础无障碍检测。
+- `scripts/shoot.mjs`：自动调用本机 Chromium 经 CDP 截取桌面 `1440x900` 与移动 `390x844` 双视口（支持 `--color-scheme dark`）并采集布局溢出、对比度与触控热区指标。
 
 当前分发的 skill 沿用仓库根目录的 [MIT 许可](LICENSE)。
 

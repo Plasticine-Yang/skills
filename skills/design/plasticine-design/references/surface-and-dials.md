@@ -34,14 +34,14 @@
 | 调性预设 | 适配模式 | Light (`bg` / `surface` / `ink` / `accent`) | Dark (`bg` / `surface` / `ink` / `accent`) |
 | --- | --- | --- | --- |
 | **Precision Slate**（冷静工程） | `operate` | `oklch(0.985 0.004 240)` / `oklch(0.96 0.006 240)` / `oklch(0.18 0.015 240)` / `oklch(0.54 0.16 250)` | `oklch(0.16 0.012 245)` / `oklch(0.2 0.014 245)` / `oklch(0.95 0.006 245)` / `oklch(0.68 0.15 250)` |
-| **Editorial Paper**（纸感编辑） | `read` | `oklch(0.98 0.008 85)` / `oklch(0.95 0.01 85)` / `oklch(0.2 0.012 60)` / `oklch(0.48 0.13 30)` | `oklch(0.17 0.008 65)` / `oklch(0.21 0.01 65)` / `oklch(0.93 0.008 85)` / `oklch(0.72 0.13 42)` |
-| **Obsidian Signal**（暗夜展台） | `persuade` | `oklch(0.985 0.003 260)` / `oklch(0.955 0.005 260)` / `oklch(0.15 0.01 260)` / `oklch(0.56 0.17 165)` | `oklch(0.13 0.008 260)` / `oklch(0.18 0.01 260)` / `oklch(0.96 0.004 260)` / `oklch(0.76 0.15 165)` |
+| **Editorial Paper**（冷静纸感编辑） | `read` | `oklch(0.985 0.004 245)` / `oklch(0.955 0.006 245)` / `oklch(0.19 0.012 245)` / `oklch(0.46 0.13 245)` | `oklch(0.16 0.008 245)` / `oklch(0.205 0.01 245)` / `oklch(0.94 0.006 245)` / `oklch(0.72 0.12 245)` |
+| **Obsidian Signal**（暗夜展台） | `persuade` | `oklch(0.985 0.003 260)` / `oklch(0.955 0.005 260)` / `oklch(0.15 0.01 260)` / `oklch(0.49 0.135 165)` | `oklch(0.13 0.008 260)` / `oklch(0.18 0.01 260)` / `oklch(0.96 0.004 260)` / `oklch(0.76 0.15 165)` |
 | **Warm Terracotta**（温润消费） | `persuade` / `read` | `oklch(0.985 0.009 70)` / `oklch(0.955 0.014 68)` / `oklch(0.22 0.02 45)` / `oklch(0.56 0.16 38)` | `oklch(0.17 0.014 45)` / `oklch(0.22 0.016 45)` / `oklch(0.94 0.01 70)` / `oklch(0.71 0.15 44)` |
 | **Botanical Utility**（清爽医疗/效率） | `operate` / `read` | `oklch(0.985 0.005 150)` / `oklch(0.955 0.009 150)` / `oklch(0.2 0.018 160)` / `oklch(0.5 0.12 160)` | `oklch(0.16 0.012 160)` / `oklch(0.2 0.015 160)` / `oklch(0.94 0.008 150)` / `oklch(0.7 0.12 160)` |
 
 ### 高性格材质原型轴（反均质化参考）
 
-确定三大界面模式后，可按产品真实气质挑选一条材质轴并写入 `DESIGN.md` 正文（内置开箱预设可通过 `design-tokens.mjs presets` 查看）：
+确定三大界面模式后，可按产品真实气质挑选一条材质轴并写入 `DESIGN.md` 正文：
 - **工业硬件（`operate`）**：哑光工程灰 + `1px` 接缝线 + 单信号橙触发键 + 凹陷输入槽。
 - **热敏单据（`read`）**：零色相纸底 + `1px dashed` 撕纸虚线 + 等宽账单列对齐。
 - **清水混凝土（`read` / `persuade`）**：冷暖水泥灰阶 + 锐利直角 + 大面积留白与细标尺刻度。
@@ -53,9 +53,9 @@
 
 | 风格 | Display 标题 | Body 正文 | Mono 等宽 | 适配模式 |
 | --- | --- | --- | --- | --- |
-| 现代几何工程 | `'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'JetBrains Mono', ui-monospace, monospace` | `operate` |
-| 社论人文质感 | `'Fraunces', 'Songti SC', 'Noto Serif SC', serif` | `'Source Sans 3', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'IBM Plex Mono', ui-monospace, monospace` | `read` / `persuade` |
-| 硬朗工业极简 | `'Space Grotesk', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'DM Sans', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'JetBrains Mono', ui-monospace, monospace` | `persuade` / `operate` |
+| 现代几何工程 | `'IBM Plex Sans', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'IBM Plex Sans', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'IBM Plex Mono', ui-monospace, monospace` | `operate` |
+| 社论人文质感 | `'Newsreader', 'Songti SC', 'Noto Serif SC', serif` | `'Source Sans 3', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'IBM Plex Mono', ui-monospace, monospace` | `read` |
+| 鲜明展示表现 | `'Bricolage Grotesque', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'Instrument Sans', 'PingFang SC', 'Noto Sans SC', sans-serif` | `'JetBrains Mono', ui-monospace, monospace` | `persuade` |
 | 零外链原生极速 | `system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif` | `system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif` | `ui-monospace, SFMono-Regular, Menlo, monospace` | `operate` / 内网系统 |
 
 ## 5. 数据可视化选型速查

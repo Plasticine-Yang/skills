@@ -15,7 +15,7 @@ const IGNORE_DIRS = new Set([
 ]);
 const TOKEN_FILE_RE = /(?:^|\/)(?:tokens?|theme|palette|colors?|variables?|tailwind\.config)\.[^/]+$/i;
 const EMOJI_RE = /(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/u;
-const HEX_RE = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g;
+const HEX_RE = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
 const GENERIC_FONTS = new Set([
   'sans-serif', 'serif', 'monospace', 'cursive', 'fantasy', 'system-ui',
   'ui-sans-serif', 'ui-serif', 'ui-monospace', 'ui-rounded', 'emoji', 'math', 'fangsong',
@@ -28,7 +28,7 @@ export const IMMEDIATE_TIER_RULES = new Set([
   'icon-button-requires-label',
   'no-focus-outline-removal',
   'no-raw-focus-outline',
-  'liquid-glass-guard',
+  'no-unstyled-native-control',
   'no-gradient-text',
   'no-glow-halo',
   'no-side-tab',
@@ -36,6 +36,65 @@ export const IMMEDIATE_TIER_RULES = new Set([
   'design-system-font',
   'design-system-radius',
 ]);
+
+function stripCssCommentsPreserveLines(text) {
+  return text.replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\n]/g, ' '));
+}
+
+function scanContainerTags(text) {
+  const tags = [];
+  const tagNameRe = /^<\/?(div|section|article)(?=[\s/>])/i;
+  let i = 0;
+  const len = text.length;
+  while (i < len) {
+    if (text[i] === '<') {
+      // Skip HTML comments
+      if (text.startsWith('<!--', i)) {
+        const end = text.indexOf('-->', i + 4);
+        i = end === -1 ? len : end + 3;
+        continue;
+      }
+      const head = text.slice(i, i + 16);
+      const m = head.match(tagNameRe);
+      if (m) {
+        const isClose = text[i + 1] === '/';
+        const tag = m[1].toLowerCase();
+        const start = i;
+        let j = i + m[0].length;
+        let braceDepth = 0;
+        let quote = null;
+        while (j < len) {
+          const ch = text[j];
+          if (quote) {
+            if (ch === '\\') { j += 2; continue; }
+            if (ch === quote) quote = null;
+            j++;
+            continue;
+          }
+          if (ch === '"' || ch === "'" || ch === '`') {
+            quote = ch;
+            j++;
+            continue;
+          }
+          if (ch === '{') { braceDepth++; j++; continue; }
+          if (ch === '}') { braceDepth = Math.max(0, braceDepth - 1); j++; continue; }
+          if (ch === '>' && braceDepth === 0) {
+            const raw = text.slice(start, j + 1);
+            const isSelfClosing = !isClose && /\/\s*>$/.test(raw);
+            tags.push({ start, isClose, isSelfClosing, tag, raw });
+            i = j + 1;
+            break;
+          }
+          j++;
+        }
+        if (j >= len) break;
+        continue;
+      }
+    }
+    i++;
+  }
+  return tags;
+}
 
 function lineNumberAt(text, index) {
   let line = 1;
@@ -282,19 +341,21 @@ export function lintSource(content, filePath, options = {}) {
 
   // 4. Focus outline removal, unlayered Tailwind :focus-visible, plus CSS-block slop rules
   if (isStyle) {
-    const usesTailwind = Boolean(options.usesTailwind) || /@import\s+["']tailwindcss["']|@tailwind\b/.test(text);
-    for (const match of text.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
+    const cssText = stripCssCommentsPreserveLines(text);
+    const usesTailwind = Boolean(options.usesTailwind) || /@import\s+["']tailwindcss["']|@tailwind\b/.test(cssText);
+    for (const match of cssText.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
       const selector = match[1].trim();
       const body = match[2];
       const bodyStart = match.index + match[1].length + 1;
 
+      const selectorOffset = match.index + Math.max(0, match[1].search(/\S/));
       if (/outline\s*:\s*(?:none|0)(?:\s*!important)?\s*(?:;|$)/i.test(body)) {
         const hasReplacement = /(?:box-shadow\s*:\s*(?!none\b|0\b)|outline-color\s*:|border-color\s*:)/i.test(body);
         const isCompositeInner =
           /(?:\[data-glass-host\][\s\S]*(?:input|textarea)|(?:input|textarea)[^,]*:focus|:focus-within)/.test(selector) &&
-          /:focus-within/.test(text);
+          /:focus-within/.test(cssText);
         if (!hasReplacement && !isCompositeInner) {
-          const line = lineNumberAt(text, match.index);
+          const line = lineNumberAt(text, selectorOffset);
           addFinding({
             rule: 'no-focus-outline-removal',
             severity: 'error',
@@ -305,13 +366,16 @@ export function lintSource(content, filePath, options = {}) {
           });
         }
       }
+      const hasGlobalFocusVisible = selector
+        .split(',')
+        .some((part) => /^(?:\*\s*)?:focus-visible$/i.test(part.trim()));
       if (
         usesTailwind &&
-        /^:focus-visible\s*$/.test(selector) &&
+        hasGlobalFocusVisible &&
         /\boutline\s*:\s*(?!none\b|0\b)/i.test(body)
       ) {
-        if (!isInsideLayerBase(text, match.index)) {
-          const line = lineNumberAt(text, match.index);
+        if (!isInsideLayerBase(cssText, selectorOffset)) {
+          const line = lineNumberAt(text, selectorOffset);
           addFinding({
             rule: 'no-raw-focus-outline',
             severity: 'error',
@@ -567,6 +631,46 @@ export function lintSource(content, filePath, options = {}) {
     }
   }
 
+  // 6b. Unstyled native browser form controls (<select>, date/time/checkbox/radio/range/color)
+  if (isMarkup) {
+    const inlineStyleHasAppearanceNone = /<style\b[^>]*>[\s\S]*?(?:select|input)\b[^{]*\{[^}]*appearance\s*:\s*none\b[\s\S]*?<\/style>/i.test(text);
+    const hasCustomControlAttr = (attrs) =>
+      /\b(?:appearance-none|sr-only|visually-hidden)\b/i.test(attrs) ||
+      /\bhidden\b(?:\s*=|\s|$)/i.test(attrs) ||
+      /appearance\s*:\s*none\b/i.test(attrs) ||
+      /display\s*:\s*none\b/i.test(attrs) ||
+      /opacity\s*:\s*0(?:\b|[^.0-9])/i.test(attrs);
+
+    for (const match of text.matchAll(/<select\b([^>]*)>/gi)) {
+      const attrs = match[1];
+      if (inlineStyleHasAppearanceNone || hasCustomControlAttr(attrs)) continue;
+      const line = lineNumberAt(text, match.index);
+      addFinding({
+        rule: 'no-unstyled-native-control',
+        severity: 'warn',
+        file: filePath,
+        line,
+        message: 'Unstyled native <select> control detected; use a design-system component or custom appearance: none styling.',
+        snippet: snippetAt(text, line),
+      });
+    }
+    for (const match of text.matchAll(/<input\b([^>]*)>/gi)) {
+      const attrs = match[1];
+      const typeMatch = attrs.match(/\btype\s*=\s*["']?(date|time|datetime-local|month|week|checkbox|radio|range|color)["']?\b/i);
+      if (!typeMatch) continue;
+      if (inlineStyleHasAppearanceNone || hasCustomControlAttr(attrs)) continue;
+      const line = lineNumberAt(text, match.index);
+      addFinding({
+        rule: 'no-unstyled-native-control',
+        severity: 'warn',
+        file: filePath,
+        line,
+        message: `Unstyled native <input type="${typeMatch[1].toLowerCase()}"> control detected; use a design-system component or custom appearance: none styling.`,
+        snippet: snippetAt(text, line),
+      });
+    }
+  }
+
   // 7. Raw hex values inside components (outside token files and CSS custom property declarations)
   if (!isTokenFile && strictTokens) {
     const lines = text.split('\n');
@@ -577,6 +681,10 @@ export function lintSource(content, filePath, options = {}) {
       for (const hexMatch of lineText.matchAll(HEX_RE)) {
         const before = lineText.slice(0, hexMatch.index);
         if (/(?:href|xlink:href|url\(|filter|clip-path|mask)\s*=?\s*["']?$/i.test(before)) continue;
+        // Skip CSS ID selectors like "#facade {" or "#dead {"
+        if (isStyle && !before.includes(':') && /^\s*#[0-9a-fA-F]{3,8}\b(?:\s*[,{:+~>.[\]]|$)/.test(lineText.slice(hexMatch.index))) {
+          continue;
+        }
         addFinding({
           rule: 'no-raw-hex-in-components',
           severity: 'warn',
@@ -642,6 +750,66 @@ export function lintSource(content, filePath, options = {}) {
     }
   }
 
+  // 7c. Design-system drift checks in JSX/markup (Tailwind arbitrary fonts/radii & inline styles)
+  if (!isTokenFile && isMarkup && designData) {
+    const allowedFonts = extractDesignFonts(designData);
+    const allowedRadii = extractDesignRadiiPx(designData);
+    if (allowedFonts) {
+      for (const m of text.matchAll(/\bfont-\[['"]?([^'"\]]+)['"]?\]/g)) {
+        const raw = m[1].replace(/_/g, ' ').split(',')[0].trim().replace(/^['"]|['"]$/g, '').toLowerCase();
+        if (raw && !GENERIC_FONTS.has(raw) && !allowedFonts.has(raw)) {
+          const line = lineNumberAt(text, m.index);
+          addFinding({
+            rule: 'design-system-font',
+            severity: 'warn',
+            file: filePath,
+            line,
+            message: `Font "${raw}" is not declared in DESIGN.md typography; use --pd-font-* or update DESIGN.md.`,
+            snippet: snippetAt(text, line),
+          });
+        }
+      }
+      for (const m of text.matchAll(/\bfontFamily\s*:\s*['"]([^'"]+)['"]/g)) {
+        const raw = m[1].split(',')[0].trim().replace(/^['"]|['"]$/g, '').toLowerCase();
+        if (raw && !GENERIC_FONTS.has(raw) && !allowedFonts.has(raw)) {
+          const line = lineNumberAt(text, m.index);
+          addFinding({
+            rule: 'design-system-font',
+            severity: 'warn',
+            file: filePath,
+            line,
+            message: `Font "${raw}" is not declared in DESIGN.md typography; use --pd-font-* or update DESIGN.md.`,
+            snippet: snippetAt(text, line),
+          });
+        }
+      }
+    }
+    if (allowedRadii) {
+      const checkRadiusTok = (tok, idx) => {
+        const px = parseLengthPx(tok);
+        if (px === null || px <= 0 || px >= 999) return;
+        const matchesScale = allowedRadii.some((r) => Math.abs(r - px) <= 0.5);
+        if (!matchesScale) {
+          const line = lineNumberAt(text, idx);
+          addFinding({
+            rule: 'design-system-radius',
+            severity: 'advisory',
+            file: filePath,
+            line,
+            message: `Border radius "${tok}" is outside DESIGN.md radius scale (${allowedRadii.map((r) => `${r}px`).join(', ')}); use --pd-radius-*.`,
+            snippet: snippetAt(text, line),
+          });
+        }
+      };
+      for (const m of text.matchAll(/\brounded(?:-[trblse]{1,2})?-\[([^\]\s]+)\]/g)) {
+        checkRadiusTok(m[1], m.index);
+      }
+      for (const m of text.matchAll(/\bborderRadius\s*:\s*['"]([^'"]+)['"]/g)) {
+        checkRadiusTok(m[1], m.index);
+      }
+    }
+  }
+
   // 8. transition: all / transition-all
   for (const match of text.matchAll(/\btransition-all\b|transition\s*:\s*all\b/g)) {
     const line = lineNumberAt(text, match.index);
@@ -655,61 +823,40 @@ export function lintSource(content, filePath, options = {}) {
     });
   }
 
-  // 9. Obvious nested cards (card container directly wrapping another card container)
+  // 9. Obvious nested cards (multiline-aware document-order tag scanner)
   if (isMarkup) {
-    const cardTagRe = /<(div|section|article)\b[^>]*class(?:Name)?\s*=\s*["'][^"']*(?:\bcard\b|\brounded-(?:lg|xl|2xl)\b[^"']*\b(?:border|shadow)\b|\b(?:border|shadow)\b[^"']*\brounded-(?:lg|xl|2xl)\b)[^"']*["'][^>]*>/gi;
-    const lines = text.split('\n');
+    const cardClassRe = /\bclass(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/i;
+    const isCardOpenTag = (raw) => {
+      const m = raw.match(cardClassRe);
+      if (!m) return false;
+      const cls = m[1] ?? m[2] ?? m[3] ?? '';
+      return /\bcard\b|\brounded-(?:lg|xl|2xl)\b[\s\S]*\b(?:border|shadow)\b|\b(?:border|shadow)\b[\s\S]*\brounded-(?:lg|xl|2xl)\b/.test(cls);
+    };
     const stack = [];
-    for (let i = 0; i < lines.length; i++) {
-      const lineText = lines[i];
-      const opens = [...lineText.matchAll(/<(div|section|article)\b[^>]*>/gi)];
-      const closes = [...lineText.matchAll(/<\/(div|section|article)>/gi)];
-      for (const open of opens) {
-        const isSelfClosing = open[0].endsWith('/>');
-        const isCard = cardTagRe.test(open[0]);
-        cardTagRe.lastIndex = 0;
-        if (isCard && stack.some((s) => s.isCard)) {
-          addFinding({
-            rule: 'no-nested-cards',
-            severity: 'warn',
-            file: filePath,
-            line: i + 1,
-            message: 'Nested card container detected; flatten outer chrome using whitespace or surface tone.',
-            snippet: lineText.trim().slice(0, 120),
-          });
+    for (const token of scanContainerTags(text)) {
+      if (token.isClose) {
+        for (let s = stack.length - 1; s >= 0; s--) {
+          if (stack[s].tag === token.tag) {
+            stack.splice(s);
+            break;
+          }
         }
-        if (!isSelfClosing) stack.push({ tag: open[1].toLowerCase(), isCard });
+        continue;
       }
-      for (let c = 0; c < closes.length; c++) {
-        if (stack.length > 0) stack.pop();
-      }
-    }
-  }
-
-  // 10. Liquid Glass guardrails
-  if (/liquid-glass|liquidglass|GlassCard|GlassButton/i.test(text)) {
-    for (const match of text.matchAll(/shadcn@latest/g)) {
-      const line = lineNumberAt(text, match.index);
-      addFinding({
-        rule: 'liquid-glass-guard',
-        severity: 'error',
-        file: filePath,
-        line,
-        message: 'Liquid Glass UI requires pinned shadcn@4.24.1 (never shadcn@latest).',
-        snippet: snippetAt(text, line),
-      });
-    }
-    for (const match of text.matchAll(/<GlassCard\b([^>]*)>/g)) {
-      if (/\b(?:min-h-screen|h-screen|w-screen)\b/.test(match[1])) {
-        const line = lineNumberAt(text, match.index);
+      const isCard = isCardOpenTag(token.raw);
+      if (isCard && stack.some((s) => s.isCard)) {
+        const line = lineNumberAt(text, token.start);
         addFinding({
-          rule: 'liquid-glass-guard',
+          rule: 'no-nested-cards',
           severity: 'warn',
           file: filePath,
           line,
-          message: 'Keep whole panels plain; reserve Liquid Glass for controls and compact floating surfaces.',
+          message: 'Nested card container detected; flatten outer chrome using whitespace or surface tone.',
           snippet: snippetAt(text, line),
         });
+      }
+      if (!token.isSelfClosing) {
+        stack.push({ tag: token.tag, isCard });
       }
     }
   }
