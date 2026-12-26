@@ -2,6 +2,8 @@
 
 我维护的 coding-agent skills。当前提供 **Design** 分组，包含统一前端与界面设计技能 `plasticine-design`。
 
+[官网与 DESIGN.md 收藏](https://plasticine-yang.github.io/skills/)
+
 ## 安装
 
 ```bash
