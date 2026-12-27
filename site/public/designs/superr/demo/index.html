@@ -37,7 +37,9 @@
 
       --pd-motion-fast: 140ms;
       --pd-motion-base: 240ms;
+      --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
 
       /* Active notebook cover theme */
       --nb-cover: #7a4c28;
@@ -45,10 +47,6 @@
       --nb-band: #ff6f1e;
       --nb-pencil: #3b82f6;
       --nb-tilt: -5.5deg;
-      --nb-shift-y: 0px;
-      --sticker-pop: 1;
-      --underline-offset: 0;
-      --arrow-offset: 0;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -62,14 +60,7 @@
       font-size: 16px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    body.capture-mode *,
-    body.capture-mode *::before,
-    body.capture-mode *::after {
-      transition: none !important;
-      animation: none !important;
+      overflow: hidden;
     }
 
     .page {
@@ -181,18 +172,22 @@
                   border-color var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
-    .pill-btn:hover {
-      background-color: var(--pd-color-surface);
-      transform: translateY(-1px);
+    @media (hover: hover) and (pointer: fine) {
+      .pill-btn:hover {
+        background-color: var(--pd-color-surface);
+        transform: translateY(-1px);
+      }
     }
 
     .pill-btn:active {
-      transform: translateY(1px);
+      transform: translateY(1px) scale(0.97);
     }
 
     .pill-btn:focus-visible,
     .swatch-pill:focus-visible,
-    .name-input:focus-visible {
+    .name-input:focus-visible,
+    .name-label:focus-visible,
+    .sticker:focus-visible {
       outline: 2px solid var(--pd-color-accent);
       outline-offset: 2px;
     }
@@ -274,8 +269,7 @@
       stroke-width: 5.5;
       stroke-linecap: round;
       stroke-dasharray: 340;
-      stroke-dashoffset: var(--underline-offset);
-      transition: stroke-dashoffset 520ms var(--pd-motion-ease);
+      stroke-dashoffset: 0;
     }
 
     .hero-desc {
@@ -359,11 +353,17 @@
       cursor: pointer;
       transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
                   background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+                  transform var(--pd-motion-fast) var(--pd-motion-spring);
     }
 
-    .swatch-pill:hover {
-      border-color: var(--pd-color-border);
+    @media (hover: hover) and (pointer: fine) {
+      .swatch-pill:hover {
+        border-color: var(--pd-color-border);
+      }
+    }
+
+    .swatch-pill:active {
+      transform: scale(0.95);
     }
 
     .swatch-pill.is-active {
@@ -379,6 +379,7 @@
       border-radius: 999px;
       border: 1.2px solid var(--pd-color-border);
       flex-shrink: 0;
+      pointer-events: none;
     }
 
     .name-row {
@@ -461,8 +462,7 @@
       stroke-linecap: round;
       stroke-linejoin: round;
       stroke-dasharray: 180;
-      stroke-dashoffset: var(--arrow-offset);
-      transition: stroke-dashoffset 480ms var(--pd-motion-ease);
+      stroke-dashoffset: 0;
     }
 
     /* Tilted physical notebook object */
@@ -470,8 +470,8 @@
       position: relative;
       width: 316px;
       height: 404px;
-      transform: translateY(var(--nb-shift-y)) rotate(var(--nb-tilt));
-      transition: transform 420ms var(--pd-motion-ease);
+      transform: rotate(var(--nb-tilt));
+      transform-origin: center center;
     }
 
     /* Soft paper pages peeking on right edge */
@@ -573,6 +573,18 @@
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
       z-index: 4;
       margin-right: 18px;
+      text-align: left;
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .name-label > * {
+      pointer-events: none;
     }
 
     .label-head {
@@ -656,12 +668,29 @@
       pointer-events: none;
     }
 
-    /* Playful flat stickers */
+    #pencilBody {
+      transition: fill 360ms var(--pd-motion-ease);
+    }
+
+    /* Playful flat interactive stickers */
     .sticker {
       position: absolute;
       z-index: 5;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      pointer-events: auto;
+      appearance: none;
+      -webkit-appearance: none;
+      transform-origin: center center;
+    }
+
+    .sticker svg {
+      display: block;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-      transition: transform 320ms var(--pd-motion-ease);
     }
 
     .sticker-bolt {
@@ -669,7 +698,7 @@
       left: 34px;
       width: 68px;
       height: 68px;
-      transform: rotate(-14deg) scale(var(--sticker-pop));
+      transform: rotate(-14deg);
     }
 
     .sticker-heart {
@@ -677,7 +706,7 @@
       right: 16px;
       width: 78px;
       height: 78px;
-      transform: rotate(11deg) scale(var(--sticker-pop));
+      transform: rotate(11deg);
     }
 
     .sticker-star {
@@ -685,7 +714,7 @@
       right: 2px;
       width: 58px;
       height: 58px;
-      transform: rotate(-9deg) scale(var(--sticker-pop));
+      transform: rotate(-9deg);
     }
 
     .sticker-bear {
@@ -693,7 +722,7 @@
       left: 20px;
       width: 66px;
       height: 66px;
-      transform: rotate(-8deg) scale(var(--sticker-pop));
+      transform: rotate(-8deg);
     }
 
     /* Footer rounded orange brand band */
@@ -764,7 +793,7 @@
           </div>
           <h1 class="hero-title">
             meet your<br>
-            favorite <span class="marker-word">parchi<svg class="marker-underline-svg" viewBox="0 0 280 20" preserveAspectRatio="none" aria-hidden="true"><path class="marker-underline-path" d="M4 13 C62 6, 134 16, 204 8 C236 5, 258 12, 276 9"/></svg></span>
+            favorite <span class="marker-word">parchi<svg class="marker-underline-svg" viewBox="0 0 280 20" preserveAspectRatio="none" aria-hidden="true"><path id="markerUnderlinePath" class="marker-underline-path" d="M4 13 C62 6, 134 16, 204 8 C236 5, 258 12, 276 9"/></svg></span>
           </h1>
           <p class="hero-desc">
             thread-sewn cream pages that open flat, paired with peelable name stickers so you
@@ -775,16 +804,16 @@
             <div class="craft-row">
               <span class="craft-label">cover cloth</span>
               <div class="swatch-group" id="swatchGroup" role="group" aria-label="Notebook cover colorway">
-                <button class="swatch-pill is-active" type="button" data-cover="cocoa">
+                <button class="swatch-pill is-active" id="swatch-cocoa" type="button" data-cover="cocoa">
                   <span class="swatch-dot" style="background:#7a4c28;"></span>cocoa
                 </button>
-                <button class="swatch-pill" type="button" data-cover="sky">
+                <button class="swatch-pill" id="swatch-sky" type="button" data-cover="sky">
                   <span class="swatch-dot" style="background:#3b82f6;"></span>sky blue
                 </button>
-                <button class="swatch-pill" type="button" data-cover="rose">
+                <button class="swatch-pill" id="swatch-rose" type="button" data-cover="rose">
                   <span class="swatch-dot" style="background:#ff66cf;"></span>rose pink
                 </button>
-                <button class="swatch-pill" type="button" data-cover="sprout">
+                <button class="swatch-pill" id="swatch-sprout" type="button" data-cover="sprout">
                   <span class="swatch-dot" style="background:#22c55e;"></span>sprout
                 </button>
               </div>
@@ -805,23 +834,27 @@
           <div class="annotation">
             <span class="annotation-text" id="captionText">a warm cocoa parchi</span>
             <svg class="annotation-arrow" viewBox="0 0 96 54" aria-hidden="true">
-              <path class="arrow-path" d="M84 4 C64 8, 38 14, 18 44 M18 44 L14 31 M18 44 L31 41"/>
+              <path id="arrowPath" class="arrow-path" d="M84 4 C64 8, 38 14, 18 44 M18 44 L14 31 M18 44 L31 41"/>
             </svg>
           </div>
 
           <!-- Decorative Sticker: Lightning Bolt -->
-          <svg class="sticker sticker-bolt" viewBox="0 0 72 72" aria-hidden="true">
-            <path d="M40 6 L14 40 H33 L26 66 L58 30 H39 Z" fill="#3b82f6" stroke="#171717" stroke-width="3" stroke-linejoin="round"/>
-            <circle cx="38" cy="24" r="2.2" fill="#fdfbf9"/>
-          </svg>
+          <button class="sticker sticker-bolt" id="sticker-bolt" type="button" data-base-rot="-14" aria-label="Wobble lightning sticker">
+            <svg viewBox="0 0 72 72" aria-hidden="true">
+              <path d="M40 6 L14 40 H33 L26 66 L58 30 H39 Z" fill="#3b82f6" stroke="#171717" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="38" cy="24" r="2.2" fill="#fdfbf9"/>
+            </svg>
+          </button>
 
           <!-- Decorative Sticker: Sparkle Star -->
-          <svg class="sticker sticker-star" viewBox="0 0 64 64" aria-hidden="true">
-            <path d="M32 6 L39 25 L58 32 L39 39 L32 58 L25 39 L6 32 L25 25 Z" fill="#22c55e" stroke="#171717" stroke-width="2.8" stroke-linejoin="round"/>
-            <circle cx="28" cy="30" r="2.2" fill="#171717"/>
-            <circle cx="36" cy="30" r="2.2" fill="#171717"/>
-            <path d="M29 36 Q32 39 35 36" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+          <button class="sticker sticker-star" id="sticker-star" type="button" data-base-rot="-9" aria-label="Wobble sparkle sticker">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M32 6 L39 25 L58 32 L39 39 L32 58 L25 39 L6 32 L25 25 Z" fill="#22c55e" stroke="#171717" stroke-width="2.8" stroke-linejoin="round"/>
+              <circle cx="28" cy="30" r="2.2" fill="#171717"/>
+              <circle cx="36" cy="30" r="2.2" fill="#171717"/>
+              <path d="M29 36 Q32 39 35 36" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
 
           <div class="notebook-rig" id="notebookRig">
             <!-- Colored Pencil -->
@@ -842,7 +875,7 @@
 
               <span class="cover-stamp" id="coverStamp">EDITION 04 · 120GSM</span>
 
-              <div class="name-label">
+              <button class="name-label" id="nameLabelCard" type="button" aria-label="Cycle handwritten name sticker">
                 <div class="label-head">
                   <span class="label-brand">parchi label</span>
                   <span class="label-tag" id="labelRoll">NO. 19</span>
@@ -859,31 +892,35 @@
                   <span class="field-k">note</span>
                   <span class="field-v is-small" id="labelNote">daily sketches</span>
                 </div>
-              </div>
+              </button>
 
               <span class="cover-bottom-note">open flat · zero bleed</span>
             </div>
           </div>
 
           <!-- Decorative Sticker: Bear Badge -->
-          <svg class="sticker sticker-bear" viewBox="0 0 80 80" aria-hidden="true">
-            <circle cx="22" cy="24" r="10" fill="#ff6f1e" stroke="#171717" stroke-width="2.6"/>
-            <circle cx="58" cy="24" r="10" fill="#ff6f1e" stroke="#171717" stroke-width="2.6"/>
-            <circle cx="40" cy="44" r="24" fill="#fdfbf9" stroke="#171717" stroke-width="2.6"/>
-            <ellipse cx="40" cy="50" rx="10" ry="7.5" fill="#f7efe9" stroke="#171717" stroke-width="1.8"/>
-            <circle cx="31" cy="40" r="2.8" fill="#171717"/>
-            <circle cx="49" cy="40" r="2.8" fill="#171717"/>
-            <circle cx="40" cy="47.5" r="2.6" fill="#171717"/>
-            <path d="M36 53 Q40 56 44 53" fill="none" stroke="#171717" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
+          <button class="sticker sticker-bear" id="sticker-bear" type="button" data-base-rot="-8" aria-label="Wobble bear sticker">
+            <svg viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="22" cy="24" r="10" fill="#ff6f1e" stroke="#171717" stroke-width="2.6"/>
+              <circle cx="58" cy="24" r="10" fill="#ff6f1e" stroke="#171717" stroke-width="2.6"/>
+              <circle cx="40" cy="44" r="24" fill="#fdfbf9" stroke="#171717" stroke-width="2.6"/>
+              <ellipse cx="40" cy="50" rx="10" ry="7.5" fill="#f7efe9" stroke="#171717" stroke-width="1.8"/>
+              <circle cx="31" cy="40" r="2.8" fill="#171717"/>
+              <circle cx="49" cy="40" r="2.8" fill="#171717"/>
+              <circle cx="40" cy="47.5" r="2.6" fill="#171717"/>
+              <path d="M36 53 Q40 56 44 53" fill="none" stroke="#171717" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
 
           <!-- Decorative Sticker: Smiling Heart -->
-          <svg class="sticker sticker-heart" viewBox="0 0 84 80" aria-hidden="true">
-            <path d="M42 70 C42 70 10 50 10 27 C10 15 19 8 29 8 C35 8 39 12 42 17 C45 12 49 8 55 8 C65 8 74 15 74 27 C74 50 42 70 42 70 Z" fill="#ff66cf" stroke="#171717" stroke-width="2.8" stroke-linejoin="round"/>
-            <circle cx="31" cy="33" r="3" fill="#171717"/>
-            <circle cx="53" cy="33" r="3" fill="#171717"/>
-            <path d="M35 44 Q42 50 49 44" fill="none" stroke="#171717" stroke-width="2.4" stroke-linecap="round"/>
-          </svg>
+          <button class="sticker sticker-heart" id="sticker-heart" type="button" data-base-rot="11" aria-label="Wobble heart sticker">
+            <svg viewBox="0 0 84 80" aria-hidden="true">
+              <path d="M42 70 C42 70 10 50 10 27 C10 15 19 8 29 8 C35 8 39 12 42 17 C45 12 49 8 55 8 C65 8 74 15 74 27 C74 50 42 70 42 70 Z" fill="#ff66cf" stroke="#171717" stroke-width="2.8" stroke-linejoin="round"/>
+              <circle cx="31" cy="33" r="3" fill="#171717"/>
+              <circle cx="53" cy="33" r="3" fill="#171717"/>
+              <path d="M35 44 Q42 50 49 44" fill="none" stroke="#171717" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </button>
         </section>
       </div>
     </main>
@@ -899,8 +936,10 @@
   <script>
     (() => {
       const root = document.documentElement;
-      const params = new URLSearchParams(window.location.search);
-      const isCapture = params.get('capture') === '1';
+      const prefersReducedMotion = () =>
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const SPRING = 'cubic-bezier(0.34, 1.18, 0.64, 1)';
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
       const COVERS = [
         {
@@ -957,7 +996,9 @@
 
       const els = {
         swatches: [...document.querySelectorAll('.swatch-pill')],
+        stickers: [...document.querySelectorAll('.sticker')],
         nameInput: document.getElementById('nameInput'),
+        nameLabelCard: document.getElementById('nameLabelCard'),
         labelName: document.getElementById('labelName'),
         labelClass: document.getElementById('labelClass'),
         labelRoll: document.getElementById('labelRoll'),
@@ -965,20 +1006,102 @@
         captionText: document.getElementById('captionText'),
         coverStamp: document.getElementById('coverStamp'),
         pencilBody: document.getElementById('pencilBody'),
+        notebookRig: document.getElementById('notebookRig'),
+        markerUnderlinePath: document.getElementById('markerUnderlinePath'),
+        arrowPath: document.getElementById('arrowPath'),
         cycleBtn: document.getElementById('cycleBtn'),
         navCtaBtn: document.getElementById('navCtaBtn'),
       };
 
       let activeCoverIdx = 0;
       let activeSampleIdx = 0;
+      let currentTilt = COVERS[0].tilt;
 
-      function applyCover(idx) {
-        activeCoverIdx = ((idx % COVERS.length) + COVERS.length) % COVERS.length;
+      function replayStroke(el, totalLen, durationMs, delayMs = 0) {
+        if (!el || prefersReducedMotion()) return;
+        el.getAnimations().forEach((a) => a.cancel());
+        el.animate(
+          [
+            { strokeDashoffset: totalLen },
+            { strokeDashoffset: 0 },
+          ],
+          {
+            duration: durationMs,
+            delay: delayMs,
+            easing: EASE_OUT,
+            fill: 'both',
+          },
+        );
+      }
+
+      function wobbleSticker(el, amp = 14, delayMs = 0) {
+        if (!el || prefersReducedMotion()) return;
+        const base = Number(el.dataset.baseRot) || 0;
+        el.getAnimations().forEach((a) => a.cancel());
+        el.animate(
+          [
+            { transform: `rotate(${base}deg) scale(1)` },
+            { transform: `rotate(${base - amp}deg) scale(1.12)` },
+            { transform: `rotate(${base + amp * 0.72}deg) scale(1.06)` },
+            { transform: `rotate(${base - amp * 0.28}deg) scale(1.02)` },
+            { transform: `rotate(${base}deg) scale(1)` },
+          ],
+          {
+            duration: 520,
+            delay: delayMs,
+            easing: EASE_OUT,
+          },
+        );
+      }
+
+      function flickNameLabel() {
+        const card = els.nameLabelCard;
+        if (!card || prefersReducedMotion()) return;
+        card.getAnimations().forEach((a) => a.cancel());
+        card.animate(
+          [
+            { transform: 'rotate(2.4deg) translateY(0) scale(1)' },
+            { transform: 'rotate(-1.6deg) translateY(-10px) scale(1.05)' },
+            { transform: 'rotate(3.6deg) translateY(1px) scale(0.99)' },
+            { transform: 'rotate(2.4deg) translateY(0) scale(1)' },
+          ],
+          {
+            duration: 420,
+            easing: SPRING,
+          },
+        );
+      }
+
+      function animateNotebookTilt(fromDeg, toDeg) {
+        const rig = els.notebookRig;
+        if (!rig) return;
+        root.style.setProperty('--nb-tilt', `${toDeg}deg`);
+        if (prefersReducedMotion()) return;
+        rig.getAnimations().forEach((a) => a.cancel());
+        const midY = -9;
+        rig.animate(
+          [
+            { transform: `translateY(0px) rotate(${fromDeg}deg) scale(1)` },
+            { transform: `translateY(${midY}px) rotate(${(fromDeg + toDeg) / 2 + (toDeg > fromDeg ? 2.6 : -2.6)}deg) scale(1.025)` },
+            { transform: `translateY(0px) rotate(${toDeg}deg) scale(1)` },
+          ],
+          {
+            duration: 480,
+            easing: SPRING,
+          },
+        );
+      }
+
+      function applyCover(idx, animate = true) {
+        const nextIdx = ((idx % COVERS.length) + COVERS.length) % COVERS.length;
+        const prevTilt = currentTilt;
+        activeCoverIdx = nextIdx;
         const c = COVERS[activeCoverIdx];
+        currentTilt = c.tilt;
+
         root.style.setProperty('--nb-cover', c.cover);
         root.style.setProperty('--nb-spine', c.spine);
         root.style.setProperty('--nb-band', c.band);
-        root.style.setProperty('--nb-tilt', `${c.tilt}deg`);
         els.pencilBody.setAttribute('fill', c.pencil);
         els.captionText.textContent = c.caption;
         els.coverStamp.textContent = c.stamp;
@@ -986,30 +1109,50 @@
         els.swatches.forEach((btn) => {
           btn.classList.toggle('is-active', btn.dataset.cover === c.id);
         });
+
+        if (animate) {
+          animateNotebookTilt(prevTilt, c.tilt);
+          replayStroke(els.markerUnderlinePath, 340, 520, 40);
+          replayStroke(els.arrowPath, 180, 440, 120);
+          els.stickers.forEach((st, i) => wobbleSticker(st, 7, i * 32));
+        } else {
+          root.style.setProperty('--nb-tilt', `${c.tilt}deg`);
+        }
       }
 
-      function applyName(name, cls, roll) {
+      function applyName(name, cls, roll, animate = false) {
         const clean = (name || 'your name').trim().toLowerCase();
         els.labelName.textContent = clean || 'your name';
         if (cls) els.labelClass.textContent = cls;
         if (roll) els.labelRoll.textContent = roll;
+        if (animate) flickNameLabel();
       }
 
-      els.swatches.forEach((btn, idx) => {
-        btn.addEventListener('click', () => applyCover(idx));
-      });
-
-      els.nameInput.addEventListener('input', (e) => {
-        applyName(e.target.value);
-      });
-
-      function cycleFreshLabel() {
-        applyCover(activeCoverIdx + 1);
+      function cycleNameOnly() {
         activeSampleIdx = (activeSampleIdx + 1) % SAMPLE_NAMES.length;
         const s = SAMPLE_NAMES[activeSampleIdx];
         els.nameInput.value = s.name;
-        applyName(s.name, s.cls, s.roll);
+        applyName(s.name, s.cls, s.roll, true);
       }
+
+      function cycleFreshLabel() {
+        applyCover(activeCoverIdx + 1, true);
+        cycleNameOnly();
+      }
+
+      els.swatches.forEach((btn, idx) => {
+        btn.addEventListener('click', () => applyCover(idx, true));
+      });
+
+      els.stickers.forEach((st) => {
+        st.addEventListener('click', () => wobbleSticker(st, 15, 0));
+      });
+
+      els.nameLabelCard.addEventListener('click', cycleNameOnly);
+
+      els.nameInput.addEventListener('input', (e) => {
+        applyName(e.target.value, null, null, false);
+      });
 
       els.cycleBtn.addEventListener('click', cycleFreshLabel);
       els.navCtaBtn.addEventListener('click', () => {
@@ -1017,84 +1160,29 @@
         els.nameInput.select();
       });
 
-      const clamp01 = (v) => Math.max(0, Math.min(1, v));
-      const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+      // Pristine t=0 cover state
+      applyCover(0, false);
+      applyName('mira t.', 'studio 04', 'NO. 19', false);
 
-      // Deterministic 7-second capture choreography
-      // 0-1100ms:    Best static cover (cocoa, mira t.)
-      // 1100-2700ms: Switch to sky blue + draw marker arrow
-      // 2700-4300ms: Switch to rose pink + update sticker to kai r.
-      // 4300-5800ms: Switch to sprout + sticker pop wobble
-      // 5800-7000ms: Smoothly return to cocoa cover frame
-      function seek(ms) {
-        const t = ((ms % 7000) + 7000) % 7000;
-        let coverIdx = 0;
-        let sampleIdx = 0;
-        let tilt = COVERS[0].tilt;
-        let shiftY = 0;
-        let stickerPop = 1;
-        let underlineOffset = 0;
-        let arrowOffset = 0;
-
-        if (t < 1100) {
-          coverIdx = 0;
-          sampleIdx = 0;
-          tilt = COVERS[0].tilt;
-        } else if (t < 2700) {
-          coverIdx = 1;
-          sampleIdx = 0;
-          const p = easeOut((t - 1100) / 480);
-          tilt = COVERS[0].tilt + (COVERS[1].tilt - COVERS[0].tilt) * p;
-          shiftY = -6 * Math.sin(p * Math.PI);
-          underlineOffset = 340 * (1 - easeOut((t - 1100) / 620));
-          arrowOffset = 180 * (1 - easeOut((t - 1250) / 560));
-          stickerPop = 1 + 0.08 * Math.sin(p * Math.PI);
-        } else if (t < 4300) {
-          coverIdx = 2;
-          sampleIdx = 1;
-          const p = easeOut((t - 2700) / 480);
-          tilt = COVERS[1].tilt + (COVERS[2].tilt - COVERS[1].tilt) * p;
-          shiftY = -7 * Math.sin(p * Math.PI);
-          stickerPop = 1 + 0.09 * Math.sin(p * Math.PI);
-        } else if (t < 5800) {
-          coverIdx = 3;
-          sampleIdx = 2;
-          const p = easeOut((t - 4300) / 480);
-          tilt = COVERS[2].tilt + (COVERS[3].tilt - COVERS[2].tilt) * p;
-          shiftY = -6 * Math.sin(p * Math.PI);
-          stickerPop = 1 + 0.1 * Math.sin(p * Math.PI);
-        } else {
-          coverIdx = 0;
-          sampleIdx = 0;
-          const p = easeOut((t - 5800) / 560);
-          tilt = COVERS[3].tilt + (COVERS[0].tilt - COVERS[3].tilt) * p;
-          shiftY = -4 * Math.sin(p * Math.PI);
-        }
-
-        applyCover(coverIdx);
-        const s = SAMPLE_NAMES[sampleIdx];
-        els.nameInput.value = s.name;
-        applyName(s.name, s.cls, s.roll);
-
-        root.style.setProperty('--nb-tilt', `${tilt.toFixed(2)}deg`);
-        root.style.setProperty('--nb-shift-y', `${shiftY.toFixed(2)}px`);
-        root.style.setProperty('--sticker-pop', stickerPop.toFixed(3));
-        root.style.setProperty('--underline-offset', underlineOffset.toFixed(1));
-        root.style.setProperty('--arrow-offset', arrowOffset.toFixed(1));
-      }
-
-      applyCover(0);
-      applyName('mira t.', 'studio 04', 'NO. 19');
-
-      if (isCapture) {
-        document.body.classList.add('capture-mode');
-        seek(0);
-      }
-
-      window.__demoCapture = {
-        durationMs: 7000,
-        fps: 24,
-        seek,
+      // 30fps live-interaction director choreography
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 8200,
+        cursorStart: { x: 860, y: 210 },
+        steps: [
+          { at: 160, moveTo: '#swatch-sky', duration: 360 },
+          { at: 560, click: '#swatch-sky', pressMs: 90 },
+          { at: 1750, moveTo: '#nameLabelCard', duration: 420 },
+          { at: 2210, click: '#nameLabelCard', pressMs: 90 },
+          { at: 3200, moveTo: '#sticker-heart', duration: 380 },
+          { at: 3620, click: '#sticker-heart', pressMs: 90 },
+          { at: 4480, moveTo: '#swatch-rose', duration: 400 },
+          { at: 4920, click: '#swatch-rose', pressMs: 90 },
+          { at: 5980, moveTo: '#sticker-bolt', duration: 380 },
+          { at: 6400, click: '#sticker-bolt', pressMs: 90 },
+          { at: 7020, moveTo: '#swatch-cocoa', duration: 360 },
+          { at: 7420, click: '#swatch-cocoa', pressMs: 90 },
+        ],
       };
     })();
   </script>

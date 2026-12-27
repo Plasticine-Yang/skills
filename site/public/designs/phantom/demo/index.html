@@ -36,10 +36,10 @@
 
       --pd-motion-fast: 160ms;
       --pd-motion-base: 280ms;
+      --pd-motion-exit: 160ms;
+      --pd-motion-theme: 440ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-      --ghost-bob: 0px;
-      --ghost-tilt: -4deg;
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
     }
 
     [data-theme="dark"] {
@@ -66,14 +66,9 @@
       line-height: 1.4;
       letter-spacing: -0.025em;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    body.capture-mode *,
-    body.capture-mode *::before,
-    body.capture-mode *::after {
-      transition: none !important;
-      animation: none !important;
+      overflow: hidden;
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .page {
@@ -85,8 +80,8 @@
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
-      transition: background-color 320ms var(--pd-motion-ease),
-                  color 320ms var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .container {
@@ -138,6 +133,8 @@
       border-radius: var(--pd-radius-pill);
       background-color: var(--pd-color-surface-raised);
       border: 1px solid var(--pd-color-border);
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .nav-link {
@@ -147,7 +144,8 @@
       text-decoration: none;
       padding: 6px 14px;
       border-radius: var(--pd-radius-pill);
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .nav-link:hover,
@@ -176,10 +174,21 @@
       align-items: center;
       gap: 7px;
       transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
-                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
+                  background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
-    .theme-pill:hover { transform: translateY(-1px); }
+    .theme-pill > * {
+      pointer-events: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .theme-pill:hover { transform: translateY(-1px); }
+      .btn-lavender:hover { transform: translateY(-1px); }
+    }
+    .theme-pill:active,
+    .btn-lavender:active { transform: scale(0.96); }
 
     .btn-lavender {
       padding: 10px 22px;
@@ -195,8 +204,6 @@
       cursor: pointer;
       transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
-
-    .btn-lavender:hover { transform: translateY(-1px); }
 
     button:focus-visible,
     a:focus-visible {
@@ -238,6 +245,9 @@
       font-weight: 400;
       color: var(--pd-color-ink);
       margin-bottom: 18px;
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .mint-dot {
@@ -258,14 +268,32 @@
       margin: 0 0 18px 0;
     }
 
-    .inline-ghost {
+    .inline-ghost-btn {
       display: inline-block;
       width: 58px;
       height: 62px;
+      padding: 0;
+      border: none;
+      background: transparent;
       vertical-align: -10px;
       margin: 0 -2px;
-      transform: translateY(var(--ghost-bob)) rotate(var(--ghost-tilt));
-      transition: transform 320ms var(--pd-motion-ease);
+      cursor: pointer;
+      transform: rotate(-4deg);
+      transform-origin: center center;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .inline-ghost-btn svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .ghost-eye {
+      transform-box: fill-box;
+      transform-origin: center;
     }
 
     .hero-desc {
@@ -275,43 +303,70 @@
       color: var(--pd-color-ink-muted);
       max-width: 40ch;
       margin: 0 0 24px 0;
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .candy-row {
-      display: flex;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      padding: 5px;
+      border-radius: var(--pd-radius-pill);
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
       margin-bottom: 16px;
+      --candy-idx: 0;
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+
+    .candy-indicator {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 3);
+      border-radius: var(--pd-radius-pill);
+      background-color: var(--pd-color-lavender);
+      border: 1.5px solid #3c315b;
+      pointer-events: none;
+      z-index: 0;
+      transform: translateX(calc(var(--candy-idx) * 100%));
+      transition: transform 360ms var(--pd-motion-spring),
+                  background-color 300ms var(--pd-motion-ease);
     }
 
     .candy-pill {
-      padding: 10px 20px;
+      position: relative;
+      z-index: 1;
+      padding: 9px 22px;
       border-radius: var(--pd-radius-pill);
-      border: 1.5px solid transparent;
-      color: #3c315b;
+      border: none;
+      background-color: transparent;
+      color: var(--pd-color-ink-muted);
       font-family: var(--pd-font-body);
       font-size: 14px;
       font-weight: 400;
       letter-spacing: -0.025em;
+      text-align: center;
+      white-space: nowrap;
       cursor: pointer;
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
-                  border-color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: color 240ms var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
-    .candy-pill:hover { transform: translateY(-1px); }
+    .candy-pill:active { transform: scale(0.95); }
 
     .candy-pill.is-active {
-      border-color: var(--pd-color-ink);
+      color: #3c315b;
+      font-weight: 500;
     }
-
-    .candy-pill[data-pocket="passes"]   { background-color: var(--pd-color-lavender); }
-    .candy-pill[data-pocket="stickers"] { background-color: var(--pd-color-butter); }
-    .candy-pill[data-pocket="notes"]    { background-color: var(--pd-color-blush); }
 
     .mode-note {
       font-size: 13px;
       color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     /* Right column — Digital Pocket Card Stack */
@@ -332,8 +387,8 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      transition: background-color 320ms var(--pd-motion-ease),
-                  border-color 320ms var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .pocket-head {
@@ -347,6 +402,7 @@
       font-size: 13px;
       font-weight: 400;
       color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .pocket-count {
@@ -356,6 +412,8 @@
       background-color: var(--pd-color-surface-recessed);
       padding: 4px 12px;
       border-radius: var(--pd-radius-pill);
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .pocket-card {
@@ -366,9 +424,8 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
-      transition: background-color 320ms var(--pd-motion-ease),
-                  border-color 320ms var(--pd-motion-ease),
-                  transform 280ms var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .card-badge-row {
@@ -384,6 +441,7 @@
       font-weight: 500;
       color: #3c315b;
       background-color: var(--pd-color-lavender);
+      transition: background-color 300ms var(--pd-motion-ease);
     }
 
     .card-metric {
@@ -393,12 +451,14 @@
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
       color: var(--pd-color-ink);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .card-subtitle {
       font-size: 14px;
       font-weight: 300;
       color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .item-list {
@@ -417,6 +477,9 @@
       border: 1px solid var(--pd-color-border);
       font-size: 14px;
       font-weight: 300;
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .item-left {
@@ -455,6 +518,9 @@
       font-size: 13px;
       font-weight: 300;
       color: var(--pd-color-ink-muted);
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .footer-accent-group {
@@ -521,13 +587,13 @@
 
           <h1 class="hero-title">
             your friendly<br>
-            p<svg class="inline-ghost" viewBox="0 0 60 66" aria-hidden="true">
+            p<button class="inline-ghost-btn" id="inlineGhost" type="button" aria-label="Wiggle ghost mascot"><svg viewBox="0 0 60 66" aria-hidden="true">
               <path d="M30 4 C14 4, 5 16, 5 33 V58 C9 52, 16 52, 20 58 C24 52, 36 52, 40 58 C44 52, 51 52, 55 58 V33 C55 16, 46 4, 30 4 Z" fill="#ab9ff2"/>
-              <ellipse cx="22" cy="29" rx="3.4" ry="4.8" fill="#3c315b"/>
-              <ellipse cx="38" cy="29" rx="3.4" ry="4.8" fill="#3c315b"/>
+              <ellipse class="ghost-eye" cx="22" cy="29" rx="3.4" ry="4.8" fill="#3c315b"/>
+              <ellipse class="ghost-eye" cx="38" cy="29" rx="3.4" ry="4.8" fill="#3c315b"/>
               <ellipse cx="16" cy="36" rx="3.6" ry="2.2" fill="#ffdadc" opacity="0.85"/>
               <ellipse cx="44" cy="36" rx="3.6" ry="2.2" fill="#ffdadc" opacity="0.85"/>
-            </svg>cket for<br>
+            </svg></button>cket for<br>
             little things
           </h1>
 
@@ -535,10 +601,11 @@
             Keep train passes, tiny notes, and pastel sticker packs tucked inside one calm pill-shaped pocket — airy by day, deep aubergine at dusk.
           </p>
 
-          <div class="candy-row" role="group" aria-label="Pocket collections">
-            <button class="candy-pill is-active" type="button" data-pocket="passes">Passes</button>
-            <button class="candy-pill" type="button" data-pocket="stickers">Stickers</button>
-            <button class="candy-pill" type="button" data-pocket="notes">Notes</button>
+          <div class="candy-row" id="candyRow" role="tablist" aria-label="Pocket collections">
+            <span class="candy-indicator" id="candyIndicator" aria-hidden="true"></span>
+            <button class="candy-pill is-active" id="pill-passes" type="button" role="tab" aria-selected="true" data-pocket="passes">Passes</button>
+            <button class="candy-pill" id="pill-stickers" type="button" role="tab" aria-selected="false" data-pocket="stickers">Stickers</button>
+            <button class="candy-pill" id="pill-notes" type="button" role="tab" aria-selected="false" data-pocket="notes">Notes</button>
           </div>
 
           <span class="mode-note">All capsules use 100px radii · whisper-light weight 300</span>
@@ -586,12 +653,14 @@
   <script>
     (() => {
       const html = document.documentElement;
-      const root = document.documentElement;
-      const params = new URLSearchParams(window.location.search);
-      const isCapture = params.get('capture') === '1';
+      const prefersReducedMotion = () =>
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const SPRING = 'cubic-bezier(0.34, 1.18, 0.64, 1)';
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
       const POCKETS = {
         passes: {
+          idx: 0,
           label: 'Passes',
           badgeColor: '#e2dffe',
           count: '03 ITEMS',
@@ -604,6 +673,7 @@
           ],
         },
         stickers: {
+          idx: 1,
           label: 'Stickers',
           badgeColor: '#ffffc4',
           count: '03 PACKS',
@@ -616,6 +686,7 @@
           ],
         },
         notes: {
+          idx: 2,
           label: 'Notes',
           badgeColor: '#ffdadc',
           count: '03 PINNED',
@@ -637,7 +708,12 @@
         themeLabel: document.getElementById('themeLabel'),
         statusText: document.getElementById('statusText'),
         actionBtn: document.getElementById('actionBtn'),
+        candyRow: document.getElementById('candyRow'),
+        candyIndicator: document.getElementById('candyIndicator'),
         candyBtns: [...document.querySelectorAll('.candy-pill')],
+        inlineGhost: document.getElementById('inlineGhost'),
+        ghostEyes: [...document.querySelectorAll('.ghost-eye')],
+        pocketCard: document.getElementById('pocketCard'),
         pocketCount: document.getElementById('pocketCount'),
         cardBadge: document.getElementById('cardBadge'),
         cardMetric: document.getElementById('cardMetric'),
@@ -648,7 +724,41 @@
       let activePocket = 'passes';
       let isDark = false;
 
-      function applyTheme(dark) {
+      function wiggleGhost(big = false) {
+        if (prefersReducedMotion()) return;
+        const lift = big ? -11 : -7;
+        const swing = big ? 11 : 7;
+        els.inlineGhost.getAnimations().forEach((a) => a.cancel());
+        els.inlineGhost.animate(
+          [
+            { transform: 'translateY(0) rotate(-4deg)' },
+            { transform: `translateY(${lift}px) rotate(${swing}deg)` },
+            { transform: `translateY(2px) rotate(${-swing * 0.7}deg)` },
+            { transform: 'translateY(0) rotate(-4deg)' },
+          ],
+          {
+            duration: 500,
+            easing: SPRING,
+          },
+        );
+        els.ghostEyes.forEach((eye) => {
+          eye.getAnimations().forEach((a) => a.cancel());
+          eye.animate(
+            [
+              { transform: 'scaleY(1)' },
+              { transform: 'scaleY(0.14)' },
+              { transform: 'scaleY(1)' },
+            ],
+            {
+              duration: 300,
+              delay: 40,
+              easing: EASE_OUT,
+            },
+          );
+        });
+      }
+
+      function applyTheme(dark, animate = true) {
         isDark = Boolean(dark);
         html.setAttribute('data-theme', isDark ? 'dark' : 'light');
         els.themeBtn.setAttribute('aria-pressed', String(isDark));
@@ -657,11 +767,23 @@
         els.statusText.textContent = isDark
           ? 'Aubergine dusk · all pockets synced'
           : 'Daylight paper · all pockets synced';
+        if (animate) wiggleGhost(true);
       }
 
-      function applyPocket(key) {
-        activePocket = POCKETS[key] ? key : 'passes';
+      function applyPocket(key, animate = true) {
+        const nextKey = POCKETS[key] ? key : 'passes';
+        if (animate && nextKey === activePocket) return;
+        activePocket = nextKey;
         const data = POCKETS[activePocket];
+
+        els.candyRow.style.setProperty('--candy-idx', String(data.idx));
+        els.candyIndicator.style.backgroundColor = data.badgeColor;
+        els.candyBtns.forEach((btn) => {
+          const active = btn.dataset.pocket === activePocket;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+
         els.cardBadge.textContent = data.label;
         els.cardBadge.style.backgroundColor = data.badgeColor;
         els.pocketCount.textContent = data.count;
@@ -678,81 +800,70 @@
             </div>`,
           )
           .join('');
-        els.candyBtns.forEach((btn) => {
-          btn.classList.toggle('is-active', btn.dataset.pocket === activePocket);
-        });
+
+        if (animate && !prefersReducedMotion()) {
+          els.pocketCard.getAnimations().forEach((a) => a.cancel());
+          els.pocketCard.animate(
+            [
+              { transform: 'translateY(6px) scale(0.982)' },
+              { transform: 'translateY(0) scale(1)' },
+            ],
+            {
+              duration: 360,
+              easing: SPRING,
+            },
+          );
+
+          els.itemList.querySelectorAll('.pocket-item').forEach((row, i) => {
+            row.animate(
+              [
+                { transform: 'translateY(10px)', opacity: 0 },
+                { transform: 'translateY(0)', opacity: 1 },
+              ],
+              {
+                duration: 320,
+                delay: 40 + i * 36,
+                easing: EASE_OUT,
+                fill: 'both',
+              },
+            );
+          });
+
+          wiggleGhost(false);
+        }
       }
 
-      els.themeBtn.addEventListener('click', () => applyTheme(!isDark));
+      els.themeBtn.addEventListener('click', () => applyTheme(!isDark, true));
+      els.inlineGhost.addEventListener('click', () => wiggleGhost(true));
       els.candyBtns.forEach((btn) => {
-        btn.addEventListener('click', () => applyPocket(btn.dataset.pocket));
+        btn.addEventListener('click', () => applyPocket(btn.dataset.pocket, true));
       });
       els.actionBtn.addEventListener('click', () => {
         const nextIdx = (POCKET_KEYS.indexOf(activePocket) + 1) % POCKET_KEYS.length;
-        applyPocket(POCKET_KEYS[nextIdx]);
+        applyPocket(POCKET_KEYS[nextIdx], true);
       });
 
-      const clamp01 = (v) => Math.max(0, Math.min(1, v));
-      const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+      // Pristine t=0 cover state
+      applyTheme(false, false);
+      applyPocket('passes', false);
 
-      // Deterministic 7-second capture choreography
-      // 0-1100ms:    Daylight Paper cover (Passes)
-      // 1100-2500ms: Switch to Stickers (Buttercream highlight)
-      // 2500-4500ms: Flip to Aubergine Dusk (Notes / Blush Mist)
-      // 4500-5900ms: Hold Aubergine Dusk (Passes / Ghost Lavender)
-      // 5900-7000ms: Return to Daylight Paper cover
-      function seek(ms) {
-        const t = ((ms % 7000) + 7000) % 7000;
-        let dark = false;
-        let pocket = 'passes';
-        let bob = 0;
-        let tilt = -4;
-
-        if (t < 1100) {
-          dark = false;
-          pocket = 'passes';
-        } else if (t < 2500) {
-          dark = false;
-          pocket = 'stickers';
-          const p = (t - 1100) / 1400;
-          bob = -7 * Math.sin(p * Math.PI);
-          tilt = -4 + 9 * Math.sin(p * Math.PI);
-        } else if (t < 4500) {
-          dark = true;
-          pocket = 'notes';
-          const p = easeOut((t - 2500) / 500);
-          bob = -8 * Math.sin(p * Math.PI);
-          tilt = 4;
-        } else if (t < 5900) {
-          dark = true;
-          pocket = 'passes';
-          const p = (t - 4500) / 1400;
-          bob = -5 * Math.sin(p * Math.PI);
-          tilt = -6;
-        } else {
-          dark = false;
-          pocket = 'passes';
-          tilt = -4;
-        }
-
-        applyTheme(dark);
-        applyPocket(pocket);
-        root.style.setProperty('--ghost-bob', `${bob.toFixed(2)}px`);
-        root.style.setProperty('--ghost-tilt', `${tilt.toFixed(2)}deg`);
-      }
-
-      applyTheme(false);
-      applyPocket('passes');
-
-      if (isCapture) {
-        document.body.classList.add('capture-mode');
-        seek(0);
-      }
-
-      window.__demoCapture = {
-        durationMs: 7000,
-        fps: 24,
-        seek,
+      // 30fps live-interaction director choreography
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 8200,
+        cursorStart: { x: 640, y: 240 },
+        steps: [
+          { at: 160, moveTo: '#pill-stickers', duration: 360 },
+          { at: 560, click: '#pill-stickers', pressMs: 90 },
+          { at: 1650, moveTo: '#themeBtn', duration: 400 },
+          { at: 2090, click: '#themeBtn', pressMs: 90 },
+          { at: 3350, moveTo: '#pill-notes', duration: 380 },
+          { at: 3770, click: '#pill-notes', pressMs: 90 },
+          { at: 4950, moveTo: '#pill-passes', duration: 340 },
+          { at: 5330, click: '#pill-passes', pressMs: 90 },
+          { at: 6450, moveTo: '#themeBtn', duration: 400 },
+          { at: 6890, click: '#themeBtn', pressMs: 90 },
+        ],
       };
     })();
   </script>

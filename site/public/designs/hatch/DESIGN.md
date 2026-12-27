@@ -39,6 +39,7 @@ motion:
   base: "240ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: playful-craft
   theme: light
@@ -57,10 +58,10 @@ Hatch operates as a playful creative brand on a warm cream canvas: every page re
 
 ## Motion Thesis
 
-- **主角时刻**：薄荷 `#99ffcc` 手绘刷痕在标题关键词后横向展开，纸屑圆点与蓝色耳机吉祥物的眨眼动作轻快呼应。
-- **状态连续性**：切换白板模板（Mindmap / Storyboard / Zine Grid）与高亮贴纸配色时，画板卡片在黑框内原地刷新布局与笔刷色。
-- **即时触感**：黑框按钮与模板胶囊仅在 `140ms` 内完成轻微位移与背景切换，零投影浮起、保持扁平印刷纸感。
-- **预算**：仅使用 `transform`、`opacity` 与 `scaleX`，避免重绘布局属性；完整响应 `prefers-reduced-motion: reduce`。
+- **主角时刻**：切换 `Mindmap / Storyboard / Zine Grid` 模板时，画布粉彩卡片通过 WAAPI FLIP 空间飞行重排，配合滑动模板胶囊落位新布局。
+- **状态连续性**：点击薄荷/粉红/桃橙笔刷药丸时，标题高光与中心枢纽自左向右扫出粉彩刷痕，同步触发角落蓝色吉祥物眨眼与轻跳并轻推纸屑圆点。
+- **即时触感**：黑框按钮与模板胶囊保持零投影扁平印刷纸感，按下仅做轻量位移与色阶响应，切换曲线采用克制 `spring`（过冲 ≤ 18%）。
+- **预算**：仅过渡 `transform`、`opacity`、`stroke-dashoffset` 与色阶，零布局属性动画；完整响应 `@media (prefers-reduced-motion: reduce)`。
 
 ## Colors
 

@@ -36,11 +36,11 @@
 
       --pd-motion-fast: 140ms;
       --pd-motion-base: 260ms;
+      --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
 
-      --mascot-peek: 0px;
       --stamp-rot: 11deg;
-      --stamp-scale: 1;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -54,14 +54,7 @@
       font-size: 15px;
       line-height: 1.35;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    body.capture-mode *,
-    body.capture-mode *::before,
-    body.capture-mode *::after {
-      transition: none !important;
-      animation: none !important;
+      overflow: hidden;
     }
 
     .page {
@@ -236,9 +229,19 @@
                   background-color var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
-    .btn-gate:hover {
-      background-color: var(--pd-color-yellow);
-      transform: translateY(-1px);
+    @media (hover: hover) and (pointer: fine) {
+      .btn-gate:hover {
+        background-color: var(--pd-color-yellow);
+        transform: translateY(-1px);
+      }
+      .btn-ink:hover { transform: translateY(-1px); }
+    }
+    .btn-gate:active,
+    .btn-ink:active { transform: translateY(1px) scale(0.97); }
+
+    button:focus-visible {
+      outline: 2.5px solid var(--pd-color-yellow);
+      outline-offset: 2px;
     }
 
     .btn-ink {
@@ -252,16 +255,8 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       cursor: pointer;
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
-    }
-
-    .btn-ink:hover { transform: translateY(-1px); }
-    .btn-gate:active,
-    .btn-ink:active { transform: translateY(1px); }
-
-    button:focus-visible {
-      outline: 2.5px solid var(--pd-color-yellow);
-      outline-offset: 2px;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
     .deck-status {
@@ -284,13 +279,13 @@
     /* Paperplane cartoon mascot peeking behind cards */
     .mascot-plane {
       position: absolute;
-      top: 12px;
+      top: 10px;
       left: 16px;
       width: 168px;
       height: 118px;
       z-index: 2;
-      transform: translateY(var(--mascot-peek)) rotate(-10deg);
-      transition: transform 320ms var(--pd-motion-ease);
+      transform: rotate(-10deg);
+      transform-origin: center center;
       pointer-events: none;
     }
 
@@ -299,7 +294,20 @@
       width: 344px;
       height: 368px;
       margin-top: 44px;
+    }
+
+    /* Full-bleed hit target so elementFromPoint always lands directly on the deck button */
+    .card-deck-hit {
+      position: absolute;
+      inset: -4px;
+      z-index: 10;
+      background: transparent;
+      border: none;
+      border-radius: var(--pd-radius-md);
       cursor: pointer;
+      padding: 0;
+      appearance: none;
+      -webkit-appearance: none;
     }
 
     .riso-card {
@@ -313,8 +321,32 @@
       justify-content: space-between;
       color: var(--pd-color-ink);
       overflow: hidden;
-      transition: transform 360ms var(--pd-motion-ease),
-                  opacity 280ms var(--pd-motion-ease);
+      pointer-events: none;
+      transition: transform 420ms var(--pd-motion-spring),
+                  opacity 260ms var(--pd-motion-ease);
+    }
+
+    .card-stamp-imprint {
+      position: absolute;
+      right: 16px;
+      bottom: 84px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 2.5px solid var(--imprint-color, #c94245);
+      background-color: var(--pd-color-surface);
+      color: var(--imprint-color, #c94245);
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      transform: rotate(-10deg) scale(1);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .card-stamp-imprint.is-stamped {
+      opacity: 1;
     }
 
     .riso-card[data-color="yellow"] { background-color: var(--pd-color-yellow); }
@@ -371,11 +403,11 @@
       margin: 0;
     }
 
-    /* Riso Stamp Badge */
+    /* Riso Stamp Badge — clickable button */
     .riso-stamp {
       position: absolute;
-      top: 40px;
-      right: 10px;
+      top: 14px;
+      right: -12px;
       width: 112px;
       height: 112px;
       border-radius: 9999px;
@@ -386,11 +418,14 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      z-index: 12;
-      transform: rotate(var(--stamp-rot)) scale(var(--stamp-scale));
-      transition: transform 280ms var(--pd-motion-ease),
-                  border-color 220ms var(--pd-motion-ease);
-      pointer-events: none;
+      padding: 0;
+      z-index: 14;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      transform: rotate(var(--stamp-rot));
+      transition: border-color 220ms var(--pd-motion-ease),
+                  transform 280ms var(--pd-motion-spring);
     }
 
     .riso-stamp-inner {
@@ -404,6 +439,11 @@
       justify-content: center;
       color: var(--stamp-color, #c94245);
       padding: 6px;
+      pointer-events: none;
+    }
+
+    .riso-stamp-inner > * {
+      pointer-events: none;
     }
 
     .stamp-kicker {
@@ -499,7 +539,7 @@
 
         <section class="deck-stage" aria-label="Interactive riso card stack">
           <!-- Cheeky flat cartoon paperplane mascot -->
-          <svg class="mascot-plane" viewBox="0 0 180 120" aria-hidden="true">
+          <svg class="mascot-plane" id="mascotPlane" viewBox="0 0 180 120" aria-hidden="true">
             <polygon points="10,64 166,14 118,108 82,78" fill="#f9f5f2" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
             <polygon points="10,64 166,14 82,78" fill="#f4ed36" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
             <polygon points="82,78 96,106 118,108" fill="#f8c1ba" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
@@ -509,8 +549,9 @@
           </svg>
 
           <!-- Interactive stacked cardstock deck -->
-          <div class="card-stack" id="cardStack" title="Click to flip top card">
-            <article class="riso-card" data-index="0" data-color="yellow">
+          <div class="card-stack" id="cardStack">
+            <button class="card-deck-hit" id="cardDeckHit" type="button" aria-label="Flip top cardstock sheet"></button>
+            <article class="riso-card" id="riso-card-0" data-index="0" data-color="yellow">
               <div class="card-top">
                 <span class="card-no">EDITION 01 / 04</span>
                 <span class="card-ink-dot" style="background:#000;"></span>
@@ -523,13 +564,14 @@
                   <polygon points="114,34 132,62 96,62" fill="#f4ed36" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>
                 </svg>
               </div>
+              <span class="card-stamp-imprint" aria-hidden="true"></span>
               <div>
                 <h2 class="card-title">BIG TYPE<br>ENERGY</h2>
                 <p class="card-desc">Oversized posters printed bold on thick matte yellow cardstock.</p>
               </div>
             </article>
 
-            <article class="riso-card" data-index="1" data-color="pink">
+            <article class="riso-card" id="riso-card-1" data-index="1" data-color="pink">
               <div class="card-top">
                 <span class="card-no">EDITION 02 / 04</span>
                 <span class="card-ink-dot" style="background:#c94245;"></span>
@@ -541,13 +583,14 @@
                   <rect x="66" y="34" width="28" height="28" fill="#f9f5f2" stroke="#000" stroke-width="2.5"/>
                 </svg>
               </div>
+              <span class="card-stamp-imprint" aria-hidden="true"></span>
               <div>
                 <h2 class="card-title">ZINE<br>CONFESS</h2>
                 <p class="card-desc">Bubblegum ink cuts loud shapes with crisp black registration marks.</p>
               </div>
             </article>
 
-            <article class="riso-card" data-index="2" data-color="bone">
+            <article class="riso-card" id="riso-card-2" data-index="2" data-color="bone">
               <div class="card-top">
                 <span class="card-no">EDITION 03 / 04</span>
                 <span class="card-ink-dot" style="background:#61609a;"></span>
@@ -560,13 +603,14 @@
                   <circle cx="80" cy="48" r="14" fill="#f4ed36" stroke="#000" stroke-width="2.5"/>
                 </svg>
               </div>
+              <span class="card-stamp-imprint" aria-hidden="true"></span>
               <div>
                 <h2 class="card-title">INK<br>REGISTER</h2>
                 <p class="card-desc">Bone white proof sheet checked twice before the drum spins.</p>
               </div>
             </article>
 
-            <article class="riso-card" data-index="3" data-color="matcha">
+            <article class="riso-card" id="riso-card-3" data-index="3" data-color="matcha">
               <div class="card-top">
                 <span class="card-no">EDITION 04 / 04</span>
                 <span class="card-ink-dot" style="background:#1a1a1a;"></span>
@@ -577,6 +621,7 @@
                   <circle cx="80" cy="48" r="10" fill="#f8c1ba" stroke="#000" stroke-width="2.5"/>
                 </svg>
               </div>
+              <span class="card-stamp-imprint" aria-hidden="true"></span>
               <div>
                 <h2 class="card-title">SATURDAY<br>DISPATCH</h2>
                 <p class="card-desc">Matcha sage edition bundled with folded posters and stickers.</p>
@@ -585,13 +630,13 @@
           </div>
 
           <!-- Rotated Riso Print Stamp -->
-          <div class="riso-stamp" id="risoStamp" aria-hidden="true">
-            <div class="riso-stamp-inner">
+          <button class="riso-stamp" id="risoStamp" type="button" aria-label="Switch risograph stamp">
+            <span class="riso-stamp-inner">
               <span class="stamp-kicker" id="stampKicker">RISO VERIFIED</span>
               <span class="stamp-main" id="stampMain">PRESS OK</span>
               <span class="stamp-kicker" id="stampCode">NO. 09-A</span>
-            </div>
-          </div>
+            </span>
+          </button>
         </section>
       </div>
     </main>
@@ -607,8 +652,10 @@
   <script>
     (() => {
       const root = document.documentElement;
-      const params = new URLSearchParams(window.location.search);
-      const isCapture = params.get('capture') === '1';
+      const prefersReducedMotion = () =>
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const SPRING = 'cubic-bezier(0.34, 1.18, 0.64, 1)';
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
       const CARD_LABELS = [
         'HI-VIS YELLOW',
@@ -618,23 +665,24 @@
       ];
 
       const STAMPS = [
-        { kicker: 'RISO VERIFIED', main: 'PRESS OK', code: 'NO. 09-A', color: '#c94245' },
-        { kicker: 'CLUB STAMP', main: 'RISO #09', code: 'INK: BLK', color: '#1a1a1a' },
-        { kicker: 'SMALL BATCH', main: 'LIMITED', code: 'ED. 120', color: '#61609a' },
+        { kicker: 'RISO VERIFIED', main: 'PRESS OK', code: 'NO. 09-A', color: '#c94245', rot: 11 },
+        { kicker: 'CLUB STAMP', main: 'RISO #09', code: 'INK: BLK', color: '#1a1a1a', rot: -9 },
+        { kicker: 'SMALL BATCH', main: 'LIMITED', code: 'ED. 120', color: '#61609a', rot: 14 },
       ];
 
       const POSES = [
-        { x: 0, y: 0, r: -2.2, s: 1.0, z: 4, o: 1 },
-        { x: 20, y: 12, r: 4.5, s: 0.96, z: 3, o: 1 },
-        { x: -16, y: 20, r: -6.5, s: 0.93, z: 2, o: 1 },
-        { x: 8, y: 26, r: 2.0, s: 0.9, z: 1, o: 1 },
+        { x: 0, y: 0, r: -2.2, s: 1.0, z: 4 },
+        { x: 20, y: 12, r: 4.5, s: 0.96, z: 3 },
+        { x: -16, y: 20, r: -6.5, s: 0.93, z: 2 },
+        { x: 8, y: 26, r: 2.0, s: 0.9, z: 1 },
       ];
 
       const cards = [...document.querySelectorAll('.riso-card')];
       const els = {
         flipBtn: document.getElementById('flipBtn'),
         stampBtn: document.getElementById('stampBtn'),
-        cardStack: document.getElementById('cardStack'),
+        cardDeckHit: document.getElementById('cardDeckHit'),
+        mascotPlane: document.getElementById('mascotPlane'),
         risoStamp: document.getElementById('risoStamp'),
         stampKicker: document.getElementById('stampKicker'),
         stampMain: document.getElementById('stampMain'),
@@ -645,104 +693,186 @@
       let topCard = 0;
       let stampIdx = 0;
 
+      function poseToTransform(p) {
+        return `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.r}deg) scale(${p.s})`;
+      }
+
       function updateStatus() {
         const s = STAMPS[stampIdx];
         const no = String(topCard + 1).padStart(2, '0');
         els.deckStatus.textContent = `TOP SHEET: ${no} / 04 · ${CARD_LABELS[topCard]} · STAMP: ${s.main}`;
       }
 
-      function applyDeck(frontIdx) {
+      function peekMascot() {
+        if (prefersReducedMotion()) return;
+        els.mascotPlane.getAnimations().forEach((a) => a.cancel());
+        els.mascotPlane.animate(
+          [
+            { transform: 'translate3d(0, 0, 0) rotate(-10deg)' },
+            { transform: 'translate3d(10px, -16px, 0) rotate(-2deg)' },
+            { transform: 'translate3d(0, 0, 0) rotate(-10deg)' },
+          ],
+          {
+            duration: 480,
+            easing: SPRING,
+          },
+        );
+      }
+
+      function layoutDeckInstant(frontIdx) {
         topCard = ((frontIdx % cards.length) + cards.length) % cards.length;
         cards.forEach((card, i) => {
           const rank = (i - topCard + cards.length) % cards.length;
           const pose = POSES[rank];
           card.style.zIndex = String(pose.z);
-          card.style.transform = `translate3d(${pose.x}px, ${pose.y}px, 0) rotate(${pose.r}deg) scale(${pose.s})`;
-          card.style.opacity = String(pose.o);
+          card.style.transform = poseToTransform(pose);
+          card.style.opacity = '1';
         });
         updateStatus();
       }
 
-      function applyStamp(idx) {
+      function flipNextCard() {
+        const outgoingIdx = topCard;
+        const outgoing = cards[outgoingIdx];
+        const nextFront = (topCard + 1) % cards.length;
+        const backPose = POSES[cards.length - 1];
+
+        // Clear any temporary stamp imprint from the departing card
+        const oldMark = outgoing.querySelector('.card-stamp-imprint');
+        if (oldMark) oldMark.classList.remove('is-stamped');
+
+        if (prefersReducedMotion()) {
+          layoutDeckInstant(nextFront);
+          return;
+        }
+
+        // Advance remaining 3 cards forward smoothly with spring easing
+        topCard = nextFront;
+        cards.forEach((card, i) => {
+          if (i === outgoingIdx) return;
+          const rank = (i - topCard + cards.length) % cards.length;
+          const pose = POSES[rank];
+          card.style.zIndex = String(pose.z);
+          card.style.transform = poseToTransform(pose);
+        });
+        updateStatus();
+        peekMascot();
+
+        // 2-stage real arc flip-out & tuck behind stack bottom
+        outgoing.getAnimations().forEach((a) => a.cancel());
+        outgoing.style.zIndex = '8';
+        const swingOut = outgoing.animate(
+          [
+            { transform: poseToTransform(POSES[0]) },
+            { transform: 'translate3d(178px, -58px, 0) rotate(17deg) scale(1.03)' },
+          ],
+          {
+            duration: 210,
+            easing: EASE_OUT,
+            fill: 'forwards',
+          },
+        );
+        swingOut.onfinish = () => {
+          outgoing.style.zIndex = String(backPose.z);
+          const tuckIn = outgoing.animate(
+            [
+              { transform: 'translate3d(178px, -58px, 0) rotate(17deg) scale(1.03)' },
+              { transform: poseToTransform(backPose) },
+            ],
+            {
+              duration: 300,
+              easing: SPRING,
+              fill: 'forwards',
+            },
+          );
+          tuckIn.onfinish = () => {
+            outgoing.style.transform = poseToTransform(backPose);
+            swingOut.cancel();
+            tuckIn.cancel();
+          };
+        };
+      }
+
+      function applyStamp(idx, animate = true) {
+        const prevRot = STAMPS[stampIdx].rot;
         stampIdx = ((idx % STAMPS.length) + STAMPS.length) % STAMPS.length;
         const s = STAMPS[stampIdx];
         els.risoStamp.style.setProperty('--stamp-color', s.color);
         els.stampKicker.textContent = s.kicker;
         els.stampMain.textContent = s.main;
         els.stampCode.textContent = s.code;
+        root.style.setProperty('--stamp-rot', `${s.rot}deg`);
         updateStatus();
-      }
 
-      els.flipBtn.addEventListener('click', () => applyDeck(topCard + 1));
-      els.cardStack.addEventListener('click', () => applyDeck(topCard + 1));
-      els.stampBtn.addEventListener('click', () => applyStamp(stampIdx + 1));
+        if (!animate || prefersReducedMotion()) return;
 
-      const clamp01 = (v) => Math.max(0, Math.min(1, v));
-      const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+        // Heavy press slam animation on the stamp badge
+        els.risoStamp.getAnimations().forEach((a) => a.cancel());
+        els.risoStamp.animate(
+          [
+            { transform: `rotate(${prevRot}deg) scale(1)` },
+            { transform: `rotate(${s.rot + 14}deg) translateY(-12px) scale(1.24)` },
+            { transform: `rotate(${s.rot - 2}deg) translateY(2px) scale(0.92)` },
+            { transform: `rotate(${s.rot}deg) translateY(0) scale(1)` },
+          ],
+          {
+            duration: 420,
+            easing: SPRING,
+          },
+        );
 
-      // Deterministic 7-second capture choreography
-      // 0-1100ms:    Best static cover (Yellow card, PRESS OK stamp)
-      // 1100-2700ms: Flip to Pink card + RISO #09 stamp
-      // 2700-4300ms: Flip to Bone card + LIMITED stamp
-      // 4300-5800ms: Flip to Matcha card + PRESS OK stamp
-      // 5800-7000ms: Return to Yellow card cover frame
-      function seek(ms) {
-        const t = ((ms % 7000) + 7000) % 7000;
-        let front = 0;
-        let sIdx = 0;
-        let peek = 0;
-        let stampScale = 1;
-        let stampRot = 11;
-
-        if (t < 1100) {
-          front = 0;
-          sIdx = 0;
-        } else if (t < 2700) {
-          front = 1;
-          sIdx = 1;
-          const p = easeOut((t - 1100) / 420);
-          peek = -10 * Math.sin(p * Math.PI);
-          stampScale = 1 + 0.14 * Math.sin(p * Math.PI);
-          stampRot = -8;
-        } else if (t < 4300) {
-          front = 2;
-          sIdx = 2;
-          const p = easeOut((t - 2700) / 420);
-          peek = -8 * Math.sin(p * Math.PI);
-          stampScale = 1 + 0.14 * Math.sin(p * Math.PI);
-          stampRot = 14;
-        } else if (t < 5800) {
-          front = 3;
-          sIdx = 0;
-          const p = easeOut((t - 4300) / 420);
-          peek = -12 * Math.sin(p * Math.PI);
-          stampScale = 1 + 0.12 * Math.sin(p * Math.PI);
-          stampRot = -5;
-        } else {
-          front = 0;
-          sIdx = 0;
-          stampRot = 11;
+        // Stamp bold high-contrast ink imprint onto the current front card
+        const activeCard = cards[topCard];
+        const mark = activeCard && activeCard.querySelector('.card-stamp-imprint');
+        if (mark) {
+          mark.style.setProperty('--imprint-color', s.color);
+          mark.textContent = s.main;
+          mark.classList.add('is-stamped');
+          mark.getAnimations().forEach((a) => a.cancel());
+          mark.animate(
+            [
+              { transform: 'rotate(-18deg) scale(1.55)', opacity: 0.4 },
+              { transform: 'rotate(-8deg) scale(0.92)', opacity: 1 },
+              { transform: 'rotate(-10deg) scale(1)', opacity: 1 },
+            ],
+            {
+              duration: 340,
+              delay: 110,
+              easing: SPRING,
+            },
+          );
         }
-
-        applyDeck(front);
-        applyStamp(sIdx);
-        root.style.setProperty('--mascot-peek', `${peek.toFixed(2)}px`);
-        root.style.setProperty('--stamp-scale', stampScale.toFixed(3));
-        root.style.setProperty('--stamp-rot', `${stampRot}deg`);
+        peekMascot();
       }
 
-      applyDeck(0);
-      applyStamp(0);
+      els.flipBtn.addEventListener('click', flipNextCard);
+      els.cardDeckHit.addEventListener('click', flipNextCard);
+      els.stampBtn.addEventListener('click', () => applyStamp(stampIdx + 1, true));
+      els.risoStamp.addEventListener('click', () => applyStamp(stampIdx + 1, true));
 
-      if (isCapture) {
-        document.body.classList.add('capture-mode');
-        seek(0);
-      }
+      // Pristine t=0 cover state
+      layoutDeckInstant(0);
+      applyStamp(0, false);
 
-      window.__demoCapture = {
-        durationMs: 7000,
-        fps: 24,
-        seek,
+      // 30fps live-interaction director choreography
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 8400,
+        cursorStart: { x: 640, y: 260 },
+        steps: [
+          { at: 160, moveTo: '#cardDeckHit', duration: 360 },
+          { at: 560, click: '#cardDeckHit', pressMs: 90 },
+          { at: 1650, moveTo: '#risoStamp', duration: 380 },
+          { at: 2070, click: '#risoStamp', pressMs: 90 },
+          { at: 3150, moveTo: '#cardDeckHit', duration: 340 },
+          { at: 3530, click: '#cardDeckHit', pressMs: 90 },
+          { at: 4620, moveTo: '#cardDeckHit', duration: 240 },
+          { at: 4900, click: '#cardDeckHit', pressMs: 90 },
+          { at: 5920, moveTo: '#stampBtn', duration: 360 },
+          { at: 6320, click: '#stampBtn', pressMs: 90 },
+          { at: 7160, moveTo: '#flipBtn', duration: 340 },
+          { at: 7540, click: '#flipBtn', pressMs: 90 },
+        ],
       };
     })();
   </script>

@@ -36,13 +36,11 @@
 
       --pd-motion-fast: 140ms;
       --pd-motion-base: 240ms;
+      --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
 
       --swash-color: #99ffcc;
-      --swash-scale: 1;
-      --mascot-blink: 1;
-      --mascot-bob: 0px;
-      --confetti-shift: 0px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -56,14 +54,7 @@
       font-size: 15px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    body.capture-mode *,
-    body.capture-mode *::before,
-    body.capture-mode *::after {
-      transition: none !important;
-      animation: none !important;
+      overflow: hidden;
     }
 
     .page {
@@ -88,8 +79,6 @@
       position: absolute;
       border-radius: 9999px;
       pointer-events: none;
-      transform: translateY(var(--confetti-shift));
-      transition: transform 320ms var(--pd-motion-ease);
       z-index: 1;
     }
 
@@ -165,8 +154,10 @@
       transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
-    .btn-nav-pill:hover { transform: translateY(-1px); }
-    .btn-nav-pill:active { transform: translateY(1px); }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-nav-pill:hover { transform: translateY(-1px); }
+    }
+    .btn-nav-pill:active { transform: translateY(1px) scale(0.97); }
 
     /* Hero section */
     .hero {
@@ -202,13 +193,12 @@
       height: calc(100% + 2px);
       z-index: -1;
       transform-origin: left center;
-      transform: scaleX(var(--swash-scale));
-      transition: transform 340ms var(--pd-motion-ease);
+      transform: scaleX(1);
     }
 
     .swash-path {
       fill: var(--swash-color);
-      transition: fill 260ms var(--pd-motion-ease);
+      transition: fill 280ms var(--pd-motion-ease);
     }
 
     .hero-sub {
@@ -251,10 +241,12 @@
       transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
-    .btn-mint:hover,
-    .btn-outline:hover { transform: translateY(-1px); }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-mint:hover,
+      .btn-outline:hover { transform: translateY(-1px); }
+    }
     .btn-mint:active,
-    .btn-outline:active { transform: translateY(1px); }
+    .btn-outline:active { transform: translateY(1px) scale(0.97); }
 
     button:focus-visible,
     a:focus-visible {
@@ -299,26 +291,52 @@
     }
 
     .tpl-tabs {
-      display: flex;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       align-items: center;
-      gap: 8px;
-    }
-
-    .tpl-btn {
-      padding: 5px 14px;
+      padding: 3px;
       border-radius: var(--pd-radius-pill);
       border: 1.5px solid var(--pd-color-border);
       background-color: var(--pd-color-surface);
+      --tpl-idx: 0;
+    }
+
+    .tpl-indicator {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      border-radius: var(--pd-radius-pill);
+      background-color: var(--swash-color);
+      border: 1.5px solid var(--pd-color-border);
+      pointer-events: none;
+      z-index: 0;
+      transform: translateX(calc(var(--tpl-idx) * 100%));
+      transition: transform 340ms var(--pd-motion-spring),
+                  background-color 280ms var(--pd-motion-ease);
+    }
+
+    .tpl-btn {
+      position: relative;
+      z-index: 1;
+      padding: 4px 16px;
+      border-radius: var(--pd-radius-pill);
+      border: none;
+      background-color: transparent;
       color: var(--pd-color-ink);
       font-family: var(--pd-font-body);
       font-size: 13px;
       font-weight: 700;
+      white-space: nowrap;
+      text-align: center;
       cursor: pointer;
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
-    .tpl-btn.is-active {
-      background-color: var(--swash-color);
+    .tpl-btn:active {
+      transform: scale(0.96);
     }
 
     .toolbar-right {
@@ -557,6 +575,40 @@
       border: 1.5px solid var(--pd-color-border);
     }
 
+    /* Corner winking blue mascot */
+    .mascot-btn {
+      position: absolute;
+      left: 30px;
+      bottom: 18px;
+      width: 136px;
+      height: 136px;
+      z-index: 8;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transform-origin: center bottom;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .mascot-btn svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .mascot-eye-right {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .mindmap-wire {
+      stroke-dasharray: 280;
+      stroke-dashoffset: 0;
+    }
+
     .zine-badge {
       display: inline-flex;
       align-self: flex-start;
@@ -567,23 +619,7 @@
       font-family: var(--pd-font-mono);
       font-size: 11px;
       font-weight: 500;
-    }
-
-    /* Corner winking blue mascot */
-    .mascot {
-      position: absolute;
-      left: 30px;
-      bottom: 18px;
-      width: 136px;
-      height: 136px;
-      z-index: 8;
-      transform: translateY(var(--mascot-bob));
-      pointer-events: none;
-    }
-
-    .mascot-eye-right {
-      transform-origin: 83px 68px;
-      transform: scaleY(var(--mascot-blink));
+      transition: background-color 280ms var(--pd-motion-ease);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -624,7 +660,7 @@
       <div class="container">
         <h1 class="hero-title">
           Turn rough ideas into
-          <span class="swash-word">playable<svg class="swash-svg" viewBox="0 0 230 70" preserveAspectRatio="none" aria-hidden="true"><path class="swash-path" d="M8 20 C52 6, 174 8, 220 18 C228 24, 226 52, 214 58 C166 66, 54 64, 10 56 C2 48, 2 28, 8 20 Z"/></svg></span>
+          <span class="swash-word">playable<svg id="swashSvg" class="swash-svg" viewBox="0 0 230 70" preserveAspectRatio="none" aria-hidden="true"><path class="swash-path" d="M8 20 C52 6, 174 8, 220 18 C228 24, 226 52, 214 58 C166 66, 54 64, 10 56 C2 48, 2 28, 8 20 Z"/></svg></span>
           zines
         </h1>
         <p class="hero-sub">
@@ -640,16 +676,17 @@
     <main class="board-wrap container" id="board">
       <div class="board-card">
         <div class="board-toolbar">
-          <div class="tpl-tabs" role="tablist" aria-label="Whiteboard templates">
-            <button class="tpl-btn is-active" type="button" role="tab" aria-selected="true" data-tpl="mindmap">Mindmap</button>
-            <button class="tpl-btn" type="button" role="tab" aria-selected="false" data-tpl="storyboard">Storyboard</button>
-            <button class="tpl-btn" type="button" role="tab" aria-selected="false" data-tpl="zine">Zine Grid</button>
+          <div class="tpl-tabs" id="tplTabs" role="tablist" aria-label="Whiteboard templates">
+            <span class="tpl-indicator" id="tplIndicator" aria-hidden="true"></span>
+            <button class="tpl-btn is-active" id="tpl-mindmap" type="button" role="tab" aria-selected="true" data-tpl="mindmap">Mindmap</button>
+            <button class="tpl-btn" id="tpl-storyboard" type="button" role="tab" aria-selected="false" data-tpl="storyboard">Storyboard</button>
+            <button class="tpl-btn" id="tpl-zine" type="button" role="tab" aria-selected="false" data-tpl="zine">Zine Grid</button>
           </div>
           <div class="toolbar-right">
             <span class="sticker-label">highlight swash</span>
-            <button class="swash-dot is-active" type="button" data-swash="#99ffcc" style="background:#99ffcc;" aria-label="Mint swash"></button>
-            <button class="swash-dot" type="button" data-swash="#ff99cc" style="background:#ff99cc;" aria-label="Pink swash"></button>
-            <button class="swash-dot" type="button" data-swash="#ffcc99" style="background:#ffcc99;" aria-label="Peach swash"></button>
+            <button class="swash-dot is-active" id="swash-mint" type="button" data-swash="#99ffcc" style="background:#99ffcc;" aria-label="Mint swash"></button>
+            <button class="swash-dot" id="swash-pink" type="button" data-swash="#ff99cc" style="background:#ff99cc;" aria-label="Pink swash"></button>
+            <button class="swash-dot" id="swash-peach" type="button" data-swash="#ffcc99" style="background:#ffcc99;" aria-label="Peach swash"></button>
           </div>
         </div>
 
@@ -658,36 +695,36 @@
           <div class="tpl-panel is-active" data-panel="mindmap">
             <div class="mindmap-stage">
               <svg class="mindmap-wires" viewBox="0 0 920 280" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M460 140 C370 140, 340 58, 250 58" fill="none" stroke="#7bbbff" stroke-width="5" stroke-linecap="round"/>
-                <path d="M460 140 C370 140, 340 220, 260 220" fill="none" stroke="#ff99cc" stroke-width="5" stroke-linecap="round"/>
-                <path d="M460 140 C550 140, 580 58, 670 58" fill="none" stroke="#ffcc99" stroke-width="5" stroke-linecap="round"/>
-                <path d="M460 140 C550 140, 580 220, 670 220" fill="none" stroke="#99ffcc" stroke-width="5" stroke-linecap="round"/>
+                <path class="mindmap-wire" d="M460 140 C370 140, 340 58, 250 58" fill="none" stroke="#7bbbff" stroke-width="5" stroke-linecap="round"/>
+                <path class="mindmap-wire" d="M460 140 C370 140, 340 220, 260 220" fill="none" stroke="#ff99cc" stroke-width="5" stroke-linecap="round"/>
+                <path class="mindmap-wire" d="M460 140 C550 140, 580 58, 670 58" fill="none" stroke="#ffcc99" stroke-width="5" stroke-linecap="round"/>
+                <path class="mindmap-wire" d="M460 140 C550 140, 580 220, 670 220" fill="none" stroke="#99ffcc" stroke-width="5" stroke-linecap="round"/>
               </svg>
 
-              <div class="hub-node">
+              <div class="hub-node" data-flip="a">
                 <span class="hub-badge">ISSUE 12</span>
                 <div class="hub-title">Spring<br>Zine</div>
               </div>
 
-              <div class="idea-node" style="left:82px;top:14px;">
+              <div class="idea-node" data-flip="b" style="left:82px;top:14px;">
                 <span class="node-k" style="background:#7bbbff;">01 / VOICE</span>
                 <div class="node-title">Chunky Serif</div>
                 <div class="node-desc">Tight tracking headlines with warm paper contrast.</div>
               </div>
 
-              <div class="idea-node" style="left:82px;bottom:14px;">
+              <div class="idea-node" data-flip="c" style="left:82px;bottom:14px;">
                 <span class="node-k" style="background:#ff99cc;">02 / STICKER</span>
                 <div class="node-title">Wink Mascot</div>
                 <div class="node-desc">Blue bubble wearing pink studio headphones.</div>
               </div>
 
-              <div class="idea-node" style="right:62px;top:14px;">
+              <div class="idea-node" data-flip="d" style="right:62px;top:14px;">
                 <span class="node-k" style="background:#ffcc99;">03 / PRINT</span>
                 <div class="node-title">Zero Shadows</div>
                 <div class="node-desc">Solid 1.8px ink frames keep everything flat.</div>
               </div>
 
-              <div class="idea-node" style="right:62px;bottom:14px;">
+              <div class="idea-node" data-flip="e" style="right:62px;bottom:14px;">
                 <span class="node-k" style="background:#99ffcc;">04 / FLOW</span>
                 <div class="node-title">Mint Swash</div>
                 <div class="node-desc">One bright stroke behind the lead verb.</div>
@@ -698,7 +735,7 @@
           <!-- Template 2: Storyboard -->
           <div class="tpl-panel" data-panel="storyboard">
             <div class="story-grid">
-              <article class="story-frame">
+              <article class="story-frame" data-flip="b">
                 <div class="story-art" style="background:#e9fff4;">
                   <svg width="110" height="90" viewBox="0 0 110 90" aria-hidden="true">
                     <rect x="14" y="16" width="82" height="58" rx="10" fill="#99ffcc" stroke="#000" stroke-width="2.5"/>
@@ -713,7 +750,7 @@
                 </div>
               </article>
 
-              <article class="story-frame">
+              <article class="story-frame" data-flip="a">
                 <div class="story-art" style="background:#fff2f8;">
                   <svg width="110" height="90" viewBox="0 0 110 90" aria-hidden="true">
                     <circle cx="44" cy="45" r="24" fill="#ff99cc" stroke="#000" stroke-width="2.5"/>
@@ -729,7 +766,7 @@
                 </div>
               </article>
 
-              <article class="story-frame">
+              <article class="story-frame" data-flip="d">
                 <div class="story-art" style="background:#fff7ec;">
                   <svg width="110" height="90" viewBox="0 0 110 90" aria-hidden="true">
                     <polygon points="55,14 68,38 94,42 74,58 80,82 55,69 30,82 36,58 16,42 42,38" fill="#ffcc99" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>
@@ -748,12 +785,12 @@
           <!-- Template 3: Zine Grid -->
           <div class="tpl-panel" data-panel="zine">
             <div class="zine-grid">
-              <div class="zine-tile is-tall">
+              <div class="zine-tile is-tall" data-flip="b">
                 <span class="zine-badge">SPECIMEN SHEET</span>
                 <div class="zine-big">Aa<br>Bb<br>Zz</div>
                 <div class="node-desc">Bold rounded serif paired with quiet grotesque UI labels.</div>
               </div>
-              <div class="zine-tile">
+              <div class="zine-tile" data-flip="a">
                 <div class="node-title">Pastel Quartet</div>
                 <div class="swatch-strip" aria-label="Color palette strip">
                   <span style="background:#99ffcc;"></span>
@@ -762,12 +799,12 @@
                   <span style="background:#ffcc99;"></span>
                 </div>
               </div>
-              <div class="zine-tile" style="background:#160042;color:#99ffcc;">
+              <div class="zine-tile" data-flip="d" style="background:#160042;color:#99ffcc;">
                 <span style="font-family:var(--pd-font-mono);font-size:11px;">COUNTERWEIGHT</span>
                 <div class="node-title" style="color:#ffffff;">Plum Ink</div>
                 <div style="font-size:12px;color:#99ffcc;">17.15:1 on cream</div>
               </div>
-              <div class="zine-tile" style="grid-column:2 / 4;flex-direction:row;align-items:center;gap:16px;">
+              <div class="zine-tile" data-flip="c" style="grid-column:2 / 4;flex-direction:row;align-items:center;gap:16px;">
                 <div>
                   <div class="node-title">Paper Margin Rule</div>
                   <div class="node-desc">Flat cream canvas + solid black frames. Zero shadows anywhere.</div>
@@ -780,43 +817,53 @@
       </div>
 
       <!-- Corner Winking Blue Mascot -->
-      <svg class="mascot" viewBox="0 0 150 150" aria-hidden="true">
-        <!-- Headphone band -->
-        <path d="M36 68 C36 30, 114 30, 114 68" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/>
-        <!-- Speech bubble body -->
-        <path d="M75 34 C106 34, 128 53, 128 79 C128 105, 106 123, 75 123 C65 123, 56 121, 48 117 L28 130 L34 106 C26 98, 22 89, 22 79 C22 53, 44 34, 75 34 Z" fill="#7bbbff" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
-        <!-- Pink Headphones -->
-        <rect x="14" y="59" width="18" height="32" rx="9" fill="#ff99cc" stroke="#000" stroke-width="3"/>
-        <rect x="118" y="59" width="18" height="32" rx="9" fill="#ff99cc" stroke="#000" stroke-width="3"/>
-        <!-- Left eye -->
-        <circle cx="60" cy="70" r="5" fill="#000"/>
-        <circle cx="58.5" cy="68" r="1.6" fill="#fff"/>
-        <!-- Right eye (winks!) -->
-        <ellipse class="mascot-eye-right" cx="89" cy="70" rx="5.2" ry="5.2" fill="#000"/>
-        <!-- Blush cheeks -->
-        <ellipse cx="48" cy="83" rx="6.5" ry="4" fill="#ff99cc"/>
-        <ellipse cx="101" cy="83" rx="6.5" ry="4" fill="#ff99cc"/>
-        <!-- Smile -->
-        <path d="M62 85 Q75 97 88 85" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
-        <!-- Sparkle -->
-        <path d="M124 22 L127 30 L135 33 L127 36 L124 44 L121 36 L113 33 L121 30 Z" fill="#ffcc99" stroke="#000" stroke-width="1.8" stroke-linejoin="round"/>
-      </svg>
+      <button class="mascot-btn" id="mascot" type="button" aria-label="Wink blue mascot">
+        <svg viewBox="0 0 150 150" aria-hidden="true">
+          <!-- Headphone band -->
+          <path d="M36 68 C36 30, 114 30, 114 68" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+          <!-- Speech bubble body -->
+          <path d="M75 34 C106 34, 128 53, 128 79 C128 105, 106 123, 75 123 C65 123, 56 121, 48 117 L28 130 L34 106 C26 98, 22 89, 22 79 C22 53, 44 34, 75 34 Z" fill="#7bbbff" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- Pink Headphones -->
+          <rect x="14" y="59" width="18" height="32" rx="9" fill="#ff99cc" stroke="#000" stroke-width="3"/>
+          <rect x="118" y="59" width="18" height="32" rx="9" fill="#ff99cc" stroke="#000" stroke-width="3"/>
+          <!-- Left eye -->
+          <circle cx="60" cy="70" r="5" fill="#000"/>
+          <circle cx="58.5" cy="68" r="1.6" fill="#fff"/>
+          <!-- Right eye (winks!) -->
+          <ellipse id="mascotEyeRight" class="mascot-eye-right" cx="89" cy="70" rx="5.2" ry="5.2" fill="#000"/>
+          <!-- Blush cheeks -->
+          <ellipse cx="48" cy="83" rx="6.5" ry="4" fill="#ff99cc"/>
+          <ellipse cx="101" cy="83" rx="6.5" ry="4" fill="#ff99cc"/>
+          <!-- Smile -->
+          <path d="M62 85 Q75 97 88 85" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Sparkle -->
+          <path d="M124 22 L127 30 L135 33 L127 36 L124 44 L121 36 L113 33 L121 30 Z" fill="#ffcc99" stroke="#000" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+      </button>
     </main>
   </div>
 
   <script>
     (() => {
       const root = document.documentElement;
-      const params = new URLSearchParams(window.location.search);
-      const isCapture = params.get('capture') === '1';
+      const prefersReducedMotion = () =>
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const SPRING = 'cubic-bezier(0.34, 1.18, 0.64, 1)';
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
       const TEMPLATES = ['mindmap', 'storyboard', 'zine'];
       const SWASHES = ['#99ffcc', '#ff99cc', '#ffcc99'];
 
       const els = {
+        tplTabs: document.getElementById('tplTabs'),
         tplBtns: [...document.querySelectorAll('.tpl-btn')],
         panels: [...document.querySelectorAll('.tpl-panel')],
         swashDots: [...document.querySelectorAll('.swash-dot')],
+        swashSvg: document.getElementById('swashSvg'),
+        confetti: [...document.querySelectorAll('.confetti')],
+        wires: [...document.querySelectorAll('.mindmap-wire')],
+        mascot: document.getElementById('mascot'),
+        mascotEyeRight: document.getElementById('mascotEyeRight'),
         nextTplBtn: document.getElementById('nextTplBtn'),
         nextSwashBtn: document.getElementById('nextSwashBtn'),
         navOpenBtn: document.getElementById('navOpenBtn'),
@@ -825,9 +872,113 @@
       let tplIdx = 0;
       let swashIdx = 0;
 
-      function applyTemplate(idx) {
-        tplIdx = ((idx % TEMPLATES.length) + TEMPLATES.length) % TEMPLATES.length;
+      function winkAndHop(big = true) {
+        if (prefersReducedMotion()) return;
+        const hop = big ? -16 : -9;
+        const tilt = big ? 5 : 3;
+
+        els.mascot.getAnimations().forEach((a) => a.cancel());
+        els.mascot.animate(
+          [
+            { transform: 'translateY(0) rotate(0deg) scale(1)' },
+            { transform: `translateY(${hop}px) rotate(-${tilt}deg) scale(1.04)` },
+            { transform: `translateY(2px) rotate(${tilt * 0.6}deg) scale(0.98)` },
+            { transform: 'translateY(0) rotate(0deg) scale(1)' },
+          ],
+          {
+            duration: 460,
+            easing: SPRING,
+          },
+        );
+
+        els.mascotEyeRight.getAnimations().forEach((a) => a.cancel());
+        els.mascotEyeRight.animate(
+          [
+            { transform: 'scaleY(1)' },
+            { transform: 'scaleY(0.12)' },
+            { transform: 'scaleY(0.12)' },
+            { transform: 'scaleY(1)' },
+          ],
+          {
+            duration: 380,
+            delay: 40,
+            easing: EASE_OUT,
+          },
+        );
+
+        els.confetti.forEach((dot, idx) => {
+          const dy = idx % 2 === 0 ? -10 : 9;
+          const dx = idx % 3 === 0 ? -6 : 6;
+          dot.getAnimations().forEach((a) => a.cancel());
+          dot.animate(
+            [
+              { transform: 'translate(0, 0) scale(1)' },
+              { transform: `translate(${dx}px, ${dy}px) scale(1.22)` },
+              { transform: 'translate(0, 0) scale(1)' },
+            ],
+            {
+              duration: 500,
+              delay: idx * 18,
+              easing: SPRING,
+            },
+          );
+        });
+      }
+
+      function animateSwashSweep() {
+        if (prefersReducedMotion()) return;
+        els.swashSvg.getAnimations().forEach((a) => a.cancel());
+        els.swashSvg.animate(
+          [
+            { transform: 'scaleX(0.08)', opacity: 0.72 },
+            { transform: 'scaleX(1.04)', opacity: 1 },
+            { transform: 'scaleX(1)', opacity: 1 },
+          ],
+          {
+            duration: 420,
+            easing: EASE_OUT,
+          },
+        );
+      }
+
+      function drawWires() {
+        if (prefersReducedMotion()) return;
+        els.wires.forEach((w, idx) => {
+          w.getAnimations().forEach((a) => a.cancel());
+          w.animate(
+            [
+              { strokeDashoffset: 280 },
+              { strokeDashoffset: 0 },
+            ],
+            {
+              duration: 420,
+              delay: 80 + idx * 35,
+              easing: EASE_OUT,
+              fill: 'both',
+            },
+          );
+        });
+      }
+
+      function applyTemplate(idx, animate = true) {
+        const nextIdx = ((idx % TEMPLATES.length) + TEMPLATES.length) % TEMPLATES.length;
+        if (animate && nextIdx === tplIdx) return;
+
+        const prevPanel = els.panels[tplIdx];
+        const nextPanel = els.panels[nextIdx];
+        const firstRects = new Map();
+
+        // 1. FIRST: measure active panel cards before swapping
+        if (animate && prevPanel) {
+          prevPanel.querySelectorAll('[data-flip]').forEach((card) => {
+            const r = card.getBoundingClientRect();
+            firstRects.set(card.dataset.flip, r);
+          });
+        }
+
+        tplIdx = nextIdx;
         const name = TEMPLATES[tplIdx];
+        els.tplTabs.style.setProperty('--tpl-idx', String(tplIdx));
         els.tplBtns.forEach((btn) => {
           const active = btn.dataset.tpl === name;
           btn.classList.toggle('is-active', active);
@@ -836,103 +987,106 @@
         els.panels.forEach((panel) => {
           panel.classList.toggle('is-active', panel.dataset.panel === name);
         });
+
+        // 2. LAST + INVERT + PLAY via WAAPI FLIP
+        if (animate && nextPanel && !prefersReducedMotion()) {
+          const incoming = [...nextPanel.querySelectorAll('[data-flip]')];
+          incoming.forEach((card, i) => {
+            card.getAnimations().forEach((a) => a.cancel());
+            const last = card.getBoundingClientRect();
+            const first = firstRects.get(card.dataset.flip);
+            if (first && last.width > 0 && last.height > 0) {
+              const dx = first.left - last.left;
+              const dy = first.top - last.top;
+              const sx = Math.max(0.35, Math.min(2.2, first.width / last.width));
+              const sy = Math.max(0.35, Math.min(2.2, first.height / last.height));
+              card.style.transformOrigin = 'top left';
+              const anim = card.animate(
+                [
+                  { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.72 },
+                  { transform: 'translate(0, 0) scale(1, 1)', opacity: 1 },
+                ],
+                {
+                  duration: 460,
+                  delay: i * 26,
+                  easing: SPRING,
+                  fill: 'both',
+                },
+              );
+              anim.onfinish = () => {
+                card.style.transformOrigin = '';
+                anim.cancel();
+              };
+            } else {
+              card.animate(
+                [
+                  { transform: 'translateY(16px) scale(0.92)', opacity: 0 },
+                  { transform: 'translateY(0) scale(1)', opacity: 1 },
+                ],
+                {
+                  duration: 380,
+                  delay: i * 32,
+                  easing: SPRING,
+                  fill: 'both',
+                },
+              );
+            }
+          });
+
+          if (name === 'mindmap') drawWires();
+          winkAndHop(false);
+        }
       }
 
-      function applySwash(idx) {
+      function applySwash(idx, animate = true) {
         swashIdx = ((idx % SWASHES.length) + SWASHES.length) % SWASHES.length;
         const color = SWASHES[swashIdx];
         root.style.setProperty('--swash-color', color);
         els.swashDots.forEach((dot) => {
           dot.classList.toggle('is-active', dot.dataset.swash === color);
         });
+        if (animate) {
+          animateSwashSweep();
+          winkAndHop(true);
+        }
       }
 
       els.tplBtns.forEach((btn, idx) => {
-        btn.addEventListener('click', () => applyTemplate(idx));
+        btn.addEventListener('click', () => applyTemplate(idx, true));
       });
 
       els.swashDots.forEach((dot, idx) => {
-        dot.addEventListener('click', () => applySwash(idx));
+        dot.addEventListener('click', () => applySwash(idx, true));
       });
 
-      els.nextTplBtn.addEventListener('click', () => applyTemplate(tplIdx + 1));
-      els.nextSwashBtn.addEventListener('click', () => applySwash(swashIdx + 1));
-      els.navOpenBtn.addEventListener('click', () => applyTemplate(tplIdx + 1));
+      els.mascot.addEventListener('click', () => winkAndHop(true));
+      els.nextTplBtn.addEventListener('click', () => applyTemplate(tplIdx + 1, true));
+      els.nextSwashBtn.addEventListener('click', () => applySwash(swashIdx + 1, true));
+      els.navOpenBtn.addEventListener('click', () => applyTemplate(tplIdx + 1, true));
 
-      const clamp01 = (v) => Math.max(0, Math.min(1, v));
-      const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+      // Pristine t=0 cover state
+      applyTemplate(0, false);
+      applySwash(0, false);
 
-      // Deterministic 7-second capture choreography
-      // 0-1100ms:    Mindmap + Mint swash cover
-      // 1100-2500ms: Mascot wink + swap swash to Pink
-      // 2500-4300ms: Switch to Storyboard + Peach swash
-      // 4300-5900ms: Switch to Zine Grid + Mint swash
-      // 5900-7000ms: Return to Mindmap + Mint cover
-      function seek(ms) {
-        const t = ((ms % 7000) + 7000) % 7000;
-        let tIdx = 0;
-        let sIdx = 0;
-        let blink = 1;
-        let bob = 0;
-        let confetti = 0;
-        let swashScale = 1;
-
-        if (t < 1100) {
-          tIdx = 0;
-          sIdx = 0;
-        } else if (t < 2500) {
-          tIdx = 0;
-          sIdx = 1;
-          const p = (t - 1100) / 1400;
-          if (t > 1250 && t < 1750) {
-            blink = Math.max(0.14, 1 - 0.86 * Math.sin(((t - 1250) / 500) * Math.PI));
-          }
-          swashScale = 0.88 + 0.12 * easeOut((t - 1100) / 420);
-          bob = -6 * Math.sin(p * Math.PI);
-          confetti = -4 * Math.sin(p * Math.PI);
-        } else if (t < 4300) {
-          tIdx = 1;
-          sIdx = 2;
-          const p = (t - 2500) / 1800;
-          swashScale = 0.86 + 0.14 * easeOut((t - 2500) / 450);
-          bob = -5 * Math.sin(p * Math.PI);
-          confetti = 4 * Math.sin(p * Math.PI);
-        } else if (t < 5900) {
-          tIdx = 2;
-          sIdx = 0;
-          const p = (t - 4300) / 1600;
-          if (t > 4700 && t < 5150) {
-            blink = Math.max(0.14, 1 - 0.86 * Math.sin(((t - 4700) / 450) * Math.PI));
-          }
-          bob = -6 * Math.sin(p * Math.PI);
-          confetti = -3 * Math.sin(p * Math.PI);
-        } else {
-          tIdx = 0;
-          sIdx = 0;
-          const p = (t - 5900) / 1100;
-          bob = -3 * Math.sin(p * Math.PI);
-        }
-
-        applyTemplate(tIdx);
-        applySwash(sIdx);
-        root.style.setProperty('--mascot-blink', blink.toFixed(3));
-        root.style.setProperty('--mascot-bob', `${bob.toFixed(2)}px`);
-        root.style.setProperty('--confetti-shift', `${confetti.toFixed(2)}px`);
-        root.style.setProperty('--swash-scale', swashScale.toFixed(3));
-      }
-
-      applyTemplate(0);
-      applySwash(0);
-
-      if (isCapture) {
-        document.body.classList.add('capture-mode');
-        seek(0);
-      }
-
-      window.__demoCapture = {
-        durationMs: 7000,
-        fps: 24,
-        seek,
+      // 30fps live-interaction director choreography
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 8200,
+        cursorStart: { x: 760, y: 240 },
+        steps: [
+          { at: 160, moveTo: '#swash-pink', duration: 360 },
+          { at: 560, click: '#swash-pink', pressMs: 90 },
+          { at: 1620, moveTo: '#tpl-storyboard', duration: 380 },
+          { at: 2040, click: '#tpl-storyboard', pressMs: 90 },
+          { at: 3260, moveTo: '#swash-peach', duration: 360 },
+          { at: 3660, click: '#swash-peach', pressMs: 90 },
+          { at: 4540, moveTo: '#tpl-zine', duration: 360 },
+          { at: 4940, click: '#tpl-zine', pressMs: 90 },
+          { at: 6120, moveTo: '#swash-mint', duration: 340 },
+          { at: 6500, click: '#swash-mint', pressMs: 90 },
+          { at: 7060, moveTo: '#tpl-mindmap', duration: 340 },
+          { at: 7440, click: '#tpl-mindmap', pressMs: 90 },
+        ],
       };
     })();
   </script>

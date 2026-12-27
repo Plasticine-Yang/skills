@@ -39,6 +39,7 @@ motion:
   base: "240ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: playful-craft
   theme: light
@@ -57,10 +58,10 @@ Superr is a warm schoolyard aesthetic rendered in digital form: a cream-paper ca
 
 ## Motion Thesis
 
-- **主角时刻**：马克笔橙 `#ff6f1e` 手绘下划线与弯箭头在首屏停顿后顺笔势绘出，像摊开新本子时写下的第一条圈注。
-- **状态连续性**：切换笔记本封面配色时，倾斜实体笔记本在原位轻盈回弹并同步换装封面色与贴纸组合，姓名贴实时响应更新。
-- **即时触感**：1.5px 描边胶囊按钮按下时仅做 `1px` 位移与轻微墨色加深，无实心色块突变、无浮夸弹跳。
-- **预算**：仅过渡 `transform`、`opacity` 与 `stroke-dashoffset`，无持续高耗循环；全页遵守 `prefers-reduced-motion: reduce`。
+- **主角时刻**：点击封面配色药丸时，马克笔橙 `#ff6f1e` 手绘下划线与弯箭头沿 `stroke-dashoffset` 顺笔势重新描边，像摊开新本子时写下的第一条圈注。
+- **状态连续性**：切换封面布料配色时，笔记本封面、布脊与松紧带平滑渐染，倾斜实体笔记本经 `spring`（过冲 ≤ 18%）微倾回弹，贴纸错峰轻弹。
+- **即时触感**：点击姓名贴卡片平滑更新手写名字并触发纸签轻弹，点击任意角标贴纸触发趣味微晃动，描边胶囊按钮按下保持纸面轻压反馈。
+- **预算**：仅过渡 `transform`、`opacity`、`stroke-dashoffset` 与色阶，零布局属性动画与高耗循环；完整遵守 `@media (prefers-reduced-motion: reduce)`。
 
 ## Colors
 

@@ -40,6 +40,7 @@ motion:
   base: "260ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: playful-craft
   theme: light
@@ -58,10 +59,10 @@ Flying Papers operates like a loud, cheeky print club zine pressed on heavy riso
 
 ## Motion Thesis
 
-- **主角时刻**：叠加的孔版纸屑卡（荧光黄、蜜桃粉、骨白）沿弧线错位翻叠展开，右上角孔版印章同步切换并轻盖落位。
-- **状态连续性**：点击翻叠卡组或印章按钮时，顶部主卡平滑移至底层、下一张纸卡顺势升至前排，始终保持视觉锚点稳定。
-- **即时触感**：粗黑描边药丸按钮仅在 `140ms` 内做色彩反转与 `1px` 轻压位移，无阴影漂浮，保持厚卡纸落印手感。
-- **预算**：仅使用 `transform`、`opacity`；无连续重排或高耗背景模糊；全页响应 `prefers-reduced-motion: reduce`。
+- **主角时刻**：点击孔版纸屑卡堆时，顶层卡纸沿真实弧线掀翻甩出并绕回卡堆底部，其余卡纸借 `spring`（过冲 ≤ 18%）错位前推补位。
+- **状态连续性**：点击孔版印章或切换按钮时，印章轻抬重落并在当前前卡角落下高饱和粗描边印记，纸飞机吉祥物同步探头呼应。
+- **即时触感**：粗黑描边药丸按钮仅在 `140ms` 内完成色阶反转与 `1px` 轻压位移，零投影漂浮，忠实还原厚孔版卡纸落印手感。
+- **预算**：仅过渡 `transform`、`opacity` 与边框/底色，零布局属性动画与背景模糊；完整响应 `@media (prefers-reduced-motion: reduce)`。
 
 ## Colors
 

@@ -56,6 +56,7 @@ motion:
   base: "280ms"
   exit: "160ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: playful-craft
   theme: dual
@@ -74,10 +75,10 @@ Phantom is a soft, monochromatic digital-pocket world bathed in aubergine and la
 
 ## Motion Thesis
 
-- **主角时刻**：嵌入大标题里的长春花紫幽灵字母轻盈浮动眨眼，并在亮态近白画布与深茄紫黄昏态之间平滑切换。
-- **状态连续性**：点击卡片组与亮/黄昏双态开关时，全页胶囊按钮、口袋卡片与表面色系在同一缓动曲线上同步过渡，保持标题焦点不抖动。
-- **即时触感**：糖果粉彩胶囊按钮仅做 `140–160ms` 轻微位移与柔和色阶切换，无厚重阴影，保留棉花糖般轻软反馈。
-- **预算**：仅过渡 `transform`、`opacity` 与主题变量颜色，无持续背景重绘；完整响应 `prefers-reduced-motion: reduce`。
+- **主角时刻**：点击 `Dusk mode` 在 `440ms` 内让近白薰衣草亮态与深茄紫黄昏态全画布丝滑渐染，标题幽灵字母轻盈眨眼晃动。
+- **状态连续性**：`Passes / Stickers / Notes` 共享全胶囊滑动指示器随 `spring`（过冲 ≤ 18%）平滑滑行并渐染粉彩底色，口袋卡面列表错峰更新。
+- **即时触感**：胶囊按钮保持棉花糖般轻软微按压反馈（`160ms`），点击幽灵 SVG 或口袋胶囊皆有轻盈晃动呼应，无厚重阴影。
+- **预算**：仅过渡 `transform`、`opacity` 与主题语义色阶，零布局属性动画与重绘模糊；完整响应 `@media (prefers-reduced-motion: reduce)`。
 
 ## Colors
 
