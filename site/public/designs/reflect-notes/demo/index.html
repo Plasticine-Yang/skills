@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Constellation — Networked Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.092 0.064 294.9);
+      --pd-color-surface: oklch(0.120 0.053 295.9);
+      --pd-color-surface-glass: oklch(0.128 0.055 295.5 / 0.86);
+      --pd-color-surface-raised: oklch(0.186 0.100 290.4);
+      --pd-color-surface-recessed: oklch(0.078 0.053 296.7);
+      --pd-color-border: oklch(0.306 0.063 299.0);
+      --pd-color-border-soft: oklch(0.380 0.065 299.0 / 0.45);
+      --pd-color-ink: oklch(0.957 0.036 319.1);
+      --pd-color-ink-muted: oklch(0.728 0.036 310.3);
+      --pd-color-accent: oklch(0.668 0.202 295.5);
+      --pd-color-accent-soft: oklch(0.668 0.202 295.5 / 0.16);
+      --pd-color-accent-ink: oklch(0.149 0.064 295.2);
+      --pd-color-iris: oklch(0.495 0.254 287.7);
+      --pd-color-fog: oklch(0.651 0.037 309.7);
+      --pd-color-steel: oklch(0.442 0.029 307.8);
+      --pd-color-rim: oklch(0.957 0.036 319.1 / 0.09);
+      --pd-color-rim-inner: oklch(0.957 0.036 319.1 / 0.035);
+      --pd-color-nebula-a: oklch(0.280 0.145 292.0 / 0.34);
+      --pd-color-nebula-b: oklch(0.220 0.120 315.0 / 0.22);
+      --pd-color-wash-pill: oklch(0.668 0.202 295.5 / 0.12);
+
+      --pd-font-display: 'Plus Jakarta Sans', 'DM Sans', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-body: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+      --pd-radius-sm: 5px;
+      --pd-radius-md: 10px;
+      --pd-radius-lg: 16px;
+      --pd-radius-xl: 24px;
+      --pd-radius-pill: 32px;
+      --pd-radius-full: 9999px;
+
+      --pd-motion-fast: 150ms;
+      --pd-motion-base: 240ms;
+      --pd-motion-exit: 140ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(640px 380px at 26% 18%, var(--pd-color-nebula-a), transparent 72%),
+        radial-gradient(560px 340px at 80% 78%, var(--pd-color-nebula-b), transparent 70%);
+    }
+
+    button:focus-visible,
+    textarea:focus-visible,
+    input:focus-visible,
+    [role="button"]:focus-visible {
+      outline: 2px solid var(--pd-color-accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 1280px;
+      height: 100vh;
+      min-height: 720px;
+      max-height: 720px;
+      margin: 0 auto;
+      padding: 18px 28px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    .star-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    /* Top floating pill navigation */
+    .top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-pill {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      height: 46px;
+      padding: 0 8px 0 14px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface-glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--pd-color-border-soft);
+      box-shadow: inset 0 1px 0 var(--pd-color-rim), inset 0 0 24px var(--pd-color-rim-inner);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--pd-font-display);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--pd-color-ink);
+      white-space: nowrap;
+    }
+
+    .brand svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--pd-color-ink-muted);
+      font-family: var(--pd-font-body);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 13px;
+      border-radius: var(--pd-radius-full);
+      cursor: pointer;
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease),
+        background-color var(--pd-motion-fast) var(--pd-motion-ease),
+        border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .nav-tab:hover {
+      color: var(--pd-color-ink);
+    }
+
+    .nav-tab[aria-selected="true"] {
+      color: var(--pd-color-ink);
+      background-color: var(--pd-color-surface-raised);
+      border-color: var(--pd-color-border);
+      box-shadow: inset 0 1px 0 var(--pd-color-rim);
+    }
+
+    .nav-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 12px;
+      border-left: 1px solid var(--pd-color-border-soft);
+    }
+
+    .stat-chip {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--pd-color-ink-muted);
+      white-space: nowrap;
+    }
+
+    .cta-pill {
+      appearance: none;
+      border: 1px solid var(--pd-color-iris);
+      background-color: var(--pd-color-surface-raised);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--pd-radius-full);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: inset 0 -6px 10px var(--pd-color-wash-pill);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+        border-color var(--pd-motion-fast) var(--pd-motion-ease),
+        transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .cta-pill:hover {
+      border-color: var(--pd-color-accent);
+      background-color: var(--pd-color-iris);
+    }
+
+    .cta-pill:active {
+      transform: translateY(1px);
+    }
+
+    /* Main editorial header strip */
+    .hero-strip {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-shrink: 0;
+      padding: 0 2px;
+    }
+
+    .hero-copy h1 {
+      font-family: var(--pd-font-display);
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--pd-color-ink);
+    }
+
+    .hero-copy p {
+      margin-top: 4px;
+      font-size: 14px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .date-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .date-chip {
+      appearance: none;
+      border: 1px solid var(--pd-color-border-soft);
+      background-color: var(--pd-color-surface);
+      color: var(--pd-color-ink-muted);
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      padding: 6px 10px;
+      border-radius: var(--pd-radius-sm);
+      cursor: pointer;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
+        color var(--pd-motion-fast) var(--pd-motion-ease),
+        background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .date-chip:hover {
+      color: var(--pd-color-ink);
+      border-color: var(--pd-color-border);
+    }
+
+    .date-chip.active {
+      color: var(--pd-color-accent-ink);
+      background-color: var(--pd-color-accent);
+      border-color: var(--pd-color-accent);
+    }
+
+    /* Main two-column observatory workspace */
+    .workspace {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.92fr);
+      gap: 16px;
+    }
+
+    .glass-panel {
+      background-color: var(--pd-color-surface-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--pd-color-border-soft);
+      border-radius: var(--pd-radius-lg);
+      box-shadow: inset 0 1px 0 var(--pd-color-rim), inset 0 0 28px var(--pd-color-rim-inner);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--pd-color-border-soft);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--pd-font-display);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      letter-spacing: -0.01em;
+    }
+
+    .panel-title .mono-tag {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--pd-color-fog);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--pd-color-ink-muted);
+      font-family: var(--pd-font-body);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--pd-radius-sm);
+      cursor: pointer;
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease),
+        background-color var(--pd-motion-fast) var(--pd-motion-ease),
+        border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .filter-btn:hover {
+      color: var(--pd-color-ink);
+    }
+
+    .filter-btn.active {
+      color: var(--pd-color-ink);
+      background-color: var(--pd-color-surface-raised);
+      border-color: var(--pd-color-border);
+    }
+
+    /* Constellation graph canvas */
+    .graph-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background-color: var(--pd-color-surface-recessed);
+      background-image:
+        radial-gradient(360px 260px at 50% 48%, var(--pd-color-nebula-a), transparent 76%);
+    }
+
+    .graph-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .graph-edge {
+      stroke: var(--pd-color-steel);
+      stroke-width: 1.1;
+      stroke-opacity: 0.42;
+      fill: none;
+      transition: stroke var(--pd-motion-base) var(--pd-motion-ease),
+        stroke-opacity var(--pd-motion-base) var(--pd-motion-ease),
+        stroke-width var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .graph-edge.linked {
+      stroke: var(--pd-color-accent);
+      stroke-width: 1.75;
+      stroke-opacity: 0.9;
+    }
+
+    .graph-node {
+      cursor: pointer;
+    }
+
+    .node-halo {
+      fill: var(--pd-color-accent-soft);
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0.7);
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+        transform var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .graph-node.active .node-halo {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .node-ring {
+      fill: none;
+      stroke: var(--pd-color-accent);
+      stroke-width: 1.2;
+      stroke-dasharray: 3 3;
+      opacity: 0;
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .graph-node.active .node-ring {
+      opacity: 0.85;
+    }
+
+    .node-core {
+      fill: var(--pd-color-fog);
+      transition: fill var(--pd-motion-fast) var(--pd-motion-ease),
+        transform var(--pd-motion-fast) var(--pd-motion-ease);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .graph-node.neighbor .node-core {
+      fill: var(--pd-color-ink);
+    }
+
+    .graph-node.active .node-core {
+      fill: var(--pd-color-accent);
+      transform: scale(1.25);
+    }
+
+    .graph-node.dimmed {
+      opacity: 0.25;
+    }
+
+    .node-label {
+      font-family: var(--pd-font-body);
+      font-size: 11px;
+      font-weight: 500;
+      fill: var(--pd-color-ink-muted);
+      transition: fill var(--pd-motion-fast) var(--pd-motion-ease);
+      user-select: none;
+    }
+
+    .graph-node.neighbor .node-label,
+    .graph-node.active .node-label {
+      fill: var(--pd-color-ink);
+    }
+
+    .graph-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-top: 1px solid var(--pd-color-border-soft);
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--pd-color-ink-muted);
+      flex-shrink: 0;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-fog);
+    }
+
+    .dot-swatch.accent {
+      background-color: var(--pd-color-accent);
+    }
+
+    .dot-swatch.ink {
+      background-color: var(--pd-color-ink);
+    }
+
+    /* Right panel: Note editor & backlinks */
+    .note-body {
+      flex: 1;
+      min-height: 0;
+      padding: 14px 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+        transform var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .note-body.switching {
+      opacity: 0.35;
+      transform: translateY(4px);
+    }
+
+    .note-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--pd-radius-pill);
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-border);
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink);
+      box-shadow: inset 0 -6px 10px var(--pd-color-wash-pill);
+    }
+
+    .node-coord {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--pd-color-fog);
+    }
+
+    .note-heading {
+      font-family: var(--pd-font-display);
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-ink);
+    }
+
+    .aurora-rule {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(90deg, transparent, var(--pd-color-accent), transparent);
+      opacity: 0.55;
+      flex-shrink: 0;
+    }
+
+    .wikilink-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wikilink-chip {
+      appearance: none;
+      border: 1px solid var(--pd-color-border);
+      background-color: var(--pd-color-surface-recessed);
+      color: var(--pd-color-accent);
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: var(--pd-radius-sm);
+      cursor: pointer;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+        border-color var(--pd-motion-fast) var(--pd-motion-ease),
+        color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .wikilink-chip:hover {
+      background-color: var(--pd-color-surface-raised);
+      border-color: var(--pd-color-accent);
+      color: var(--pd-color-ink);
+    }
+
+    .editor-surface {
+      appearance: none;
+      width: 100%;
+      flex: 1;
+      min-height: 118px;
+      resize: none;
+      border: 1px solid var(--pd-color-border-soft);
+      border-radius: var(--pd-radius-md);
+      background-color: var(--pd-color-surface-recessed);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 10px 13px;
+      box-shadow: inset 0 1px 0 var(--pd-color-rim-inner);
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .editor-surface:focus {
+      outline: none;
+      border-color: var(--pd-color-accent);
+    }
+
+    .backlinks-section {
+      border-top: 1px solid var(--pd-color-border-soft);
+      padding: 12px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background-color: var(--pd-color-surface-recessed);
+      flex-shrink: 0;
+    }
+
+    .backlinks-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-fog);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .backlink-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .backlink-item {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background-color: var(--pd-color-surface);
+      border-radius: var(--pd-radius-sm);
+      padding: 8px 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
+        background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .backlink-item:hover {
+      border-color: var(--pd-color-border);
+      background-color: var(--pd-color-surface-raised);
+    }
+
+    .backlink-item strong {
+      font-family: var(--pd-font-body);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+    }
+
+    .backlink-item span {
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .archive-row {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--pd-color-border-soft);
+      border-radius: var(--pd-radius-md);
+      background-color: var(--pd-color-surface-recessed);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: var(--pd-color-ink);
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
+        background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .archive-row:hover {
+      border-color: var(--pd-color-accent);
+      background-color: var(--pd-color-surface-raised);
+    }
+
+    .archive-row small {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-fog);
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 10px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 7px 14px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-accent);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      box-shadow: inset 0 1px 0 var(--pd-color-rim);
+      transition: opacity var(--pd-motion-fast) var(--pd-motion-ease),
+        transform var(--pd-motion-fast) var(--pd-motion-ease);
+      z-index: 10;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <svg class="star-backdrop" id="starBackdrop" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+    <header class="top-bar">
+      <nav class="nav-pill" aria-label="Primary">
+        <div class="brand">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="var(--pd-color-border)" stroke-width="1.2" />
+            <circle cx="12" cy="12" r="3" fill="var(--pd-color-accent)" />
+            <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-28 12 12)" stroke="var(--pd-color-ink)" stroke-width="1.2" opacity="0.82" />
+          </svg>
+          <span>Constellation</span>
+        </div>
+
+        <div class="nav-tabs" role="tablist" aria-label="Workspace view">
+          <button class="nav-tab" role="tab" data-view="graph" aria-selected="true">Graph</button>
+          <button class="nav-tab" role="tab" data-view="daily" aria-selected="false">Daily</button>
+          <button class="nav-tab" role="tab" data-view="archive" aria-selected="false">Archive</button>
+        </div>
+
+        <div class="nav-meta">
+          <span class="stat-chip" id="graphStats">12 nodes · 18 links</span>
+          <button class="cta-pill" id="newNoteBtn" type="button">+ Capture note</button>
+        </div>
+      </nav>
+    </header>
+
+    <section class="hero-strip">
+      <div class="hero-copy">
+        <h1>Think in constellations</h1>
+        <p>Linked daily notes resting on a quiet violet-black canvas. Click any star to follow its trail.</p>
+      </div>
+      <div class="date-strip" role="group" aria-label="Daily log selector">
+        <button class="date-chip" type="button" data-date="dec-24">DEC 24</button>
+        <button class="date-chip" type="button" data-date="dec-25">DEC 25</button>
+        <button class="date-chip" type="button" data-date="dec-26">DEC 26</button>
+        <button class="date-chip active" type="button" data-date="dec-27">DEC 27</button>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="glass-panel" aria-label="Network graph">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--pd-color-accent)" stroke-width="1.6" aria-hidden="true">
+              <circle cx="6" cy="7" r="2.2" />
+              <circle cx="18" cy="6" r="2.2" />
+              <circle cx="13" cy="17" r="2.2" />
+              <path d="M8.1 6.7l7.7-.5M7.3 8.8l4.4 6.5M17 8l-3 7" />
+            </svg>
+            <span>Star map</span>
+            <span class="mono-tag" id="focusTag">RA 04h 12m</span>
+          </div>
+          <div class="filter-group" role="group" aria-label="Cluster filter">
+            <button class="filter-btn active" type="button" data-cluster="all">All</button>
+            <button class="filter-btn" type="button" data-cluster="core">Core</button>
+            <button class="filter-btn" type="button" data-cluster="field">Field</button>
+          </div>
+        </div>
+
+        <div class="graph-stage">
+          <svg class="graph-svg" id="graphSvg" viewBox="0 0 680 420" role="img" aria-label="Interactive linked notes constellation"></svg>
+        </div>
+
+        <div class="graph-footer">
+          <div class="legend-row">
+            <span class="legend-item"><i class="dot-swatch accent"></i>Focused node</span>
+            <span class="legend-item"><i class="dot-swatch ink"></i>Linked neighbor</span>
+            <span class="legend-item"><i class="dot-swatch"></i>Orbiting note</span>
+          </div>
+          <span id="edgeReadout">3 direct links</span>
+        </div>
+      </div>
+
+      <article class="glass-panel" aria-label="Active note editor">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--pd-color-ink)" stroke-width="1.5" aria-hidden="true">
+              <path d="M6 4h9l3 3v13H6z" />
+              <path d="M14 4v4h4M9 12h6M9 16h4" />
+            </svg>
+            <span id="rightPanelLabel">Active note</span>
+          </div>
+          <span class="mono-tag" id="saveState">Synced locally</span>
+        </div>
+
+        <div class="note-body" id="noteBody">
+          <div class="note-meta-row">
+            <span class="rim-badge" id="noteClusterBadge">Core · Daily</span>
+            <span class="node-coord" id="noteDateLabel">DEC 27 · 22:14</span>
+          </div>
+          <h2 class="note-heading" id="noteTitle">Nocturnal Observatory</h2>
+          <div class="aurora-rule" aria-hidden="true"></div>
+          <div class="wikilink-row" id="wikilinkRow" aria-label="Outgoing links"></div>
+          <textarea class="editor-surface" id="noteEditor" aria-label="Note content"></textarea>
+          <div class="archive-list" id="archiveList" hidden></div>
+        </div>
+
+        <div class="backlinks-section">
+          <div class="backlinks-label">
+            <span>Backlinks</span>
+            <span id="backlinkCount">2 references</span>
+          </div>
+          <div class="backlink-list" id="backlinkList"></div>
+        </div>
+      </article>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Saved to constellation</div>
+  </main>
+
+  <script>
+    const NOTES = [
+      {
+        id: 'observatory',
+        title: 'Nocturnal Observatory',
+        cluster: 'core',
+        date: 'dec-27',
+        dateLabel: 'DEC 27 · 22:14',
+        coord: 'RA 04h 12m',
+        x: 332,
+        y: 196,
+        links: ['orbital', 'glass', 'cadence', 'quiet-type'],
+        body: 'A thinking workspace should feel like stepping outside after sunset: eyes adjust, clutter recedes, and related ideas catch light.\n\nDeep indigo ink framing keeps lavender type calm. Follow [[Orbital Memory]] or trim edges down to one crisp hairline.'
+      },
+      {
+        id: 'orbital',
+        title: 'Orbital Memory',
+        cluster: 'core',
+        date: 'dec-26',
+        dateLabel: 'DEC 26 · 19:40',
+        coord: 'RA 06h 48m',
+        x: 182,
+        y: 132,
+        links: ['observatory', 'backlink-trails', 'daily-log'],
+        body: 'Memories rarely sit in strict folder trees. An idea captured during a morning walk often resurfaces three weeks later beside a technical paper.\n\nBi-directional links preserve that gravitational pull. Revisiting [[Backlink Trails]] turns static archives into living constellations.'
+      },
+      {
+        id: 'glass',
+        title: 'Glass Hierarchy',
+        cluster: 'core',
+        date: 'dec-25',
+        dateLabel: 'DEC 25 · 21:05',
+        coord: 'RA 09h 15m',
+        x: 492,
+        y: 138,
+        links: ['observatory', 'rim-light', 'quiet-type'],
+        body: 'Heavy outer drop shadows collapse on dark surfaces. Instead, use stepped indigo fills paired with a delicate 1px inset top highlight.\n\nCombining [[Rim Light]] with 16px card corners establishes calm depth without diffuse colored haze.'
+      },
+      {
+        id: 'quiet-type',
+        title: 'Medium Weight Voice',
+        cluster: 'core',
+        date: 'dec-24',
+        dateLabel: 'DEC 24 · 16:22',
+        coord: 'RA 11h 04m',
+        x: 454,
+        y: 288,
+        links: ['observatory', 'glass', 'cadence'],
+        body: 'Setting display headlines at weight 500 instead of 700 keeps the room quiet. Lavender-white ink carries enough contrast that shouting becomes unnecessary.\n\nPair geometric display headings with tabular monospace timestamps for effortless scanning.'
+      },
+      {
+        id: 'cadence',
+        title: 'Evening Cadence',
+        cluster: 'field',
+        date: 'dec-27',
+        dateLabel: 'DEC 27 · 20:55',
+        coord: 'RA 14h 30m',
+        x: 244,
+        y: 312,
+        links: ['observatory', 'quiet-type', 'daily-log', 'sketching'],
+        body: 'Close each day with three linked sentences: one observation, one question left open, and one link to an older note.\n\nSmall steady deposits compound faster than ambitious weekly summaries.'
+      },
+      {
+        id: 'rim-light',
+        title: 'Rim Light',
+        cluster: 'core',
+        date: 'dec-25',
+        dateLabel: 'DEC 25 · 18:10',
+        coord: 'RA 15h 44m',
+        x: 590,
+        y: 214,
+        links: ['glass', 'field-index'],
+        body: 'Light catching the bevel of a glass sheet requires only 8% white opacity along the top seam and a restrained inner wash.'
+      },
+      {
+        id: 'backlink-trails',
+        title: 'Backlink Trails',
+        cluster: 'field',
+        date: 'dec-26',
+        dateLabel: 'DEC 26 · 11:30',
+        coord: 'RA 02h 19m',
+        x: 92,
+        y: 230,
+        links: ['orbital', 'daily-log', 'sketching'],
+        body: 'Surfacing incoming references directly beneath the editor turns passive reading into serendipitous synthesis.'
+      },
+      {
+        id: 'daily-log',
+        title: 'Daily Log Protocol',
+        cluster: 'field',
+        date: 'dec-26',
+        dateLabel: 'DEC 26 · 08:45',
+        coord: 'RA 03h 51m',
+        x: 132,
+        y: 338,
+        links: ['orbital', 'cadence', 'backlink-trails'],
+        body: 'Date-stamped notes remove the friction of naming files before a thought is finished.'
+      },
+      {
+        id: 'sketching',
+        title: 'SVG Field Diagrams',
+        cluster: 'field',
+        date: 'dec-24',
+        dateLabel: 'DEC 24 · 14:15',
+        coord: 'RA 17h 20m',
+        x: 344,
+        y: 368,
+        links: ['cadence', 'backlink-trails'],
+        body: 'Inline vector strokes stay sharp at every pixel density and inherit theme tokens automatically.'
+      },
+      {
+        id: 'field-index',
+        title: 'Field Index',
+        cluster: 'field',
+        date: 'dec-24',
+        dateLabel: 'DEC 24 · 09:05',
+        coord: 'RA 19h 02m',
+        x: 560,
+        y: 332,
+        links: ['rim-light', 'quiet-type'],
+        body: 'A flat index of recurring motifs keeps scattered observations easy to summon when writing long-form essays.'
+      },
+      {
+        id: 'lunar-arc',
+        title: 'Lunar Reading Log',
+        cluster: 'field',
+        date: 'dec-25',
+        dateLabel: 'DEC 25 · 23:12',
+        coord: 'RA 21h 18m',
+        x: 266,
+        y: 78,
+        links: ['observatory', 'orbital', 'glass'],
+        body: 'Annotated excerpts gathered over the winter solstice reading cycle.'
+      },
+      {
+        id: 'signal-budget',
+        title: 'Single Accent Rule',
+        cluster: 'core',
+        date: 'dec-27',
+        dateLabel: 'DEC 27 · 15:40',
+        coord: 'RA 22h 56m',
+        x: 454,
+        y: 76,
+        links: ['lunar-arc', 'glass'],
+        body: 'Reserve vivid lavender strictly for focus points, active connectors, and interactive citations.'
+      }
+    ];
+
+    const state = {
+      activeId: 'observatory',
+      cluster: 'all',
+      view: 'graph',
+      captureMode: new URLSearchParams(window.location.search).get('capture') === '1',
+      customBodies: {}
+    };
+
+    const starBackdrop = document.getElementById('starBackdrop');
+    const graphSvg = document.getElementById('graphSvg');
+    const noteBody = document.getElementById('noteBody');
+    const noteTitle = document.getElementById('noteTitle');
+    const noteClusterBadge = document.getElementById('noteClusterBadge');
+    const noteDateLabel = document.getElementById('noteDateLabel');
+    const noteEditor = document.getElementById('noteEditor');
+    const wikilinkRow = document.getElementById('wikilinkRow');
+    const backlinkList = document.getElementById('backlinkList');
+    const backlinkCount = document.getElementById('backlinkCount');
+    const edgeReadout = document.getElementById('edgeReadout');
+    const focusTag = document.getElementById('focusTag');
+    const rightPanelLabel = document.getElementById('rightPanelLabel');
+    const archiveList = document.getElementById('archiveList');
+    const graphStats = document.getElementById('graphStats');
+    const saveState = document.getElementById('saveState');
+    const toast = document.getElementById('toast');
+
+    function seededRandom(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function renderStarfield() {
+      const rand = seededRandom(4099);
+      const ns = 'http://www.w3.org/2000/svg';
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 68; i++) {
+        const c = document.createElementNS(ns, 'circle');
+        const r = rand() < 0.8 ? 0.9 : 1.5;
+        c.setAttribute('cx', (rand() * 1280).toFixed(1));
+        c.setAttribute('cy', (rand() * 720).toFixed(1));
+        c.setAttribute('r', r.toFixed(1));
+        c.setAttribute('fill', 'var(--pd-color-ink)');
+        c.setAttribute('opacity', (0.14 + rand() * 0.42).toFixed(2));
+        frag.appendChild(c);
+      }
+      starBackdrop.appendChild(frag);
+    }
+
+    function uniqueEdges() {
+      const seen = new Set();
+      const edges = [];
+      for (const n of NOTES) {
+        for (const target of n.links) {
+          const key = [n.id, target].sort().join('--');
+          if (!seen.has(key)) {
+            seen.add(key);
+            const t = NOTES.find((x) => x.id === target);
+            if (t) edges.push([n, t]);
+          }
+        }
+      }
+      return edges;
+    }
+
+    const ALL_EDGES = uniqueEdges();
+    graphStats.textContent = `${NOTES.length} nodes · ${ALL_EDGES.length} links`;
+
+    function renderGraph() {
+      const ns = 'http://www.w3.org/2000/svg';
+      graphSvg.innerHTML = '';
+
+      // Subtle concentric celestial guide rings
+      const guideGroup = document.createElementNS(ns, 'g');
+      [110, 195, 280].forEach((radius) => {
+        const ring = document.createElementNS(ns, 'circle');
+        ring.setAttribute('cx', '332');
+        ring.setAttribute('cy', '208');
+        ring.setAttribute('r', String(radius));
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', 'var(--pd-color-border)');
+        ring.setAttribute('stroke-width', '0.7');
+        ring.setAttribute('stroke-dasharray', '2 6');
+        ring.setAttribute('opacity', '0.28');
+        guideGroup.appendChild(ring);
+      });
+      graphSvg.appendChild(guideGroup);
+
+      const active = NOTES.find((n) => n.id === state.activeId) || NOTES[0];
+      const neighborSet = new Set(active.links);
+      for (const n of NOTES) {
+        if (n.links.includes(active.id)) neighborSet.add(n.id);
+      }
+
+      // Draw edges
+      const edgeGroup = document.createElementNS(ns, 'g');
+      ALL_EDGES.forEach(([a, b]) => {
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2 - 14;
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`);
+        const isLinked = a.id === active.id || b.id === active.id;
+        path.setAttribute('class', `graph-edge${isLinked ? ' linked' : ''}`);
+        if (state.cluster !== 'all' && a.cluster !== state.cluster && b.cluster !== state.cluster) {
+          path.setAttribute('stroke-opacity', '0.12');
+        }
+        edgeGroup.appendChild(path);
+      });
+      graphSvg.appendChild(edgeGroup);
+
+      // Draw nodes
+      const nodeGroup = document.createElementNS(ns, 'g');
+      NOTES.forEach((n) => {
+        const g = document.createElementNS(ns, 'g');
+        const isActive = n.id === active.id;
+        const isNeighbor = !isActive && neighborSet.has(n.id);
+        const isDimmed = state.cluster !== 'all' && n.cluster !== state.cluster && !isActive;
+        g.setAttribute('class', `graph-node${isActive ? ' active' : ''}${isNeighbor ? ' neighbor' : ''}${isDimmed ? ' dimmed' : ''}`);
+        g.setAttribute('role', 'button');
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('aria-label', `Select note ${n.title}`);
+
+        const halo = document.createElementNS(ns, 'circle');
+        halo.setAttribute('cx', String(n.x));
+        halo.setAttribute('cy', String(n.y));
+        halo.setAttribute('r', '22');
+        halo.setAttribute('class', 'node-halo');
+
+        const ring = document.createElementNS(ns, 'circle');
+        ring.setAttribute('cx', String(n.x));
+        ring.setAttribute('cy', String(n.y));
+        ring.setAttribute('r', '14');
+        ring.setAttribute('class', 'node-ring');
+
+        const core = document.createElementNS(ns, 'circle');
+        core.setAttribute('cx', String(n.x));
+        core.setAttribute('cy', String(n.y));
+        core.setAttribute('r', n.cluster === 'core' ? '5.5' : '4.2');
+        core.setAttribute('class', 'node-core');
+
+        const label = document.createElementNS(ns, 'text');
+        label.setAttribute('x', String(n.x));
+        label.setAttribute('y', String(n.y + 21));
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('class', 'node-label');
+        label.textContent = n.title;
+
+        g.append(halo, ring, core, label);
+        g.addEventListener('click', () => selectNote(n.id));
+        g.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            selectNote(n.id);
+          }
+        });
+        nodeGroup.appendChild(g);
+      });
+      graphSvg.appendChild(nodeGroup);
+
+      edgeReadout.textContent = `${neighborSet.size} direct links`;
+      focusTag.textContent = active.coord;
+    }
+
+    function renderRightPanel() {
+      const active = NOTES.find((n) => n.id === state.activeId) || NOTES[0];
+      noteTitle.textContent = active.title;
+      noteClusterBadge.textContent = `${active.cluster === 'core' ? 'Core' : 'Field'} · ${state.view === 'daily' ? 'Daily Entry' : 'Linked Note'}`;
+      noteDateLabel.textContent = active.dateLabel;
+      noteEditor.value = state.customBodies[active.id] ?? active.body;
+
+      document.querySelectorAll('.date-chip').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.date === active.date);
+      });
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.setAttribute('aria-selected', String(btn.dataset.view === state.view));
+      });
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.cluster === state.cluster);
+      });
+
+      if (state.view === 'archive') {
+        rightPanelLabel.textContent = 'Note index';
+        noteEditor.hidden = true;
+        wikilinkRow.hidden = true;
+        archiveList.hidden = false;
+        archiveList.innerHTML = '';
+        NOTES.slice(0, 6).forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'archive-row';
+          btn.innerHTML = `<span>${item.title}</span><small>${item.dateLabel.split(' · ')[0]}</small>`;
+          btn.addEventListener('click', () => {
+            state.view = 'graph';
+            selectNote(item.id);
+          });
+          archiveList.appendChild(btn);
+        });
+      } else {
+        rightPanelLabel.textContent = state.view === 'daily' ? 'Daily log' : 'Active note';
+        noteEditor.hidden = false;
+        wikilinkRow.hidden = false;
+        archiveList.hidden = true;
+        wikilinkRow.innerHTML = '';
+        active.links.forEach((linkId) => {
+          const target = NOTES.find((x) => x.id === linkId);
+          if (!target) return;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'wikilink-chip';
+          chip.textContent = `[[${target.title}]]`;
+          chip.addEventListener('click', () => selectNote(target.id));
+          wikilinkRow.appendChild(chip);
+        });
+      }
+
+      const incoming = NOTES.filter((n) => n.id !== active.id && (n.links.includes(active.id) || active.links.includes(n.id))).slice(0, 2);
+      backlinkCount.textContent = `${incoming.length} references`;
+      backlinkList.innerHTML = '';
+      incoming.forEach((src) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'backlink-item';
+        const excerpt = src.body.split('\n')[0];
+        btn.innerHTML = `<strong>${src.title}</strong><span>${excerpt}</span>`;
+        btn.addEventListener('click', () => selectNote(src.id));
+        backlinkList.appendChild(btn);
+      });
+    }
+
+    let switchTimer = null;
+    function selectNote(id, immediate = false) {
+      if (id === state.activeId && !immediate) return;
+      state.activeId = id;
+      if (immediate) {
+        noteBody.classList.remove('switching');
+        renderGraph();
+        renderRightPanel();
+        return;
+      }
+      noteBody.classList.add('switching');
+      clearTimeout(switchTimer);
+      renderGraph();
+      switchTimer = setTimeout(() => {
+        renderRightPanel();
+        noteBody.classList.remove('switching');
+      }, 120);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('visible'), 1600);
+    }
+
+    noteEditor.addEventListener('input', () => {
+      state.customBodies[state.activeId] = noteEditor.value;
+      saveState.textContent = 'Edited just now';
+    });
+
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.view = btn.dataset.view;
+        renderRightPanel();
+      });
+    });
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.cluster = btn.dataset.cluster;
+        renderGraph();
+        renderRightPanel();
+      });
+    });
+
+    document.querySelectorAll('.date-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const match = NOTES.find((n) => n.date === btn.dataset.date);
+        if (match) {
+          state.view = 'daily';
+          selectNote(match.id);
+        }
+      });
+    });
+
+    document.getElementById('newNoteBtn').addEventListener('click', () => {
+      state.view = 'daily';
+      selectNote('observatory');
+      noteEditor.focus();
+      showToast('Ready to capture thought');
+    });
+
+    renderStarfield();
+    renderGraph();
+    renderRightPanel();
+
+    window.__demoCapture = {
+      durationMs: 7500,
+      fps: 24,
+      seek(ms) {
+        const t = Math.max(0, Math.min(7500, ms));
+        if (t < 1500) {
+          state.view = 'graph';
+          state.cluster = 'all';
+          selectNote('observatory', true);
+          saveState.textContent = 'Synced locally';
+        } else if (t < 3300) {
+          state.view = 'graph';
+          state.cluster = 'all';
+          selectNote('orbital', true);
+          saveState.textContent = 'Linked 3 notes';
+        } else if (t < 5100) {
+          state.view = 'daily';
+          state.cluster = 'core';
+          selectNote('glass', true);
+          saveState.textContent = 'Daily entry active';
+        } else if (t < 6400) {
+          state.view = 'archive';
+          state.cluster = 'all';
+          selectNote('quiet-type', true);
+          saveState.textContent = 'Index view';
+        } else {
+          state.view = 'graph';
+          state.cluster = 'all';
+          selectNote('observatory', true);
+          saveState.textContent = 'Synced locally';
+        }
+        // Subtle deterministic starfield horizontal parallax
+        const shift = Math.sin((t / 7500) * Math.PI * 2) * 8;
+        starBackdrop.style.transform = `translate3d(${shift.toFixed(2)}px, 0, 0)`;
+      }
+    };
+  </script>
+</body>
+</html>

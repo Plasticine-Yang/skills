@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en" data-vision="sky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Umbra — Sky Instrument</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    [data-vision="sky"] {
+      --pd-color-bg: oklch(0.154 0.011 292.9);
+      --pd-color-surface: oklch(0.196 0.015 294.7);
+      --pd-color-surface-raised: oklch(0.239 0.021 291.2);
+      --pd-color-surface-recessed: oklch(0.134 0.009 289.3);
+      --pd-color-border: oklch(0.309 0.028 290.5);
+      --pd-color-border-soft: oklch(0.360 0.026 290.5 / 0.55);
+      --pd-color-rim: oklch(0.950 0.021 320.7 / 0.055);
+      --pd-color-ink: oklch(0.950 0.021 320.7);
+      --pd-color-ink-muted: oklch(0.693 0.037 296.5);
+      --pd-color-accent: oklch(0.813 0.092 79.4);
+      --pd-color-accent-ink: oklch(0.187 0.016 84.1);
+      --pd-color-zenith: oklch(0.298 0.090 286.8);
+      --pd-color-zenith-core: oklch(0.205 0.052 288.0);
+      --pd-color-sky: oklch(0.716 0.116 283.7);
+      --pd-color-band-edge: oklch(0.450 0.110 280.0 / 0.58);
+      --pd-color-red-night: oklch(0.624 0.167 23.4);
+      --pd-color-switch-track: oklch(0.239 0.021 291.2);
+      --pd-color-switch-knob: oklch(0.880 0.014 295.0);
+      --pd-color-moon-fill: oklch(0.945 0.022 86.0);
+      --pd-color-moon-shadow: oklch(0.165 0.014 294.0);
+      --pd-color-star: oklch(0.960 0.018 290.0);
+
+      --pd-font-display: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-body: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+      --pd-radius-sm: 8px;
+      --pd-radius-md: 14px;
+      --pd-radius-lg: 20px;
+      --pd-radius-full: 9999px;
+
+      --pd-motion-fast: 140ms;
+      --pd-motion-base: 280ms;
+      --pd-motion-exit: 140ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* True narrowband astronomical red night-vision spectrum */
+    [data-vision="red"] {
+      --pd-color-bg: oklch(0.112 0.032 14.0);
+      --pd-color-surface: oklch(0.145 0.036 17.0);
+      --pd-color-surface-raised: oklch(0.195 0.055 18.0);
+      --pd-color-surface-recessed: oklch(0.092 0.028 12.0);
+      --pd-color-border: oklch(0.320 0.092 20.0);
+      --pd-color-border-soft: oklch(0.360 0.105 20.0 / 0.55);
+      --pd-color-rim: oklch(0.624 0.167 23.4 / 0.12);
+      --pd-color-ink: oklch(0.680 0.178 24.0);
+      --pd-color-ink-muted: oklch(0.515 0.128 21.0);
+      --pd-color-accent: oklch(0.624 0.167 23.4);
+      --pd-color-accent-ink: oklch(0.120 0.036 15.0);
+      --pd-color-zenith: oklch(0.260 0.088 18.0);
+      --pd-color-zenith-core: oklch(0.155 0.045 14.0);
+      --pd-color-sky: oklch(0.560 0.155 22.0);
+      --pd-color-band-edge: oklch(0.450 0.130 20.0 / 0.55);
+      --pd-color-red-night: oklch(0.660 0.185 24.0);
+      --pd-color-switch-track: oklch(0.290 0.095 20.0);
+      --pd-color-switch-knob: oklch(0.660 0.185 24.0);
+      --pd-color-moon-fill: oklch(0.624 0.167 23.4);
+      --pd-color-moon-shadow: oklch(0.115 0.032 14.0);
+      --pd-color-star: oklch(0.700 0.175 24.0);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 360ms var(--pd-motion-ease), color 360ms var(--pd-motion-ease);
+      overflow-x: hidden;
+    }
+
+    button:focus-visible,
+    [role="switch"]:focus-visible,
+    [role="slider"]:focus-visible {
+      outline: 2px solid var(--pd-color-accent);
+      outline-offset: 2px;
+    }
+
+    .instrument {
+      width: 100%;
+      max-width: 1280px;
+      height: 100vh;
+      min-height: 720px;
+      max-height: 720px;
+      margin: 0 auto;
+      padding: 20px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    /* Header bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--pd-font-display);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-ink);
+    }
+
+    .site-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .site-info strong {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+    }
+
+    .site-info span {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .right-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .clock-block {
+      text-align: right;
+    }
+
+    .clock-block strong {
+      display: block;
+      font-family: var(--pd-font-mono);
+      font-size: 18px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      color: var(--pd-color-ink);
+      line-height: 1.2;
+    }
+
+    .clock-block span {
+      font-family: var(--pd-font-mono);
+      font-size: 10.5px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .nv-switch {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 6px 14px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 var(--pd-color-rim);
+      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
+        border-color var(--pd-motion-base) var(--pd-motion-ease),
+        color var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .nv-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-red-night);
+    }
+
+    .switch-track {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-switch-track);
+      border: 1px solid var(--pd-color-border);
+      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
+        border-color var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-switch-knob);
+      transition: transform var(--pd-motion-base) var(--pd-motion-ease),
+        background-color var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .nv-switch[aria-checked="true"] {
+      border-color: var(--pd-color-red-night);
+    }
+
+    .nv-switch[aria-checked="true"] .switch-knob {
+      transform: translateX(20px);
+    }
+
+    /* Main bento layout */
+    .grid-main {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+      gap: 14px;
+    }
+
+    .right-col {
+      display: grid;
+      grid-template-rows: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .right-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .panel {
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border-soft);
+      border-radius: var(--pd-radius-lg);
+      box-shadow: inset 0 1px 0 var(--pd-color-rim);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      transition: background-color 360ms var(--pd-motion-ease), border-color 360ms var(--pd-motion-ease);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--pd-font-body);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+    }
+
+    .icon-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--pd-radius-sm);
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-border-soft);
+      display: grid;
+      place-items: center;
+      color: var(--pd-color-sky);
+      transition: color 360ms var(--pd-motion-ease), background-color 360ms var(--pd-motion-ease);
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--pd-font-mono);
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--pd-color-ink);
+      background-color: var(--pd-color-surface-recessed);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-full);
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-sky);
+    }
+
+    /* Sky dome */
+    .dome-wrap {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      padding: 6px 0;
+    }
+
+    .dome-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 452px;
+      display: block;
+    }
+
+    .faint-stars {
+      transition: opacity 420ms var(--pd-motion-ease);
+    }
+
+    .dome-foot {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--pd-color-border-soft);
+      flex-shrink: 0;
+    }
+
+    .star-stat-label {
+      display: block;
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .star-big {
+      font-family: var(--pd-font-display);
+      font-size: 38px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-ink);
+    }
+
+    .dome-sub-stats {
+      display: flex;
+      gap: 22px;
+    }
+
+    .dome-sub-stats strong {
+      display: block;
+      font-family: var(--pd-font-mono);
+      font-size: 14px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      color: var(--pd-color-ink);
+      margin-top: 2px;
+    }
+
+    /* Moon card */
+    .moon-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .moon-num {
+      font-family: var(--pd-font-display);
+      font-size: 40px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      letter-spacing: -0.025em;
+    }
+
+    .moon-num span {
+      font-size: 18px;
+      color: var(--pd-color-ink-muted);
+      margin-left: 2px;
+    }
+
+    .moon-phase-name {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .moon-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      padding-top: 10px;
+      border-top: 1px solid var(--pd-color-border-soft);
+      flex-shrink: 0;
+    }
+
+    .day-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--pd-color-ink-muted);
+      border-radius: var(--pd-radius-sm);
+      padding: 4px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+        border-color var(--pd-motion-fast) var(--pd-motion-ease),
+        color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .day-btn.active {
+      background-color: var(--pd-color-surface-raised);
+      border-color: var(--pd-color-border);
+      color: var(--pd-color-ink);
+    }
+
+    /* ISS pass card */
+    .remind-btn {
+      appearance: none;
+      border: 1px solid var(--pd-color-border);
+      background-color: var(--pd-color-surface-recessed);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-mono);
+      font-size: 10.5px;
+      padding: 4px 10px;
+      border-radius: var(--pd-radius-full);
+      cursor: pointer;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
+        background-color var(--pd-motion-fast) var(--pd-motion-ease),
+        color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .remind-btn.active {
+      border-color: var(--pd-color-accent);
+      background-color: var(--pd-color-surface-raised);
+      color: var(--pd-color-accent);
+    }
+
+    .iss-countdown {
+      margin-top: 12px;
+      font-family: var(--pd-font-mono);
+      font-size: 36px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+
+    .iss-countdown span {
+      font-family: var(--pd-font-body);
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+      margin-left: 6px;
+    }
+
+    .iss-sub {
+      margin-top: 6px;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .iss-arc-wrap {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      min-height: 0;
+    }
+
+    /* Darkness timeline card */
+    .darkness-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 184px minmax(0, 1fr);
+      gap: 20px;
+      align-items: end;
+      padding-top: 12px;
+    }
+
+    .darkness-duration {
+      font-family: var(--pd-font-display);
+      font-size: 34px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      margin: 6px 0;
+    }
+
+    .darkness-duration span {
+      font-size: 16px;
+      color: var(--pd-color-ink-muted);
+      margin: 0 4px 0 2px;
+    }
+
+    .darkness-meta {
+      margin-top: 14px;
+      display: flex;
+      gap: 20px;
+    }
+
+    .darkness-meta strong {
+      display: block;
+      font-family: var(--pd-font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--pd-color-ink);
+      margin-top: 2px;
+    }
+
+    .scrubber-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 20px;
+    }
+
+    .time-chip {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      font-family: var(--pd-font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-ink);
+      color: var(--pd-color-bg);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .scrubber-hit {
+      position: relative;
+      width: 100%;
+      height: 104px;
+      cursor: ew-resize;
+      user-select: none;
+    }
+
+    .scrubber-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      color: var(--pd-color-ink-muted);
+      padding: 0 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="instrument">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="wordmark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke="var(--pd-color-ink)" stroke-width="1.4" opacity="0.88" />
+            <path d="M12 2.5a9.5 9.5 0 1 0 0 19 7.2 7.2 0 1 1 0-19Z" fill="var(--pd-color-ink)" opacity="0.22" />
+          </svg>
+          <span>umbra</span>
+        </div>
+        <div class="site-info">
+          <strong>Hollow Ridge</strong>
+          <span>47.21°N · 1,412 m · Bortle 3</span>
+        </div>
+      </div>
+
+      <div class="right-header">
+        <div class="clock-block">
+          <strong id="clockVal">22:14:32</strong>
+          <span id="adaptMeta">Sat 12 Dec · Sun -54°</span>
+        </div>
+        <button class="nv-switch" id="nvToggle" type="button" role="switch" aria-checked="false" aria-label="Toggle red-light night vision mode">
+          <i class="nv-indicator" aria-hidden="true"></i>
+          <span>Night vision</span>
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+    </header>
+
+    <section class="grid-main">
+      <!-- Left full-height star dome -->
+      <article class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="icon-badge" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M4 20l5-5M9 15l9-9 2 2-9 9M14 6l4 4M8 20h8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span>Tonight's sky</span>
+          </div>
+          <span class="pill-tag"><i class="pill-dot"></i><span id="skyModeTag">PREVIEW 17:24</span></span>
+        </div>
+
+        <div class="dome-wrap">
+          <svg class="dome-svg" id="domeSvg" viewBox="0 0 420 420" role="img" aria-label="Circular sky dome star chart">
+            <defs>
+              <radialGradient id="domeGrad" cx="50%" cy="54%" r="54%">
+                <stop offset="0%" stop-color="var(--pd-color-zenith-core)" />
+                <stop offset="72%" stop-color="var(--pd-color-zenith)" />
+                <stop offset="100%" stop-color="var(--pd-color-sky)" stop-opacity="0.34" />
+              </radialGradient>
+              <clipPath id="domeClip">
+                <circle cx="210" cy="210" r="184" />
+              </clipPath>
+            </defs>
+
+            <!-- Cardinal directions -->
+            <text x="210" y="16" text-anchor="middle" fill="var(--pd-color-ink-muted)" font-size="11" font-family="JetBrains Mono, monospace">N</text>
+            <text x="210" y="414" text-anchor="middle" fill="var(--pd-color-ink-muted)" font-size="11" font-family="JetBrains Mono, monospace">S</text>
+            <text x="12" y="214" text-anchor="middle" fill="var(--pd-color-ink-muted)" font-size="11" font-family="JetBrains Mono, monospace">E</text>
+            <text x="408" y="214" text-anchor="middle" fill="var(--pd-color-ink-muted)" font-size="11" font-family="JetBrains Mono, monospace">W</text>
+
+            <circle cx="210" cy="210" r="184" fill="url(#domeGrad)" stroke="var(--pd-color-border)" stroke-width="1.2" />
+            <circle cx="210" cy="210" r="122" fill="none" stroke="var(--pd-color-ink-muted)" stroke-width="0.6" opacity="0.26" />
+            <circle cx="210" cy="210" r="61" fill="none" stroke="var(--pd-color-ink-muted)" stroke-width="0.6" opacity="0.22" />
+
+            <g clip-path="url(#domeClip)" id="skyGroup">
+              <!-- Faint Milky Way band -->
+              <ellipse cx="220" cy="200" rx="220" ry="44" transform="rotate(-38 220 200)" fill="var(--pd-color-sky)" opacity="0.09" />
+              <!-- Constellation lines -->
+              <g id="constLines" stroke="var(--pd-color-sky)" stroke-width="0.85" fill="none" opacity="0.44"></g>
+              <!-- Bright primary stars -->
+              <g id="brightStars"></g>
+              <!-- Faint dark-adapted stars -->
+              <g id="faintStars" class="faint-stars" opacity="0"></g>
+              <!-- ISS pass ground track -->
+              <path id="issGroundTrack" d="M 80 286 Q 210 212 342 244" fill="none" stroke="var(--pd-color-accent)" stroke-width="1.4" stroke-dasharray="3 4" opacity="0" />
+              <!-- Labels -->
+              <g id="constLabels" fill="var(--pd-color-ink-muted)" font-size="9" font-family="JetBrains Mono, monospace" letter-spacing="0.08em"></g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="dome-foot">
+          <div>
+            <span class="star-stat-label">Stars overhead</span>
+            <div class="star-big" id="starCount">722</div>
+          </div>
+          <div class="dome-sub-stats">
+            <div>
+              <span class="star-stat-label">Limit</span>
+              <strong id="limitMag">mag 4.9</strong>
+            </div>
+            <div>
+              <span class="star-stat-label">Geminids</span>
+              <strong>38 / hr</strong>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Right two-row stack -->
+      <div class="right-col">
+        <div class="right-top">
+          <!-- Moon panel -->
+          <article class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="icon-badge" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="M18 14.5A7 7 0 0 1 9.5 6a7 7 0 1 0 8.5 8.5Z" />
+                  </svg>
+                </span>
+                <span>Moon</span>
+              </div>
+              <span class="pill-tag" id="moonSetTag">Set 19:24</span>
+            </div>
+
+            <div class="moon-body">
+              <div>
+                <div class="moon-num"><strong id="moonPct">11</strong><span>%</span></div>
+                <div class="moon-phase-name" id="moonPhaseText">Waxing crescent · 3.4 d</div>
+              </div>
+              <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+                <circle cx="48" cy="48" r="41" fill="var(--pd-color-moon-fill)" opacity="0.92" />
+                <circle id="moonMask" cx="38" cy="48" r="40" fill="var(--pd-color-moon-shadow)" />
+                <circle cx="48" cy="48" r="41" fill="none" stroke="var(--pd-color-border)" stroke-width="1" />
+              </svg>
+            </div>
+
+            <div class="moon-strip" id="moonStrip" role="group" aria-label="7 day moon phase strip"></div>
+          </article>
+
+          <!-- ISS pass panel -->
+          <article class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="icon-badge" style="color: var(--pd-color-accent);" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="M6 18L18 6M9 7l8 8M4 13l7 7" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>ISS pass</span>
+              </div>
+              <button class="remind-btn" id="remindBtn" type="button">Remind</button>
+            </div>
+
+            <div>
+              <div class="iss-countdown"><strong id="issTime">06:58</strong><span>to rise</span></div>
+              <div class="iss-sub">22:21 west · peaks 71° · mag -3.7</div>
+            </div>
+
+            <div class="iss-arc-wrap">
+              <svg width="100%" height="96" viewBox="0 0 260 96" aria-hidden="true">
+                <line x1="12" y1="74" x2="248" y2="74" stroke="var(--pd-color-border)" stroke-width="1" />
+                <line x1="130" y1="22" x2="130" y2="74" stroke="var(--pd-color-border)" stroke-width="0.8" stroke-dasharray="2 3" />
+                <path d="M 18 74 Q 130 -16 242 74" fill="none" stroke="var(--pd-color-accent)" stroke-width="1.8" />
+                <circle id="issDot" cx="222" cy="59" r="4" fill="var(--pd-color-accent)" />
+                <text x="130" y="18" text-anchor="middle" fill="var(--pd-color-ink-muted)" font-size="10" font-family="JetBrains Mono, monospace">71°</text>
+                <text x="12" y="90" fill="var(--pd-color-ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">ESE 118°</text>
+                <text x="248" y="90" text-anchor="end" fill="var(--pd-color-ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">W 262°</text>
+              </svg>
+            </div>
+          </article>
+        </div>
+
+        <!-- Darkness timeline scrubber -->
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span class="icon-badge" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <path d="M12 3v3M5 12H2m20 0h-3M6.5 6.5l2 2m9-2-2 2M4 18h16M7 18a5 5 0 0 1 10 0" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span>Darkness</span>
+            </div>
+            <span class="pill-tag">Best 19:30 – 03:40</span>
+          </div>
+
+          <div class="darkness-body">
+            <div>
+              <span class="star-stat-label">Moonless & clear</span>
+              <div class="darkness-duration">8<span>h</span>10<span>m</span></div>
+              <div style="font-size: 11.5px; color: var(--pd-color-ink-muted);">5h 26m left tonight</div>
+              <div class="darkness-meta">
+                <div>
+                  <span class="star-stat-label">Seeing</span>
+                  <strong>1.3"</strong>
+                </div>
+                <div>
+                  <span class="star-stat-label">Transp.</span>
+                  <strong>9 / 10</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="scrubber-area">
+              <span class="time-chip" id="timeChip" style="left: 12%;">17:24</span>
+              <div class="scrubber-hit" id="scrubber" role="slider" tabindex="0"
+                aria-label="Preview darkness timeline time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12">
+                <svg width="100%" height="104" viewBox="0 0 430 104" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="darkBandGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="var(--pd-color-sky)" stop-opacity="0.58" />
+                      <stop offset="16%" stop-color="var(--pd-color-zenith-core)" stop-opacity="0.92" />
+                      <stop offset="84%" stop-color="var(--pd-color-zenith-core)" stop-opacity="0.92" />
+                      <stop offset="100%" stop-color="var(--pd-color-sky)" stop-opacity="0.58" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Cloud curve -->
+                  <path d="M0 32 Q 110 28 210 30 T 340 24 T 430 14" fill="none" stroke="var(--pd-color-ink-muted)" stroke-width="1.3" opacity="0.65" />
+                  <text x="2" y="22" fill="var(--pd-color-ink-muted)" font-size="9" font-family="JetBrains Mono, monospace">CLOUD</text>
+                  <text x="428" y="10" text-anchor="end" fill="var(--pd-color-ink-muted)" font-size="9" font-family="JetBrains Mono, monospace">62%</text>
+                  <!-- Darkness window band -->
+                  <rect x="0" y="42" width="430" height="44" rx="10" fill="url(#darkBandGrad)" stroke="var(--pd-color-border)" stroke-width="1" />
+                  <g id="bandStars" fill="var(--pd-color-star)" opacity="0.5"></g>
+                  <text x="86" y="54" fill="var(--pd-color-ink-muted)" font-size="8.5" font-family="JetBrains Mono, monospace">MOONSET</text>
+                  <!-- Active horizon span -->
+                  <line x1="92" y1="98" x2="318" y2="98" stroke="var(--pd-color-sky)" stroke-width="1.6" />
+                  <line x1="92" y1="94" x2="92" y2="102" stroke="var(--pd-color-sky)" stroke-width="1.4" />
+                  <line x1="318" y1="94" x2="318" y2="102" stroke="var(--pd-color-sky)" stroke-width="1.4" />
+                  <!-- Scrubber vertical marker -->
+                  <line id="scrubLine" x1="52" y1="0" x2="52" y2="86" stroke="var(--pd-color-ink)" stroke-width="1.6" />
+                  <circle id="scrubDot" cx="52" cy="64" r="4.5" fill="var(--pd-color-ink)" />
+                </svg>
+              </div>
+              <div class="scrubber-ticks">
+                <span>16</span><span>18</span><span>20</span><span>22</span><span>00</span><span>02</span><span>04</span><span>06</span><span>08</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DAYS = [
+      { d: 'S', pct: 11, label: 'Waxing crescent · 3.4 d', set: 'Set 19:24', offset: -10 },
+      { d: 'S', pct: 19, label: 'Waxing crescent · 4.4 d', set: 'Set 20:18', offset: -18 },
+      { d: 'M', pct: 29, label: 'Waxing crescent · 5.4 d', set: 'Set 21:14', offset: -26 },
+      { d: 'T', pct: 41, label: 'First quarter · 6.4 d', set: 'Set 22:08', offset: -36 },
+      { d: 'W', pct: 53, label: 'First quarter · 7.4 d', set: 'Set 23:02', offset: -48 },
+      { d: 'T', pct: 66, label: 'Waxing gibbous · 8.4 d', set: 'Set 00:05', offset: -58 },
+      { d: 'F', pct: 77, label: 'Waxing gibbous · 9.4 d', set: 'Set 01:12', offset: -68 }
+    ];
+
+    const state = {
+      red: false,
+      scrub: 0.12,
+      dayIdx: 0,
+      remind: false,
+      adaptPct: 0
+    };
+
+    function seeded(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function buildSkyDome() {
+      const ns = 'http://www.w3.org/2000/svg';
+      const constLines = document.getElementById('constLines');
+      const brightStars = document.getElementById('brightStars');
+      const faintStars = document.getElementById('faintStars');
+      const constLabels = document.getElementById('constLabels');
+      const bandStars = document.getElementById('bandStars');
+
+      const chains = [
+        [[148, 128], [168, 142], [186, 134], [204, 152], [224, 140]], // Cassiopeia
+        [[164, 212], [190, 228], [222, 232], [238, 256], [206, 266], [190, 228]], // Pegasus
+        [[104, 198], [126, 216], [140, 240], [118, 264]], // Taurus
+        [[266, 178], [286, 196], [308, 210], [286, 232], [262, 220]], // Cygnus
+        [[126, 100], [148, 92], [164, 108], [150, 118]] // Auriga
+      ];
+      chains.forEach((pts) => {
+        const pl = document.createElementNS(ns, 'polyline');
+        pl.setAttribute('points', pts.map((p) => p.join(',')).join(' '));
+        constLines.appendChild(pl);
+        pts.forEach(([x, y]) => {
+          const c = document.createElementNS(ns, 'circle');
+          c.setAttribute('cx', String(x)); c.setAttribute('cy', String(y));
+          c.setAttribute('r', '2.3');
+          c.setAttribute('fill', 'var(--pd-color-star)');
+          brightStars.appendChild(c);
+        });
+      });
+
+      const rand = seeded(722);
+      for (let i = 0; i < 65; i++) {
+        const ang = rand() * Math.PI * 2;
+        const rad = Math.sqrt(rand()) * 176;
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', (210 + Math.cos(ang) * rad).toFixed(1));
+        c.setAttribute('cy', (210 + Math.sin(ang) * rad).toFixed(1));
+        c.setAttribute('r', (0.7 + rand() * 1.1).toFixed(2));
+        c.setAttribute('fill', 'var(--pd-color-star)');
+        c.setAttribute('opacity', (0.35 + rand() * 0.6).toFixed(2));
+        brightStars.appendChild(c);
+      }
+
+      // Faint stars revealed under red-light dark adaptation
+      for (let i = 0; i < 160; i++) {
+        const ang = rand() * Math.PI * 2;
+        const rad = Math.sqrt(rand()) * 180;
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', (210 + Math.cos(ang) * rad).toFixed(1));
+        c.setAttribute('cy', (210 + Math.sin(ang) * rad).toFixed(1));
+        c.setAttribute('r', (0.55 + rand() * 0.85).toFixed(2));
+        c.setAttribute('fill', 'var(--pd-color-star)');
+        c.setAttribute('opacity', (0.28 + rand() * 0.62).toFixed(2));
+        faintStars.appendChild(c);
+      }
+
+      [
+        ['CASSIOPEIA', 186, 126],
+        ['PEGASUS', 208, 280],
+        ['CYGNUS', 284, 174],
+        ['TAURUS', 94, 212],
+        ['AURIGA', 142, 86],
+        ['ANDROMEDA', 152, 186],
+        ['Saturn', 142, 294],
+        ['Jupiter', 318, 260]
+      ].forEach(([txt, x, y]) => {
+        const t = document.createElementNS(ns, 'text');
+        t.setAttribute('x', String(x)); t.setAttribute('y', String(y));
+        t.setAttribute('text-anchor', 'middle');
+        t.textContent = txt;
+        constLabels.appendChild(t);
+      });
+
+      for (let i = 0; i < 42; i++) {
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', (10 + rand() * 410).toFixed(1));
+        c.setAttribute('cy', (48 + rand() * 34).toFixed(1));
+        c.setAttribute('r', (0.6 + rand() * 0.9).toFixed(2));
+        bandStars.appendChild(c);
+      }
+    }
+
+    function renderMoonStrip() {
+      const strip = document.getElementById('moonStrip');
+      strip.innerHTML = '';
+      DAYS.forEach((day, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `day-btn${idx === state.dayIdx ? ' active' : ''}`;
+        const maskCx = 9 - (idx / 6) * 6;
+        btn.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="9" cy="9" r="6.5" fill="var(--pd-color-moon-fill)" opacity="0.85" />
+            <circle cx="${maskCx.toFixed(1)}" cy="9" r="6.2" fill="var(--pd-color-moon-shadow)" />
+          </svg>
+          <span>${day.d}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.dayIdx = idx;
+          updateMoon();
+          renderMoonStrip();
+        });
+        strip.appendChild(btn);
+      });
+    }
+
+    function updateMoon() {
+      const d = DAYS[state.dayIdx];
+      document.getElementById('moonPct').textContent = String(d.pct);
+      document.getElementById('moonPhaseText').textContent = d.label;
+      document.getElementById('moonSetTag').textContent = d.set;
+      document.getElementById('moonMask').setAttribute('cx', String(48 + d.offset));
+    }
+
+    function updateScrub(frac) {
+      state.scrub = Math.max(0.03, Math.min(0.97, frac));
+      const totalMins = 16 * 60 + Math.round(state.scrub * 16 * 60);
+      const hh = String(Math.floor(totalMins / 60) % 24).padStart(2, '0');
+      const mm = String(totalMins % 60).padStart(2, '0');
+      const timeText = `${hh}:${mm}`;
+      const chip = document.getElementById('timeChip');
+      chip.textContent = timeText;
+      chip.style.left = `${(state.scrub * 100).toFixed(1)}%`;
+
+      const sx = state.scrub * 430;
+      document.getElementById('scrubLine').setAttribute('x1', sx.toFixed(1));
+      document.getElementById('scrubLine').setAttribute('x2', sx.toFixed(1));
+      document.getElementById('scrubDot').setAttribute('cx', sx.toFixed(1));
+      document.getElementById('scrubber').setAttribute('aria-valuenow', String(Math.round(state.scrub * 100)));
+
+      const isLive = state.scrub > 0.3 && state.scrub < 0.55;
+      document.getElementById('skyModeTag').textContent = isLive ? `LIVE ${timeText}` : `PREVIEW ${timeText}`;
+      document.getElementById('issGroundTrack').setAttribute('opacity', isLive ? '0.9' : '0');
+
+      const rot = (state.scrub - 0.12) * 24;
+      document.getElementById('skyGroup').setAttribute('transform', `rotate(${rot.toFixed(2)} 210 210)`);
+
+      const satX = 242 - Math.min(1, Math.max(0, (state.scrub - 0.12) / 0.55)) * 180;
+      const tNorm = (satX - 18) / 224;
+      const satY = 74 - Math.sin(tNorm * Math.PI) * 45;
+      document.getElementById('issDot').setAttribute('cx', satX.toFixed(1));
+      document.getElementById('issDot').setAttribute('cy', satY.toFixed(1));
+    }
+
+    function setVision(red, adapt = red ? 100 : 0) {
+      state.red = red;
+      state.adaptPct = adapt;
+      document.documentElement.setAttribute('data-vision', red ? 'red' : 'sky');
+      document.getElementById('nvToggle').setAttribute('aria-checked', String(red));
+
+      const faint = document.getElementById('faintStars');
+      faint.setAttribute('opacity', red ? String((adapt / 100).toFixed(2)) : '0');
+
+      const stars = red ? Math.round(722 + (adapt / 100) * 2896) : 722;
+      document.getElementById('starCount').textContent = stars.toLocaleString('en-US');
+
+      const mag = red ? (4.9 + (adapt / 100) * 1.4).toFixed(1) : '4.9';
+      document.getElementById('limitMag').textContent = `mag ${mag}`;
+
+      document.getElementById('adaptMeta').textContent = red
+        ? `Dark adaptation ${Math.round(adapt)}%`
+        : 'Sat 12 Dec · Sun -54°';
+    }
+
+    document.getElementById('nvToggle').addEventListener('click', () => {
+      setVision(!state.red, !state.red ? 100 : 0);
+    });
+
+    document.getElementById('remindBtn').addEventListener('click', (ev) => {
+      state.remind = !state.remind;
+      ev.currentTarget.classList.toggle('active', state.remind);
+      ev.currentTarget.textContent = state.remind ? '22:19 Set' : 'Remind';
+    });
+
+    const scrubber = document.getElementById('scrubber');
+    let dragging = false;
+    function handleScrubPointer(ev) {
+      const rect = scrubber.getBoundingClientRect();
+      updateScrub((ev.clientX - rect.left) / rect.width);
+    }
+    scrubber.addEventListener('pointerdown', (ev) => {
+      dragging = true;
+      scrubber.setPointerCapture(ev.pointerId);
+      handleScrubPointer(ev);
+    });
+    scrubber.addEventListener('pointermove', (ev) => {
+      if (dragging) handleScrubPointer(ev);
+    });
+    scrubber.addEventListener('pointerup', () => { dragging = false; });
+    scrubber.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowLeft') updateScrub(state.scrub - 0.04);
+      if (ev.key === 'ArrowRight') updateScrub(state.scrub + 0.04);
+    });
+
+    buildSkyDome();
+    renderMoonStrip();
+    updateMoon();
+    updateScrub(0.09);
+    setVision(false, 0);
+
+    window.__demoCapture = {
+      durationMs: 7500,
+      fps: 24,
+      seek(ms) {
+        const t = Math.max(0, Math.min(7500, ms));
+        if (t < 1500) {
+          setVision(false, 0);
+          updateScrub(0.09);
+          document.getElementById('clockVal').textContent = '22:14:32';
+          document.getElementById('issTime').textContent = '06:58';
+        } else if (t < 3100) {
+          const p = (t - 1500) / 1600;
+          setVision(false, 0);
+          updateScrub(0.09 + p * 0.30);
+          document.getElementById('clockVal').textContent = '22:14:39';
+          document.getElementById('issTime').textContent = '06:51';
+        } else if (t < 5800) {
+          const p = (t - 3100) / 2200;
+          const adapt = Math.min(100, Math.max(35, p * 100));
+          setVision(true, adapt);
+          updateScrub(0.39);
+          document.getElementById('clockVal').textContent = '22:14:46';
+          document.getElementById('issTime').textContent = '06:44';
+        } else {
+          setVision(false, 0);
+          updateScrub(0.09);
+          document.getElementById('clockVal').textContent = '22:14:48';
+          document.getElementById('issTime').textContent = '06:42';
+        }
+      }
+    };
+  </script>
+</body>
+</html>

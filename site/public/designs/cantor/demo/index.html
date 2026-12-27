@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cantor — Model Run Telemetry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.160 0.020 305.3);
+      --pd-color-surface: oklch(0.197 0.024 303.8);
+      --pd-color-surface-raised: oklch(0.237 0.038 303.3);
+      --pd-color-surface-recessed: oklch(0.137 0.014 305.7);
+      --pd-color-border: oklch(0.306 0.050 302.2);
+      --pd-color-border-soft: oklch(0.340 0.048 302.2 / 0.55);
+      --pd-color-ink: oklch(0.952 0.032 321.0);
+      --pd-color-ink-muted: oklch(0.684 0.049 308.3);
+      --pd-color-accent: oklch(0.705 0.166 300.4);
+      --pd-color-accent-ink: oklch(0.175 0.046 301.1);
+      --pd-color-iris: oklch(0.579 0.204 296.6);
+      --pd-color-teal: oklch(0.729 0.081 188.3);
+      --pd-color-coral: oklch(0.692 0.133 8.7);
+      --pd-color-amber: oklch(0.763 0.113 78.7);
+      --pd-color-success: oklch(0.758 0.111 160.6);
+      --pd-color-danger: oklch(0.673 0.152 14.4);
+      --pd-color-rim: oklch(0.952 0.032 321.0 / 0.065);
+      --pd-color-sphere-wash: oklch(0.360 0.150 296.0 / 0.42);
+      --pd-color-rack-low: oklch(0.295 0.048 296.0);
+      --pd-color-rack-mid: oklch(0.455 0.095 298.0);
+      --pd-color-rack-high: oklch(0.685 0.160 300.0);
+
+      --pd-font-display: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-body: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+      --pd-radius-sm: 6px;
+      --pd-radius-md: 10px;
+      --pd-radius-lg: 14px;
+      --pd-radius-full: 9999px;
+
+      --pd-motion-fast: 130ms;
+      --pd-motion-base: 220ms;
+      --pd-motion-exit: 120ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 12px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--pd-color-accent);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1280px;
+      height: 100vh;
+      min-height: 720px;
+      max-height: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      background-color: var(--pd-color-bg);
+      overflow: hidden;
+    }
+
+    /* Left narrow rail */
+    .rail {
+      background-color: var(--pd-color-surface-recessed);
+      border-right: 1px solid var(--pd-color-border-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 10px;
+    }
+
+    .rail-brand {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--pd-radius-sm);
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-border);
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+    }
+
+    .rail-btn {
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--pd-radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--pd-color-ink-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease),
+        background-color var(--pd-motion-fast) var(--pd-motion-ease),
+        border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .rail-btn:hover {
+      color: var(--pd-color-ink);
+      background-color: var(--pd-color-surface);
+    }
+
+    .rail-btn.active {
+      color: var(--pd-color-accent);
+      background-color: var(--pd-color-surface-raised);
+      border-color: var(--pd-color-border);
+    }
+
+    .rail-spacer {
+      flex: 1;
+    }
+
+    /* Main content area */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      padding: 10px 14px 12px;
+      gap: 10px;
+    }
+
+    /* Top run bar */
+    .topbar {
+      height: 46px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 12px 0 4px;
+      border-bottom: 1px solid var(--pd-color-border-soft);
+    }
+
+    .run-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .run-title {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .run-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .run-title h1 {
+      font-family: var(--pd-font-display);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-ink);
+    }
+
+    .run-chip {
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      color: var(--pd-color-ink-muted);
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border-soft);
+      border-radius: var(--pd-radius-sm);
+      padding: 2px 6px;
+    }
+
+    .run-sub {
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .run-progress {
+      flex: 1;
+      max-width: 380px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      color: var(--pd-color-success);
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border-soft);
+      border-radius: var(--pd-radius-full);
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+
+    .status-pill.paused {
+      color: var(--pd-color-amber);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--pd-radius-full);
+      background-color: currentColor;
+    }
+
+    .step-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .step-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .step-meta strong {
+      color: var(--pd-color-ink);
+      font-weight: 500;
+    }
+
+    .progress-track {
+      height: 4px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface-recessed);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 73.7%;
+      background-color: var(--pd-color-accent);
+      border-radius: var(--pd-radius-full);
+      transition: transform var(--pd-motion-base) var(--pd-motion-ease);
+      transform-origin: left center;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 1px solid var(--pd-color-accent);
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      font-family: var(--pd-font-body);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--pd-radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity var(--pd-motion-fast) var(--pd-motion-ease),
+        transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--pd-color-border);
+      background-color: var(--pd-color-surface);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: var(--pd-radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+        border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--pd-color-surface-raised);
+      border-color: var(--pd-color-accent);
+    }
+
+    /* Bento Grid */
+    .grid-top {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 10px;
+      height: 368px;
+      flex-shrink: 0;
+    }
+
+    .right-stack {
+      display: grid;
+      grid-template-rows: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .right-mid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .grid-bottom {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.05fr) minmax(0, 0.62fr);
+      gap: 10px;
+    }
+
+    .card {
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border-soft);
+      border-radius: var(--pd-radius-md);
+      box-shadow: inset 0 1px 0 var(--pd-color-rim);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .card-label {
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .card-sub {
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    /* Latent sphere card */
+    .sphere-card {
+      position: relative;
+      background-image: radial-gradient(290px 230px at 50% 48%, var(--pd-color-sphere-wash), transparent 72%);
+    }
+
+    .sphere-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sphere-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 278px;
+      display: block;
+    }
+
+    .corner-kpi {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      pointer-events: none;
+    }
+
+    .corner-kpi .k-label {
+      font-family: var(--pd-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .corner-kpi .k-val {
+      font-family: var(--pd-font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--pd-color-ink);
+    }
+
+    .kpi-tl { top: 4px; left: 4px; }
+    .kpi-tr { top: 4px; right: 4px; text-align: right; }
+    .kpi-bl { bottom: 6px; left: 4px; }
+    .kpi-br { bottom: 6px; right: 4px; text-align: right; }
+
+    .hero-tokens {
+      font-family: var(--pd-font-display);
+      font-size: 20px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-ink);
+    }
+
+    .replay-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--pd-color-border-soft);
+      flex-shrink: 0;
+    }
+
+    .replay-track {
+      position: relative;
+      flex: 1;
+      height: 3px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface-recessed);
+    }
+
+    .replay-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 74%;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-accent);
+    }
+
+    .replay-knob {
+      position: absolute;
+      top: 50%;
+      left: 74%;
+      width: 9px;
+      height: 9px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-ink);
+      transform: translate(-50%, -50%);
+    }
+
+    /* Loss card */
+    .loss-headline {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .loss-headline strong {
+      font-family: var(--pd-font-display);
+      font-size: 18px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--pd-color-ink);
+    }
+
+    .loss-headline .delta {
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      color: var(--pd-color-success);
+    }
+
+    .loss-svg {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: block;
+    }
+
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: var(--pd-radius-full);
+      margin-right: 4px;
+    }
+
+    /* Evals list */
+    .eval-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      min-height: 0;
+      gap: 4px;
+    }
+
+    .eval-row {
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr) 36px 32px;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .eval-row span.name {
+      color: var(--pd-color-ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .eval-row span.score {
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--pd-color-ink);
+      font-size: 11px;
+    }
+
+    .eval-row span.diff {
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      font-size: 10px;
+      color: var(--pd-color-success);
+    }
+
+    .eval-row span.diff.neg {
+      color: var(--pd-color-coral);
+    }
+
+    /* Events */
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      min-height: 0;
+      gap: 5px;
+    }
+
+    .event-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 7px;
+      border-radius: var(--pd-radius-sm);
+      background-color: var(--pd-color-surface-recessed);
+    }
+
+    .event-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .event-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--pd-radius-full);
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .event-text strong {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      line-height: 1.25;
+    }
+
+    .event-text span {
+      display: block;
+      font-family: var(--pd-font-mono);
+      font-size: 9.5px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .drain-btn {
+      appearance: none;
+      border: 1px solid var(--pd-color-border);
+      background-color: var(--pd-color-surface-raised);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: var(--pd-radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
+        background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .drain-btn:hover {
+      border-color: var(--pd-color-amber);
+    }
+
+    .drain-btn.done {
+      border-color: var(--pd-color-success);
+      color: var(--pd-color-success);
+    }
+
+    /* Segmented toggle */
+    .seg-group {
+      display: inline-flex;
+      background-color: var(--pd-color-surface-recessed);
+      border-radius: var(--pd-radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--pd-color-ink-muted);
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: var(--pd-radius-sm);
+      cursor: pointer;
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease),
+        background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .seg-btn.active {
+      background-color: var(--pd-color-surface-raised);
+      color: var(--pd-color-ink);
+    }
+
+    .rack-svg {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: block;
+    }
+
+    .rack-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--pd-font-mono);
+      font-size: 9.5px;
+      color: var(--pd-color-ink-muted);
+      padding-top: 4px;
+    }
+
+    .legend-scale {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scale-bar {
+      width: 58px;
+      height: 5px;
+      border-radius: var(--pd-radius-full);
+      background: linear-gradient(90deg, var(--pd-color-rack-low), var(--pd-color-accent));
+    }
+
+    .scale-bar.temp {
+      background: linear-gradient(90deg, var(--pd-color-teal), var(--pd-color-amber), var(--pd-color-coral));
+    }
+
+    .scale-bar.mem {
+      background: linear-gradient(90deg, var(--pd-color-rack-low), var(--pd-color-teal));
+    }
+
+    /* Curriculum area */
+    .mix-svg {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .mix-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--pd-font-mono);
+      font-size: 9.5px;
+      color: var(--pd-color-ink-muted);
+      margin-bottom: 4px;
+    }
+
+    /* Cluster vitals */
+    .vitals-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 98px;
+      height: 98px;
+      display: grid;
+      place-items: center;
+    }
+
+    .gauge-text {
+      position: absolute;
+      text-align: center;
+    }
+
+    .gauge-text strong {
+      display: block;
+      font-family: var(--pd-font-display);
+      font-size: 18px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--pd-color-ink);
+      line-height: 1.1;
+    }
+
+    .gauge-text span {
+      font-family: var(--pd-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .vital-rows {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .vital-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vital-row span { color: var(--pd-color-ink-muted); }
+    .vital-row strong { color: var(--pd-color-ink); font-weight: 500; }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-accent);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      padding: 7px 12px;
+      border-radius: var(--pd-radius-sm);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity var(--pd-motion-fast) var(--pd-motion-ease),
+        transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" aria-label="Workspace navigation">
+      <div class="rail-brand" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pd-color-accent)" stroke-width="1.8">
+          <path d="M4 16l4-8 4 5 4-6 4 9" />
+        </svg>
+      </div>
+      <button class="rail-btn active" type="button" aria-label="Overview">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M4 12h4l2.5-6 3 12 2.5-6H20" />
+        </svg>
+      </button>
+      <button class="rail-btn" type="button" aria-label="Topology">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="7" />
+          <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-24 12 12)" />
+        </svg>
+      </button>
+      <button class="rail-btn" type="button" aria-label="Evaluations">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M5 19V10M12 19V5M19 19v-7" />
+        </svg>
+      </button>
+      <button class="rail-btn" type="button" aria-label="Datasets">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <ellipse cx="12" cy="6" rx="7" ry="2.8" />
+          <path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6" />
+        </svg>
+      </button>
+      <div class="rail-spacer"></div>
+      <button class="rail-btn" type="button" aria-label="Settings">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-1.9 1.9-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V20h-2.6v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1-1.9-1.9.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H4v-2.6h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1 1.9-1.9.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V4h2.6v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1 1.9 1.9-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H20v2.6h-.1a1.6 1.6 0 0 0-1.5 1z" />
+        </svg>
+      </button>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="run-id">
+          <div class="run-title">
+            <div class="run-title-row">
+              <h1>Cantor-34B</h1>
+              <span class="run-chip">run 0917 · pretrain</span>
+            </div>
+            <span class="run-sub">512 GPUs · 64 nodes · started 11d 4h ago</span>
+          </div>
+        </div>
+
+        <div class="run-progress">
+          <span class="status-pill" id="liveBadge"><i class="status-dot"></i><span id="liveText">Training</span></span>
+          <div class="step-block">
+            <div class="step-meta">
+              <span>Step <strong id="stepVal">184,359</strong> / 250,000</span>
+              <span id="etaVal">ETA 2d 6h</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="btn-primary" id="ckptBtn" type="button">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 12h14M12 5v14" />
+            </svg>
+            <span>Checkpoint now</span>
+          </button>
+          <button class="btn-ghost" id="toggleLiveBtn" type="button">
+            <span id="toggleLiveIcon">II</span>
+            <span id="toggleLiveLabel">Pause</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="grid-top">
+        <div class="card sphere-card">
+          <div class="card-head">
+            <span class="card-label">Run State · Latent Sphere</span>
+            <span class="hero-tokens" id="tokensVal">1.42T</span>
+          </div>
+          <div class="sphere-stage">
+            <svg class="sphere-svg" id="sphereSvg" viewBox="0 0 420 280" role="img" aria-label="Orbital latent space point cloud"></svg>
+            <div class="corner-kpi kpi-tl">
+              <span class="k-label">LR</span>
+              <span class="k-val" id="lrVal">2.1e-4</span>
+            </div>
+            <div class="corner-kpi kpi-tr">
+              <span class="k-label">GRAD NORM</span>
+              <span class="k-val" id="gradVal">0.60</span>
+            </div>
+            <div class="corner-kpi kpi-bl">
+              <span class="k-label">LOSS</span>
+              <span class="k-val" id="sphereLossVal">1.693</span>
+            </div>
+            <div class="corner-kpi kpi-br">
+              <span class="k-label">TOK / S</span>
+              <span class="k-val" id="toksVal">3.12M</span>
+            </div>
+          </div>
+          <div class="replay-bar">
+            <span class="card-sub">Now · <span id="replayStep">184,359</span></span>
+            <div class="replay-track">
+              <div class="replay-fill" id="replayFill"></div>
+              <div class="replay-knob" id="replayKnob"></div>
+            </div>
+            <span class="card-sub">250k</span>
+          </div>
+        </div>
+
+        <div class="right-stack">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-label">Loss Curve</span>
+              <div class="legend-inline">
+                <span><i class="legend-dot" style="background: var(--pd-color-accent)"></i>Train</span>
+                <span><i class="legend-dot" style="background: var(--pd-color-teal)"></i>Eval</span>
+                <span><i class="legend-dot" style="background: var(--pd-color-ink-muted)"></i>Projected</span>
+              </div>
+            </div>
+            <div class="loss-headline">
+              <strong id="lossMainVal">1.693</strong>
+              <span class="delta">-0.011 per 10k steps · projected 1.66 at 250k</span>
+            </div>
+            <svg class="loss-svg" id="lossSvg" viewBox="0 0 600 132" role="img" aria-label="Training loss decay chart"></svg>
+          </div>
+
+          <div class="right-mid">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-label">Evals · 12 ckpts</span>
+                <span class="card-sub">score</span>
+              </div>
+              <div class="eval-list" id="evalList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span class="card-label">Events</span>
+                <span class="card-sub">live</span>
+              </div>
+              <div class="event-list">
+                <div class="event-row">
+                  <div class="event-main">
+                    <i class="event-dot" style="background: var(--pd-color-amber)"></i>
+                    <div class="event-text">
+                      <strong>Node n41 throttling</strong>
+                      <span>GPU 84–88°C · step time +9%</span>
+                    </div>
+                  </div>
+                  <button class="drain-btn" id="drainBtn" type="button">Drain node</button>
+                </div>
+                <div class="event-row">
+                  <div class="event-main">
+                    <i class="event-dot" style="background: var(--pd-color-accent)"></i>
+                    <div class="event-text">
+                      <strong id="lastCkptTitle">Checkpoint 184k saved</strong>
+                      <span>412 GB · verified · replicated ×3</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="event-row">
+                  <div class="event-main">
+                    <i class="event-dot" style="background: var(--pd-color-coral)"></i>
+                    <div class="event-text">
+                      <strong>Node n17 offline</strong>
+                      <span>ECC fault · hot-spare swapped in</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-bottom">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="card-label">GPU Hall · 512 Accelerators</span>
+            </div>
+            <div class="seg-group" role="tablist" aria-label="GPU rack metric">
+              <button class="seg-btn active" role="tab" type="button" data-metric="util" aria-selected="true">Util</button>
+              <button class="seg-btn" role="tab" type="button" data-metric="temp" aria-selected="false">Temp</button>
+              <button class="seg-btn" role="tab" type="button" data-metric="mem" aria-selected="false">Memory</button>
+            </div>
+          </div>
+          <svg class="rack-svg" id="rackSvg" viewBox="0 0 520 176" role="img" aria-label="Isometric GPU rack array"></svg>
+          <div class="rack-legend">
+            <div class="legend-scale">
+              <span class="scale-bar" id="rackScaleBar"></span>
+              <span id="rackScaleLabel">62% – 98% util · all-reduce wave sync</span>
+            </div>
+            <span>n41 hot · n17 offline</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-label">Data Mixture · Curriculum</span>
+            <span class="card-sub" id="mixCursorLabel">step 184k</span>
+          </div>
+          <div class="mix-legend" id="mixLegend"></div>
+          <svg class="mix-svg" id="mixSvg" viewBox="0 0 420 156" role="img" aria-label="Data mixture curriculum stacked area"></svg>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-label">Cluster Vitals</span>
+            <span class="card-sub">live</span>
+          </div>
+          <div class="vitals-body">
+            <div class="gauge-wrap">
+              <svg width="98" height="98" viewBox="0 0 98 98" aria-hidden="true">
+                <circle cx="49" cy="49" r="39" fill="none" stroke="var(--pd-color-surface-recessed)" stroke-width="7" />
+                <circle id="mfuArc" cx="49" cy="49" r="39" fill="none" stroke="var(--pd-color-accent)" stroke-width="7"
+                  stroke-linecap="round" stroke-dasharray="245" stroke-dashoffset="129"
+                  transform="rotate(-90 49 49)" />
+              </svg>
+              <div class="gauge-text">
+                <strong id="mfuVal">47.2%</strong>
+                <span>MFU</span>
+              </div>
+            </div>
+            <svg width="100%" height="26" viewBox="0 0 200 26" aria-hidden="true">
+              <path id="powerSpark" d="M2 18 L18 14 L34 17 L50 11 L66 14 L82 9 L98 15 L114 12 L130 10 L146 14 L162 8 L178 13 L198 10"
+                fill="none" stroke="var(--pd-color-accent)" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <div class="vital-rows">
+              <div class="vital-row"><span>Power</span><strong id="powerVal">608 kW</strong></div>
+              <div class="vital-row"><span>Energy today</span><strong>14.7 MWh</strong></div>
+              <div class="vital-row"><span>Nodes healthy</span><strong id="healthyVal">62 / 64</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite">Checkpoint queued</div>
+
+  <script>
+    const state = {
+      live: true,
+      metric: 'util',
+      step: 184359,
+      angle: 0,
+      mixX: 0.74,
+      drained: false,
+      captureMode: new URLSearchParams(window.location.search).get('capture') === '1'
+    };
+
+    const EVALS = [
+      { name: 'Reasoning', score: '62.4', diff: '+1.4', pts: [48, 50, 52, 55, 57, 59, 61, 62.4] },
+      { name: 'Code', score: '45.8', diff: '+1.8', pts: [31, 33, 36, 38, 40, 42, 44, 45.8] },
+      { name: 'Math', score: '33.1', diff: '+3.1', pts: [18, 20, 22, 24, 27, 29, 31, 33.1] },
+      { name: 'Multilingual', score: '50.6', diff: '+0.6', pts: [42, 44, 46, 47, 48, 49, 50, 50.6] },
+      { name: 'Long context', score: '36.2', diff: '-0.8', neg: true, pts: [28, 30, 34, 37, 38, 38, 37, 36.2] }
+    ];
+
+    const MIX_SERIES = [
+      { name: 'Web', color: 'var(--pd-color-accent)', values: [54, 48, 44, 41, 39, 38] },
+      { name: 'Code', color: 'var(--pd-color-teal)', values: [18, 21, 24, 26, 27, 28] },
+      { name: 'Math', color: 'var(--pd-color-coral)', values: [10, 12, 13, 14, 15, 16] },
+      { name: 'Multi', color: 'var(--pd-color-iris)', values: [11, 11, 11, 11, 11, 10] },
+      { name: 'Books', color: 'var(--pd-color-amber)', values: [7, 8, 8, 8, 8, 8] }
+    ];
+
+    function seeded(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    // Generate deterministic 3D sphere points once
+    const SPHERE_PTS = (() => {
+      const rand = seeded(2026);
+      const pts = [];
+      for (let i = 0; i < 260; i++) {
+        const u = rand() * 2 - 1;
+        const theta = rand() * Math.PI * 2;
+        const rad = Math.pow(rand(), 0.45) * 92;
+        const sq = Math.sqrt(1 - u * u);
+        pts.push({
+          x: rad * sq * Math.cos(theta),
+          y: rad * u,
+          z: rad * sq * Math.sin(theta),
+          r: rand() < 0.18 ? 1.7 : 1.05,
+          tint: rand() < 0.2 ? 'accent' : 'ink'
+        });
+      }
+      return pts;
+    })();
+
+    const RACK_CELLS = (() => {
+      const rand = seeded(917);
+      const arr = [];
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 28; col++) {
+          arr.push({
+            row, col,
+            baseUtil: 0.56 + rand() * 0.42,
+            baseTemp: 0.35 + rand() * 0.45 + (col === 11 && row === 1 ? 0.25 : 0),
+            baseMem: 0.48 + rand() * 0.44,
+            offline: col === 17 && row === 2,
+            hot: col === 11 && row === 1
+          });
+        }
+      }
+      return arr;
+    })();
+
+    const sphereSvg = document.getElementById('sphereSvg');
+    const lossSvg = document.getElementById('lossSvg');
+    const rackSvg = document.getElementById('rackSvg');
+    const mixSvg = document.getElementById('mixSvg');
+
+    function renderSphere(angle) {
+      const ns = 'http://www.w3.org/2000/svg';
+      sphereSvg.innerHTML = '';
+      const cx = 210, cy = 140;
+
+      // Tilted orbital rings
+      [
+        { rx: 124, ry: 44, rot: -22 },
+        { rx: 112, ry: 38, rot: 28 },
+        { rx: 98, ry: 98, rot: 0 }
+      ].forEach((orb, idx) => {
+        const el = document.createElementNS(ns, 'ellipse');
+        el.setAttribute('cx', String(cx));
+        el.setAttribute('cy', String(cy));
+        el.setAttribute('rx', String(orb.rx));
+        el.setAttribute('ry', String(orb.ry));
+        el.setAttribute('fill', 'none');
+        el.setAttribute('stroke', idx === 0 ? 'var(--pd-color-accent)' : 'var(--pd-color-border)');
+        el.setAttribute('stroke-width', idx === 0 ? '1.1' : '0.8');
+        el.setAttribute('opacity', idx === 0 ? '0.6' : '0.45');
+        if (orb.rot) el.setAttribute('transform', `rotate(${orb.rot} ${cx} ${cy})`);
+        sphereSvg.appendChild(el);
+      });
+
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const g = document.createElementNS(ns, 'g');
+      SPHERE_PTS.forEach((p) => {
+        const rx = p.x * cos - p.z * sin;
+        const rz = p.x * sin + p.z * cos;
+        const depth = (rz + 100) / 200;
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', (cx + rx).toFixed(1));
+        c.setAttribute('cy', (cy + p.y).toFixed(1));
+        c.setAttribute('r', (p.r * (0.65 + depth * 0.65)).toFixed(2));
+        c.setAttribute('fill', p.tint === 'accent' ? 'var(--pd-color-accent)' : 'var(--pd-color-ink)');
+        c.setAttribute('opacity', (0.16 + depth * 0.72).toFixed(2));
+        g.appendChild(c);
+      });
+      sphereSvg.appendChild(g);
+    }
+
+    function renderLoss(progressRatio) {
+      const ns = 'http://www.w3.org/2000/svg';
+      lossSvg.innerHTML = '';
+
+      // Grid lines
+      [22, 54, 86, 114].forEach((y) => {
+        const l = document.createElementNS(ns, 'line');
+        l.setAttribute('x1', '0'); l.setAttribute('y1', String(y));
+        l.setAttribute('x2', '565'); l.setAttribute('y2', String(y));
+        l.setAttribute('stroke', 'var(--pd-color-border)');
+        l.setAttribute('stroke-width', '0.7');
+        l.setAttribute('opacity', '0.4');
+        lossSvg.appendChild(l);
+      });
+
+      const trainPts = [
+        [8, 18], [46, 48], [94, 68], [142, 82], [190, 91], [238, 96],
+        [286, 100], [326, 70], [344, 103], [386, 107], [430, 109]
+      ];
+      const trainPath = trainPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
+      const areaPath = `${trainPath} L 430 120 L 8 120 Z`;
+
+      const defs = document.createElementNS(ns, 'defs');
+      const grad = document.createElementNS(ns, 'linearGradient');
+      grad.setAttribute('id', 'lossAreaGrad');
+      grad.setAttribute('x1', '0'); grad.setAttribute('y1', '0');
+      grad.setAttribute('x2', '0'); grad.setAttribute('y2', '1');
+      grad.innerHTML = '<stop offset="0%" stop-color="var(--pd-color-accent)" stop-opacity="0.32" /><stop offset="100%" stop-color="var(--pd-color-accent)" stop-opacity="0.01" />';
+      defs.appendChild(grad);
+      lossSvg.appendChild(defs);
+
+      const area = document.createElementNS(ns, 'path');
+      area.setAttribute('d', areaPath);
+      area.setAttribute('fill', 'url(#lossAreaGrad)');
+      lossSvg.appendChild(area);
+
+      const line = document.createElementNS(ns, 'path');
+      line.setAttribute('d', trainPath);
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', 'var(--pd-color-accent)');
+      line.setAttribute('stroke-width', '2');
+      line.setAttribute('stroke-linejoin', 'round');
+      lossSvg.appendChild(line);
+
+      const proj = document.createElementNS(ns, 'path');
+      proj.setAttribute('d', 'M 430 109 L 555 116');
+      proj.setAttribute('fill', 'none');
+      proj.setAttribute('stroke', 'var(--pd-color-ink-muted)');
+      proj.setAttribute('stroke-width', '1.4');
+      proj.setAttribute('stroke-dasharray', '4 4');
+      lossSvg.appendChild(proj);
+
+      // Spike callout
+      const spikeLine = document.createElementNS(ns, 'line');
+      spikeLine.setAttribute('x1', '326'); spikeLine.setAttribute('y1', '26');
+      spikeLine.setAttribute('x2', '326'); spikeLine.setAttribute('y2', '114');
+      spikeLine.setAttribute('stroke', 'var(--pd-color-amber)');
+      spikeLine.setAttribute('stroke-width', '0.9');
+      spikeLine.setAttribute('stroke-dasharray', '2 3');
+      lossSvg.appendChild(spikeLine);
+
+      const spikeText = document.createElementNS(ns, 'text');
+      spikeText.setAttribute('x', '252'); spikeText.setAttribute('y', '20');
+      spikeText.setAttribute('fill', 'var(--pd-color-ink-muted)');
+      spikeText.setAttribute('font-size', '9.5');
+      spikeText.setAttribute('font-family', 'JetBrains Mono, monospace');
+      spikeText.textContent = 'Loss spike · rolled back 144k';
+      lossSvg.appendChild(spikeText);
+
+      // Eval markers
+      [[142, 85], [238, 99], [344, 105], [430, 111]].forEach(([x, y]) => {
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', String(x)); dot.setAttribute('cy', String(y));
+        dot.setAttribute('r', '2.8');
+        dot.setAttribute('fill', 'var(--pd-color-teal)');
+        lossSvg.appendChild(dot);
+      });
+
+      // Live frontier marker
+      const fx = 420 + (progressRatio - 0.74) * 140;
+      const fy = 109 + (progressRatio - 0.74) * 8;
+      const marker = document.createElementNS(ns, 'circle');
+      marker.setAttribute('cx', fx.toFixed(1)); marker.setAttribute('cy', fy.toFixed(1));
+      marker.setAttribute('r', '4');
+      marker.setAttribute('fill', 'var(--pd-color-ink)');
+      lossSvg.appendChild(marker);
+
+      // Axis labels
+      [['0', 8], ['50k', 112], ['100k', 224], ['150k', 330], ['200k', 432], ['250k', 540]].forEach(([lbl, x]) => {
+        const tx = document.createElementNS(ns, 'text');
+        tx.setAttribute('x', String(x)); tx.setAttribute('y', '129');
+        tx.setAttribute('fill', 'var(--pd-color-ink-muted)');
+        tx.setAttribute('font-size', '9');
+        tx.setAttribute('font-family', 'JetBrains Mono, monospace');
+        tx.textContent = lbl;
+        lossSvg.appendChild(tx);
+      });
+    }
+
+    function renderEvals() {
+      const container = document.getElementById('evalList');
+      container.innerHTML = '';
+      EVALS.forEach((ev) => {
+        const row = document.createElement('div');
+        row.className = 'eval-row';
+        const min = Math.min(...ev.pts);
+        const max = Math.max(...ev.pts);
+        const d = ev.pts.map((v, i) => {
+          const x = 2 + (i / (ev.pts.length - 1)) * 78;
+          const y = 14 - ((v - min) / (max - min || 1)) * 10;
+          return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+        }).join(' ');
+        row.innerHTML = `
+          <span class="name">${ev.name}</span>
+          <svg width="82" height="16" viewBox="0 0 82 16" aria-hidden="true">
+            <path d="${d}" fill="none" stroke="${ev.neg ? 'var(--pd-color-coral)' : 'var(--pd-color-accent)'}" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          <span class="score">${ev.score}</span>
+          <span class="diff${ev.neg ? ' neg' : ''}">${ev.diff}</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function renderRacks(phase = 0) {
+      const ns = 'http://www.w3.org/2000/svg';
+      rackSvg.innerHTML = '';
+      const bar = document.getElementById('rackScaleBar');
+      const lbl = document.getElementById('rackScaleLabel');
+      if (state.metric === 'util') {
+        bar.className = 'scale-bar';
+        lbl.textContent = '62% – 98% util · all-reduce wave sync';
+      } else if (state.metric === 'temp') {
+        bar.className = 'scale-bar temp';
+        lbl.textContent = '55 – 88 °C thermal map';
+      } else {
+        bar.className = 'scale-bar mem';
+        lbl.textContent = '48 – 79 GB HBM occupancy';
+      }
+
+      const originX = 48;
+      const originY = 92;
+      const dx = 14.5;
+      const dy = 2.6;
+
+      RACK_CELLS.forEach((cell) => {
+        const wave = Math.sin(cell.col * 0.45 - phase) * 0.08;
+        let val = cell.baseUtil + wave;
+        if (state.metric === 'temp') val = cell.baseTemp + wave * 0.5;
+        if (state.metric === 'mem') val = cell.baseMem + wave * 0.35;
+        val = Math.max(0.15, Math.min(1, val));
+
+        const x = originX + cell.col * dx + cell.row * 10;
+        const y = originY + cell.col * (dy * 0.55) + cell.row * 11 - (cell.col >= 14 ? 8 : 0);
+        const h = cell.offline ? 6 : Math.round(12 + val * 30);
+
+        let topColor = 'var(--pd-color-rack-mid)';
+        let sideColor = 'var(--pd-color-rack-low)';
+        if (cell.offline) {
+          topColor = 'var(--pd-color-surface-recessed)';
+          sideColor = 'var(--pd-color-surface-recessed)';
+        } else if (state.metric === 'util') {
+          topColor = val > 0.8 ? 'var(--pd-color-accent)' : 'var(--pd-color-rack-high)';
+        } else if (state.metric === 'temp') {
+          topColor = cell.hot || val > 0.78 ? 'var(--pd-color-coral)' : val > 0.58 ? 'var(--pd-color-amber)' : 'var(--pd-color-teal)';
+        } else {
+          topColor = val > 0.74 ? 'var(--pd-color-teal)' : 'var(--pd-color-iris)';
+        }
+
+        // Isometric top + front face
+        const poly = document.createElementNS(ns, 'polygon');
+        poly.setAttribute('points', `${x},${y - h} ${x + 9},${y - h - 3} ${x + 15},${y - h + 1} ${x + 6},${y - h + 4}`);
+        poly.setAttribute('fill', topColor);
+        poly.setAttribute('opacity', cell.offline ? '0.45' : '0.92');
+
+        const front = document.createElementNS(ns, 'polygon');
+        front.setAttribute('points', `${x},${y - h} ${x + 6},${y - h + 4} ${x + 6},${y + 4} ${x},${y}`);
+        front.setAttribute('fill', sideColor);
+        front.setAttribute('opacity', '0.88');
+
+        const right = document.createElementNS(ns, 'polygon');
+        right.setAttribute('points', `${x + 6},${y - h + 4} ${x + 15},${y - h + 1} ${x + 15},${y + 1} ${x + 6},${y + 4}`);
+        right.setAttribute('fill', topColor);
+        right.setAttribute('opacity', '0.52');
+
+        rackSvg.append(front, right, poly);
+      });
+
+      document.querySelectorAll('.seg-btn').forEach((b) => {
+        const active = b.dataset.metric === state.metric;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+    }
+
+    function renderMixture() {
+      const ns = 'http://www.w3.org/2000/svg';
+      const legend = document.getElementById('mixLegend');
+      mixSvg.innerHTML = '';
+
+      const idx = Math.min(5, Math.max(0, Math.round(state.mixX * 5)));
+      legend.innerHTML = MIX_SERIES.map((s) => (
+        `<span><i class="legend-dot" style="background:${s.color}"></i>${s.name} ${s.values[idx]}%</span>`
+      )).join('');
+      document.getElementById('mixCursorLabel').textContent = `step ${Math.round(state.mixX * 250)}k`;
+
+      const w = 420, h = 148;
+      const cum = Array(6).fill(0);
+      MIX_SERIES.forEach((s) => {
+        const prev = cum.slice();
+        for (let i = 0; i < 6; i++) cum[i] += s.values[i];
+        const topPts = cum.map((v, i) => `${(i / 5) * w},${h - (v / 100) * h}`);
+        const botPts = prev.slice().reverse().map((v, i) => `${((5 - i) / 5) * w},${h - (v / 100) * h}`);
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', `M ${topPts.join(' L ')} L ${botPts.join(' L ')} Z`);
+        path.setAttribute('fill', s.color);
+        path.setAttribute('opacity', '0.78');
+        mixSvg.appendChild(path);
+      });
+
+      const cx = (state.mixX * w).toFixed(1);
+      const cursor = document.createElementNS(ns, 'line');
+      cursor.setAttribute('x1', cx); cursor.setAttribute('y1', '0');
+      cursor.setAttribute('x2', cx); cursor.setAttribute('y2', String(h));
+      cursor.setAttribute('stroke', 'var(--pd-color-ink)');
+      cursor.setAttribute('stroke-width', '1.2');
+      cursor.setAttribute('stroke-dasharray', '3 3');
+      mixSvg.appendChild(cursor);
+    }
+
+    function updateTelemetry() {
+      const ratio = state.step / 250000;
+      document.getElementById('stepVal').textContent = state.step.toLocaleString('en-US');
+      document.getElementById('replayStep').textContent = state.step.toLocaleString('en-US');
+      document.getElementById('progressFill').style.transform = `scaleX(${ratio.toFixed(4)})`;
+      document.getElementById('replayFill').style.width = `${(ratio * 100).toFixed(1)}%`;
+      document.getElementById('replayKnob').style.left = `${(ratio * 100).toFixed(1)}%`;
+      renderLoss(ratio);
+    }
+
+    // Interactions
+    document.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.metric = btn.dataset.metric;
+        renderRacks(state.angle);
+      });
+    });
+
+    mixSvg.addEventListener('pointermove', (ev) => {
+      const rect = mixSvg.getBoundingClientRect();
+      state.mixX = Math.max(0.02, Math.min(0.98, (ev.clientX - rect.left) / rect.width));
+      renderMixture();
+    });
+
+    const toggleLiveBtn = document.getElementById('toggleLiveBtn');
+    const liveBadge = document.getElementById('liveBadge');
+    const liveText = document.getElementById('liveText');
+    const toggleLiveLabel = document.getElementById('toggleLiveLabel');
+    const toggleLiveIcon = document.getElementById('toggleLiveIcon');
+
+    function setLive(val) {
+      state.live = val;
+      liveBadge.classList.toggle('paused', !val);
+      liveText.textContent = val ? 'Training' : 'Paused';
+      toggleLiveLabel.textContent = val ? 'Pause' : 'Live';
+      toggleLiveIcon.textContent = val ? 'II' : '>';
+    }
+
+    toggleLiveBtn.addEventListener('click', () => setLive(!state.live));
+
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    document.getElementById('ckptBtn').addEventListener('click', () => {
+      const k = Math.floor(state.step / 1000);
+      document.getElementById('lastCkptTitle').textContent = `Checkpoint ${k}k saved`;
+      showToast(`Queued snapshot at step ${state.step.toLocaleString('en-US')}`);
+    });
+
+    document.getElementById('drainBtn').addEventListener('click', (ev) => {
+      state.drained = !state.drained;
+      ev.currentTarget.classList.toggle('done', state.drained);
+      ev.currentTarget.textContent = state.drained ? 'Drained' : 'Drain node';
+      document.getElementById('healthyVal').textContent = state.drained ? '61 / 64' : '62 / 64';
+      showToast(state.drained ? 'Node n41 moved to drain queue' : 'Node n41 restored');
+    });
+
+    // Initial render
+    renderEvals();
+    renderSphere(0);
+    renderRacks(0);
+    renderMixture();
+    updateTelemetry();
+
+    let animId = null;
+    function startLiveLoop() {
+      if (state.captureMode || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let last = performance.now();
+      const tick = (now) => {
+        if (state.live) {
+          const dt = (now - last) / 1000;
+          state.angle += dt * 0.35;
+          renderSphere(state.angle);
+          if (Math.random() < 0.04) {
+            state.step = Math.min(250000, state.step + 1);
+            updateTelemetry();
+            renderRacks(state.angle * 2);
+          }
+        }
+        last = now;
+        animId = requestAnimationFrame(tick);
+      };
+      animId = requestAnimationFrame(tick);
+    }
+    startLiveLoop();
+
+    window.__demoCapture = {
+      durationMs: 7500,
+      fps: 24,
+      seek(ms) {
+        if (animId) cancelAnimationFrame(animId);
+        const t = Math.max(0, Math.min(7500, ms));
+        const p = t / 7500;
+        state.angle = p * Math.PI * 1.4;
+        state.step = 184359 + Math.round(p * 42);
+        if (t < 2000) {
+          state.metric = 'util';
+          state.mixX = 0.74;
+          setLive(true);
+        } else if (t < 4200) {
+          state.metric = 'temp';
+          state.mixX = 0.42 + ((t - 2000) / 2200) * 0.44;
+          setLive(true);
+        } else if (t < 6000) {
+          state.metric = 'mem';
+          state.mixX = 0.86;
+          setLive(false);
+        } else {
+          state.metric = 'util';
+          state.mixX = 0.74;
+          setLive(true);
+        }
+        const mfu = 47.2 + Math.sin(p * Math.PI * 2) * 1.4;
+        document.getElementById('mfuVal').textContent = `${mfu.toFixed(1)}%`;
+        document.getElementById('mfuArc').setAttribute('stroke-dashoffset', String(Math.round(245 * (1 - mfu / 100))));
+        document.getElementById('powerVal').textContent = `${Math.round(608 + Math.sin(p * Math.PI * 2) * 14)} kW`;
+        renderSphere(state.angle);
+        renderRacks(state.angle * 3);
+        renderMixture();
+        updateTelemetry();
+      }
+    };
+  </script>
+</body>
+</html>
