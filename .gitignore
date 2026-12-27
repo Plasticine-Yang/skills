@@ -4,3 +4,5 @@ site-dist/
 *.log
 .agent-tmp/
 .worktrees/
+site/public/previews/
+site/src/generated/

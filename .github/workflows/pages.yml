@@ -8,6 +8,8 @@ on:
       - main
     paths:
       - 'site/**'
+      - 'scripts/site-designs.mjs'
+      - 'scripts/sync-site-media.mjs'
       - 'vite.site.config.mjs'
       - 'package.json'
       - 'pnpm-lock.yaml'
@@ -35,6 +37,10 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: 下载预览媒体
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-site-media.mjs download
       - run: pnpm site:build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
