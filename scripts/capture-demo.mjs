@@ -20,9 +20,19 @@ const DEFAULT_OUT_DIR = join(DEFAULT_PUBLIC_DIR, 'previews');
 
 const VIEWPORT_WIDTH = 1280;
 const VIEWPORT_HEIGHT = 720;
+const DEFAULT_DIRECTOR_FPS = 30;
 const DEFAULT_FPS = 24;
 const DEFAULT_DURATION_MS = 7000;
+const DEFAULT_DIRECTOR_DURATION_MS = 9000;
+const DEFAULT_CRF = 22;
 const FONTS_TIMEOUT_MS = 4000;
+const VIRTUAL_TIME_TIMEOUT_MS = 10_000;
+const DEFAULT_CURSOR_START = { x: 960, y: 120 };
+const DEFAULT_PRESS_MS = 90;
+const CURSOR_FADE_IN_START_MS = 60;
+const CURSOR_FADE_IN_END_MS = 220;
+const CURSOR_FADE_OUT_MS = 320;
+const CLICK_RING_DURATION_MS = 260;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -213,6 +223,7 @@ async function launchChromium(browserPath, profileDir) {
     '--metrics-recording-only',
     '--mute-audio',
     '--hide-scrollbars',
+    '--run-all-compositor-stages-before-draw',
     '--password-store=basic',
     '--use-mock-keychain',
   ];
@@ -309,7 +320,474 @@ async function waitTwoRafs(cdp) {
   });
 }
 
-async function captureSlug({ slug, baseUrl, outDir, browser, tools, fpsOverride, durationOverride }) {
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function roundCoord(value) {
+  return Math.round(value * 100) / 100;
+}
+
+function computeCursorOpacity(t, durationMs) {
+  if (durationMs <= 0) return 0;
+  const fadeIn = clamp((t - CURSOR_FADE_IN_START_MS) / (CURSOR_FADE_IN_END_MS - CURSOR_FADE_IN_START_MS), 0, 1);
+  const fadeOut = clamp((durationMs - t) / CURSOR_FADE_OUT_MS, 0, 1);
+  return Math.min(fadeIn, fadeOut);
+}
+
+function computeBezierPoint(start, end, p) {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 4) {
+    return {
+      x: start.x + dx * p,
+      y: start.y + dy * p,
+    };
+  }
+  const nx = -dy / dist;
+  const ny = dx / dist;
+  const bend = Math.min(48, Math.max(10, dist * 0.14)) * (dx >= 0 ? -1 : 1);
+  const cx = (start.x + end.x) / 2 + nx * bend;
+  const cy = (start.y + end.y) / 2 + ny * bend;
+  const omt = 1 - p;
+  return {
+    x: omt * omt * start.x + 2 * omt * p * cx + p * p * end.x,
+    y: omt * omt * start.y + 2 * omt * p * cy + p * p * end.y,
+  };
+}
+
+function computeRingState(t, ringStartMs) {
+  if (ringStartMs === null) return { opacity: 0, scale: 0.35 };
+  const elapsed = t - ringStartMs;
+  if (elapsed < 0 || elapsed > CLICK_RING_DURATION_MS) return { opacity: 0, scale: 0.35 };
+  const u = elapsed / CLICK_RING_DURATION_MS;
+  const eased = 1 - Math.pow(1 - u, 3);
+  return {
+    opacity: (1 - u) * 0.72,
+    scale: 0.35 + eased * 1.15,
+  };
+}
+
+async function injectCaptureCursor(cdp) {
+  await cdp.send('Runtime.evaluate', {
+    expression: `(() => {
+      document.getElementById('__capture-cursor')?.remove();
+      document.getElementById('__capture-cursor-ring')?.remove();
+      const host = document.body || document.documentElement;
+      const ring = document.createElement('div');
+      ring.id = '__capture-cursor-ring';
+      ring.setAttribute('aria-hidden', 'true');
+      ring.style.cssText = 'position:fixed;left:0;top:0;width:30px;height:30px;margin-left:-15px;margin-top:-15px;border-radius:9999px;border:2px solid rgba(15,23,42,0.58);box-shadow:0 0 0 1px rgba(255,255,255,0.72);pointer-events:none;z-index:2147483646;opacity:0;transform:translate3d(-100px,-100px,0) scale(0.35);will-change:transform,opacity;';
+      const cursor = document.createElement('div');
+      cursor.id = '__capture-cursor';
+      cursor.setAttribute('aria-hidden', 'true');
+      cursor.style.cssText = 'position:fixed;left:0;top:0;width:24px;height:24px;pointer-events:none;z-index:2147483647;opacity:0;transform-origin:3px 2px;transform:translate3d(-100px,-100px,0);filter:drop-shadow(0 1.5px 2.5px rgba(0,0,0,0.28));will-change:transform,opacity;';
+      cursor.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 2L10.2 20.5L12.8 12.8L20.5 10.2L3 2Z" fill="#FFFFFF" stroke="#111827" stroke-width="1.65" stroke-linejoin="round"/></svg>';
+      host.appendChild(ring);
+      host.appendChild(cursor);
+    })()`,
+  });
+}
+
+async function updateCaptureCursor(cdp, { x, y, opacity, scale, ringX, ringY, ringOpacity, ringScale }) {
+  const cx = roundCoord(x - 3);
+  const cy = roundCoord(y - 2);
+  const op = roundCoord(opacity);
+  const sc = roundCoord(scale);
+  const rx = roundCoord(ringX);
+  const ry = roundCoord(ringY);
+  const rop = roundCoord(ringOpacity);
+  const rsc = roundCoord(ringScale);
+  await cdp.send('Runtime.evaluate', {
+    expression: `(() => {
+      const cursor = document.getElementById('__capture-cursor');
+      if (cursor) {
+        cursor.style.opacity = '${op}';
+        cursor.style.transform = 'translate3d(${cx}px, ${cy}px, 0) scale(${sc})';
+      }
+      const ring = document.getElementById('__capture-cursor-ring');
+      if (ring) {
+        ring.style.opacity = '${rop}';
+        ring.style.transform = 'translate3d(${rx}px, ${ry}px, 0) scale(${rsc})';
+      }
+    })()`,
+  });
+}
+
+async function resolveElementCenter(cdp, selector, offsetX = 0, offsetY = 0) {
+  const res = await cdp.send('Runtime.evaluate', {
+    expression: `(() => {
+      const el = document.querySelector(${JSON.stringify(selector)});
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2 + (${Number(offsetX) || 0}), y: r.top + r.height / 2 + (${Number(offsetY) || 0}) };
+    })()`,
+    returnByValue: true,
+  });
+  const val = res.result?.value;
+  if (!val || !Number.isFinite(val.x) || !Number.isFinite(val.y)) return null;
+  return { x: val.x, y: val.y };
+}
+
+async function dispatchMouseEvent(cdp, params) {
+  await cdp.send('Input.dispatchMouseEvent', {
+    ...params,
+    x: roundCoord(params.x),
+    y: roundCoord(params.y),
+  });
+}
+
+async function advanceVirtualTime(cdp, budgetMs) {
+  const budget = Math.max(0.01, budgetMs);
+  let off = () => {};
+  let timer = null;
+  const expired = new Promise((resolveExpired, rejectExpired) => {
+    off = cdp.on('Emulation.virtualTimeBudgetExpired', () => {
+      clearTimeout(timer);
+      off();
+      resolveExpired();
+    });
+    timer = setTimeout(() => {
+      off();
+      rejectExpired(new Error(`Timed out waiting for Emulation.virtualTimeBudgetExpired (budget=${budget}ms)`));
+    }, VIRTUAL_TIME_TIMEOUT_MS);
+  });
+  try {
+    await cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance', budget });
+    await expired;
+  } catch (error) {
+    clearTimeout(timer);
+    off();
+    throw error;
+  }
+}
+
+async function installAnimationStepper(cdp) {
+  await cdp.send('Runtime.evaluate', {
+    expression: `(() => {
+      const tracked = new WeakMap();
+      for (const anim of document.getAnimations({ subtree: true })) {
+        if (anim.playState === 'running') {
+          const cur = Number(anim.currentTime);
+          tracked.set(anim, Number.isFinite(cur) && cur >= 0 ? cur : 0);
+          try { anim.pause(); } catch {}
+        }
+      }
+      window.__captureStepAnimations = (deltaMs) => {
+        const dt = Number(deltaMs) > 0 ? Number(deltaMs) : 0;
+        for (const anim of document.getAnimations({ subtree: true })) {
+          if (anim.playState === 'finished' || anim.playState === 'idle') continue;
+          let next;
+          if (!tracked.has(anim)) {
+            if (anim.playState === 'paused') continue;
+            next = 0;
+            try { anim.pause(); } catch {}
+          } else {
+            next = tracked.get(anim) + dt;
+          }
+          tracked.set(anim, next);
+          let endTime = Infinity;
+          try {
+            const timing = anim.effect?.getComputedTiming?.();
+            if (timing && Number.isFinite(timing.endTime)) endTime = timing.endTime;
+          } catch {}
+          if (Number.isFinite(endTime) && next >= endTime) {
+            try {
+              anim.currentTime = endTime;
+              anim.finish();
+            } catch {}
+          } else {
+            try { anim.currentTime = next; } catch {}
+          }
+        }
+      };
+    })()`,
+  });
+}
+
+async function stepTrackedAnimations(cdp, deltaMs) {
+  const dt = Math.max(0, roundCoord(deltaMs));
+  await cdp.send('Runtime.evaluate', {
+    expression: `window.__captureStepAnimations && window.__captureStepAnimations(${dt})`,
+  });
+}
+
+async function recordDirectorFrames({ cdp, director, fps, durationMs, frames, ffmpegProc, slug }) {
+  const startCursor = director.cursorStart
+    && Number.isFinite(Number(director.cursorStart.x))
+    && Number.isFinite(Number(director.cursorStart.y))
+    ? { x: Number(director.cursorStart.x), y: Number(director.cursorStart.y) }
+    : { ...DEFAULT_CURSOR_START };
+
+  const rawSteps = Array.isArray(director.steps) ? director.steps : [];
+  const steps = rawSteps
+    .map((raw, idx) => ({ raw, idx, at: Number(raw?.at) }))
+    .filter(({ raw, at }) => {
+      if (!raw || typeof raw !== 'object' || !Number.isFinite(at)) {
+        console.warn(`[capture-demo:${slug}] 跳过无效导演步骤:`, raw);
+        return false;
+      }
+      return true;
+    })
+    .sort((a, b) => a.at - b.at || a.idx - b.idx)
+    .map(({ raw, idx, at }) => {
+      let kind = null;
+      if (typeof raw.moveTo === 'string') kind = 'moveTo';
+      else if (typeof raw.click === 'string') kind = 'click';
+      else if (typeof raw.dragTo === 'string') kind = 'dragTo';
+      else if (typeof raw.run === 'string') kind = 'run';
+      else console.warn(`[capture-demo:${slug}] 跳过未知类型导演步骤 #${idx}:`, raw);
+      return {
+        idx,
+        kind,
+        at: Math.max(0, at),
+        raw,
+        duration: Number.isFinite(Number(raw.duration))
+          ? Math.max(0, Number(raw.duration))
+          : kind === 'moveTo'
+            ? 380
+            : kind === 'dragTo'
+              ? 680
+              : 0,
+        pressMs: Number.isFinite(Number(raw.pressMs)) ? Math.max(0, Number(raw.pressMs)) : DEFAULT_PRESS_MS,
+        offsetX: Number.isFinite(Number(raw.offsetX)) ? Number(raw.offsetX) : 0,
+        offsetY: Number.isFinite(Number(raw.offsetY)) ? Number(raw.offsetY) : 0,
+        started: false,
+        skipped: kind === null,
+        done: kind === null,
+        startPos: null,
+        endPos: null,
+        pressedAt: null,
+        released: false,
+      };
+    });
+
+  let cursorX = startCursor.x;
+  let cursorY = startCursor.y;
+  let activePressCount = 0;
+  let ringStartMs = null;
+  let ringX = startCursor.x;
+  let ringY = startCursor.y;
+  let virtualMs = 0;
+  let virtualTimePaused = false;
+  const stepMs = 1000 / fps;
+
+  for (let i = 0; i < frames; i++) {
+    const t = i * stepMs;
+
+    // 1) 启动所有到达 at 时刻的步骤（惰性解析坐标）
+    for (const step of steps) {
+      if (step.started || step.skipped || t < step.at) continue;
+      step.started = true;
+
+      if (step.kind === 'run') {
+        const res = await cdp.send('Runtime.evaluate', { expression: step.raw.run });
+        if (res.exceptionDetails) {
+          console.warn(
+            `[capture-demo:${slug}] 导演脚本 step#${step.idx} 执行异常: ${res.exceptionDetails.text ?? 'unknown error'}`,
+          );
+        }
+        step.done = true;
+      } else if (step.kind === 'moveTo') {
+        const target = await resolveElementCenter(cdp, step.raw.moveTo, step.offsetX, step.offsetY);
+        if (!target) {
+          console.warn(`[capture-demo:${slug}] moveTo 未找到目标元素 "${step.raw.moveTo}" (at=${step.at}ms)，已跳过`);
+          step.skipped = true;
+          step.done = true;
+          continue;
+        }
+        step.startPos = { x: cursorX, y: cursorY };
+        step.endPos = target;
+        if (step.duration === 0) {
+          cursorX = target.x;
+          cursorY = target.y;
+          await dispatchMouseEvent(cdp, { type: 'mouseMoved', x: cursorX, y: cursorY, button: 'none', buttons: 0 });
+          step.done = true;
+        }
+      } else if (step.kind === 'click') {
+        const target = await resolveElementCenter(cdp, step.raw.click, step.offsetX, step.offsetY);
+        if (!target) {
+          console.warn(`[capture-demo:${slug}] click 未找到目标元素 "${step.raw.click}" (at=${step.at}ms)，已跳过`);
+          step.skipped = true;
+          step.done = true;
+          continue;
+        }
+        if (Math.hypot(target.x - cursorX, target.y - cursorY) > 4) {
+          await dispatchMouseEvent(cdp, { type: 'mouseMoved', x: target.x, y: target.y, button: 'none', buttons: 0 });
+        }
+        cursorX = target.x;
+        cursorY = target.y;
+        await dispatchMouseEvent(cdp, {
+          type: 'mousePressed',
+          x: cursorX,
+          y: cursorY,
+          button: 'left',
+          clickCount: 1,
+          buttons: 1,
+        });
+        step.startPos = target;
+        step.pressedAt = t;
+        activePressCount += 1;
+        ringStartMs = t;
+        ringX = cursorX;
+        ringY = cursorY;
+      } else if (step.kind === 'dragTo') {
+        const startPos = await resolveElementCenter(cdp, step.raw.dragTo, step.offsetX, step.offsetY);
+        if (!startPos) {
+          console.warn(`[capture-demo:${slug}] dragTo 未找到起点元素 "${step.raw.dragTo}" (at=${step.at}ms)，已跳过`);
+          step.skipped = true;
+          step.done = true;
+          continue;
+        }
+        let endPos = null;
+        if (typeof step.raw.to === 'string') {
+          const toOffsetX = Number.isFinite(Number(step.raw.toOffsetX)) ? Number(step.raw.toOffsetX) : 0;
+          const toOffsetY = Number.isFinite(Number(step.raw.toOffsetY)) ? Number(step.raw.toOffsetY) : 0;
+          endPos = await resolveElementCenter(cdp, step.raw.to, toOffsetX, toOffsetY);
+          if (!endPos) {
+            console.warn(`[capture-demo:${slug}] dragTo 未找到终点元素 "${step.raw.to}" (at=${step.at}ms)，已跳过`);
+            step.skipped = true;
+            step.done = true;
+            continue;
+          }
+        } else if (
+          step.raw.to
+          && typeof step.raw.to === 'object'
+          && Number.isFinite(Number(step.raw.to.x))
+          && Number.isFinite(Number(step.raw.to.y))
+        ) {
+          endPos = { x: Number(step.raw.to.x), y: Number(step.raw.to.y) };
+        } else {
+          endPos = {
+            x: startPos.x + (Number.isFinite(Number(step.raw.dx)) ? Number(step.raw.dx) : 0),
+            y: startPos.y + (Number.isFinite(Number(step.raw.dy)) ? Number(step.raw.dy) : 0),
+          };
+        }
+        cursorX = startPos.x;
+        cursorY = startPos.y;
+        await dispatchMouseEvent(cdp, { type: 'mouseMoved', x: cursorX, y: cursorY, button: 'none', buttons: 0 });
+        await dispatchMouseEvent(cdp, {
+          type: 'mousePressed',
+          x: cursorX,
+          y: cursorY,
+          button: 'left',
+          clickCount: 1,
+          buttons: 1,
+        });
+        step.startPos = startPos;
+        step.endPos = endPos;
+        step.pressedAt = t;
+        activePressCount += 1;
+      }
+    }
+
+    // 2) 推进所有进行中的动作（支持并行与重叠；按启动顺序后者覆盖前者坐标）
+    const activeDrag = steps.some((s) => s.started && !s.done && s.kind === 'dragTo');
+    let lastMoveStep = null;
+    for (const step of steps) {
+      if (!step.started || step.done || step.skipped) continue;
+      if (step.kind === 'moveTo') lastMoveStep = step;
+    }
+
+    for (const step of steps) {
+      if (!step.started || step.done || step.skipped) continue;
+
+      if (step.kind === 'moveTo') {
+        const rawP = step.duration > 0 ? clamp((t - step.at) / step.duration, 0, 1) : 1;
+        if (!activeDrag && step === lastMoveStep) {
+          const p = easeInOutCubic(rawP);
+          const pos = computeBezierPoint(step.startPos, step.endPos, p);
+          cursorX = pos.x;
+          cursorY = pos.y;
+          await dispatchMouseEvent(cdp, { type: 'mouseMoved', x: cursorX, y: cursorY, button: 'none', buttons: 0 });
+        }
+        if (rawP >= 1) step.done = true;
+      } else if (step.kind === 'click') {
+        if (!step.released && step.pressedAt !== null && t > step.pressedAt && t >= step.at + step.pressMs) {
+          await dispatchMouseEvent(cdp, {
+            type: 'mouseReleased',
+            x: step.startPos.x,
+            y: step.startPos.y,
+            button: 'left',
+            clickCount: 1,
+            buttons: 0,
+          });
+          step.released = true;
+          step.done = true;
+          activePressCount = Math.max(0, activePressCount - 1);
+        }
+      } else if (step.kind === 'dragTo') {
+        const rawP = step.duration > 0 ? clamp((t - step.at) / step.duration, 0, 1) : 1;
+        const p = easeInOutCubic(rawP);
+        const pos = {
+          x: step.startPos.x + (step.endPos.x - step.startPos.x) * p,
+          y: step.startPos.y + (step.endPos.y - step.startPos.y) * p,
+        };
+        if (t > step.pressedAt) {
+          cursorX = pos.x;
+          cursorY = pos.y;
+          await dispatchMouseEvent(cdp, { type: 'mouseMoved', x: cursorX, y: cursorY, button: 'left', buttons: 1 });
+        }
+        if (rawP >= 1 && !step.released && t > step.pressedAt) {
+          await dispatchMouseEvent(cdp, {
+            type: 'mouseReleased',
+            x: step.endPos.x,
+            y: step.endPos.y,
+            button: 'left',
+            clickCount: 1,
+            buttons: 0,
+          });
+          step.released = true;
+          step.done = true;
+          activePressCount = Math.max(0, activePressCount - 1);
+        }
+      }
+    }
+
+    // 3) 同步更新光标与点击微环样式（禁止 rAF/setTimeout/CSS transition）
+    const opacity = computeCursorOpacity(t, durationMs);
+    const scale = activePressCount > 0 ? 0.86 : 1;
+    const ring = computeRingState(t, ringStartMs);
+    await updateCaptureCursor(cdp, {
+      x: cursorX,
+      y: cursorY,
+      opacity,
+      scale,
+      ringX,
+      ringY,
+      ringOpacity: ring.opacity,
+      ringScale: ring.scale,
+    });
+
+    // 4) 第 0 帧在暂停虚拟时间前直接截取静态首帧（规避 DPR 2->1 切换后 pause 截屏死锁），
+    //    随后暂停虚拟时间并接管动画时钟，后续每帧推进恰好 1 帧虚拟时间。
+    if (i > 0) {
+      const budget = t - virtualMs;
+      await advanceVirtualTime(cdp, budget);
+      await stepTrackedAnimations(cdp, budget);
+      virtualMs = t;
+    }
+
+    const frameShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+    const buf = Buffer.from(frameShot.data, 'base64');
+    if (!ffmpegProc.stdin.write(buf)) {
+      await once(ffmpegProc.stdin, 'drain');
+    }
+
+    if (!virtualTimePaused) {
+      await cdp.send('Emulation.setVirtualTimePolicy', { policy: 'pause' });
+      await installAnimationStepper(cdp);
+      virtualTimePaused = true;
+    }
+  }
+}
+
+async function captureSlug({ slug, baseUrl, outDir, browser, tools, fpsOverride, durationOverride, crf }) {
   const profileDir = await mkdtemp(join(tmpdir(), `site-capture-${slug}-`));
   const posterPath = join(outDir, `${slug}.webp`);
   const videoPath = join(outDir, `${slug}.mp4`);
@@ -361,24 +839,46 @@ async function captureSlug({ slug, baseUrl, outDir, browser, tools, fpsOverride,
 
     const probe = await cdp.send('Runtime.evaluate', {
       expression: `(() => {
+        const dir = window.__demoDirector;
+        if (dir && Array.isArray(dir.steps)) {
+          return {
+            mode: 'director',
+            durationMs: Number(dir.durationMs) > 0 ? Number(dir.durationMs) : ${DEFAULT_DIRECTOR_DURATION_MS},
+            fps: Number(dir.fps) > 0 ? Number(dir.fps) : ${DEFAULT_DIRECTOR_FPS},
+            director: {
+              fps: Number(dir.fps) > 0 ? Number(dir.fps) : ${DEFAULT_DIRECTOR_FPS},
+              durationMs: Number(dir.durationMs) > 0 ? Number(dir.durationMs) : ${DEFAULT_DIRECTOR_DURATION_MS},
+              cursorStart: dir.cursorStart && typeof dir.cursorStart === 'object'
+                ? { x: Number(dir.cursorStart.x), y: Number(dir.cursorStart.y) }
+                : null,
+              steps: dir.steps.map((s) => (s && typeof s === 'object' ? { ...s } : s)),
+            },
+          };
+        }
         const cap = window.__demoCapture;
-        if (!cap || typeof cap.seek !== 'function') return { deterministic: false };
+        if (cap && typeof cap.seek === 'function') {
+          return {
+            mode: 'deterministic',
+            durationMs: Number(cap.durationMs) > 0 ? Number(cap.durationMs) : ${DEFAULT_DURATION_MS},
+            fps: Number(cap.fps) > 0 ? Number(cap.fps) : ${DEFAULT_FPS},
+          };
+        }
         return {
-          deterministic: true,
-          durationMs: Number(cap.durationMs) > 0 ? Number(cap.durationMs) : ${DEFAULT_DURATION_MS},
-          fps: Number(cap.fps) > 0 ? Number(cap.fps) : ${DEFAULT_FPS},
+          mode: 'realtime',
+          durationMs: ${DEFAULT_DURATION_MS},
+          fps: ${DEFAULT_FPS},
         };
       })()`,
       returnByValue: true,
     });
 
-    const meta = probe.result?.value ?? { deterministic: false };
-    const mode = meta.deterministic ? 'deterministic' : 'realtime';
-    const fps = fpsOverride ?? meta.fps ?? DEFAULT_FPS;
-    const durationMs = durationOverride ?? meta.durationMs ?? DEFAULT_DURATION_MS;
+    const meta = probe.result?.value ?? { mode: 'realtime', durationMs: DEFAULT_DURATION_MS, fps: DEFAULT_FPS };
+    const mode = meta.mode ?? 'realtime';
+    const fps = fpsOverride ?? meta.fps ?? (mode === 'director' ? DEFAULT_DIRECTOR_FPS : DEFAULT_FPS);
+    const durationMs = durationOverride ?? meta.durationMs ?? (mode === 'director' ? DEFAULT_DIRECTOR_DURATION_MS : DEFAULT_DURATION_MS);
     const frames = Math.max(1, Math.round((durationMs / 1000) * fps));
 
-    // 首帧海报（2x 超采样后降采样至 1280x720 WebP）
+    // 首帧海报（2x 超采样后降采样至 1280x720 WebP，注入光标前抓取）
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: VIEWPORT_WIDTH,
       height: VIEWPORT_HEIGHT,
@@ -407,7 +907,9 @@ async function captureSlug({ slug, baseUrl, outDir, browser, tools, fpsOverride,
       deviceScaleFactor: 1,
       mobile: false,
     });
-    if (mode === 'deterministic') {
+    if (mode === 'director') {
+      await injectCaptureCursor(cdp);
+    } else if (mode === 'deterministic') {
       await cdp.send('Runtime.evaluate', {
         expression: 'window.__demoCapture.seek(0)',
         awaitPromise: true,
@@ -423,7 +925,7 @@ async function captureSlug({ slug, baseUrl, outDir, browser, tools, fpsOverride,
       '-i', '-',
       '-c:v', 'libx264',
       '-preset', 'medium',
-      '-crf', '22',
+      '-crf', String(crf),
       '-pix_fmt', 'yuv420p',
       '-movflags', '+faststart',
       '-an',
@@ -441,23 +943,35 @@ async function captureSlug({ slug, baseUrl, outDir, browser, tools, fpsOverride,
       });
     });
 
-    const startWall = Date.now();
-    for (let i = 0; i < frames; i++) {
-      const targetMs = Math.min(durationMs, Math.round((i / fps) * 1000));
-      if (mode === 'deterministic') {
-        await cdp.send('Runtime.evaluate', {
-          expression: `window.__demoCapture.seek(${targetMs})`,
-          awaitPromise: true,
-        });
-        await waitTwoRafs(cdp);
-      } else if (i > 0) {
-        const waitMs = startWall + targetMs - Date.now();
-        if (waitMs > 0) await new Promise((r) => setTimeout(r, waitMs));
-      }
-      const frameShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
-      const buf = Buffer.from(frameShot.data, 'base64');
-      if (!ffmpegProc.stdin.write(buf)) {
-        await once(ffmpegProc.stdin, 'drain');
+    if (mode === 'director') {
+      await recordDirectorFrames({
+        cdp,
+        director: meta.director,
+        fps,
+        durationMs,
+        frames,
+        ffmpegProc,
+        slug,
+      });
+    } else {
+      const startWall = Date.now();
+      for (let i = 0; i < frames; i++) {
+        const targetMs = Math.min(durationMs, Math.round((i / fps) * 1000));
+        if (mode === 'deterministic') {
+          await cdp.send('Runtime.evaluate', {
+            expression: `window.__demoCapture.seek(${targetMs})`,
+            awaitPromise: true,
+          });
+          await waitTwoRafs(cdp);
+        } else if (i > 0) {
+          const waitMs = startWall + targetMs - Date.now();
+          if (waitMs > 0) await new Promise((r) => setTimeout(r, waitMs));
+        }
+        const frameShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+        const buf = Buffer.from(frameShot.data, 'base64');
+        if (!ffmpegProc.stdin.write(buf)) {
+          await once(ffmpegProc.stdin, 'drain');
+        }
       }
     }
     ffmpegProc.stdin.end();
@@ -469,6 +983,7 @@ async function captureSlug({ slug, baseUrl, outDir, browser, tools, fpsOverride,
       mode,
       durationMs,
       fps,
+      crf,
       frames,
       posterBytes: posterStat.size,
       videoBytes: videoStat.size,
@@ -479,14 +994,23 @@ async function captureSlug({ slug, baseUrl, outDir, browser, tools, fpsOverride,
     if (cdp) {
       try { cdp.close(); } catch { /* ignore */ }
     }
-    if (proc && proc.exitCode === null && !proc.killed) {
+    if (proc && proc.exitCode === null) {
       await new Promise((done) => {
-        const timer = setTimeout(() => {
-          try { proc.kill('SIGKILL'); } catch { /* ignore */ }
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(termTimer);
+          clearTimeout(killTimer);
           done();
+        };
+        let killTimer = null;
+        const termTimer = setTimeout(() => {
+          try { proc.kill('SIGKILL'); } catch { finish(); return; }
+          killTimer = setTimeout(finish, 2000);
         }, 3000);
-        proc.once('exit', () => { clearTimeout(timer); done(); });
-        try { proc.kill('SIGTERM'); } catch { clearTimeout(timer); done(); }
+        proc.once('exit', finish);
+        try { proc.kill('SIGTERM'); } catch { finish(); }
       });
     }
     try {
@@ -497,7 +1021,7 @@ async function captureSlug({ slug, baseUrl, outDir, browser, tools, fpsOverride,
 
 function usage() {
   return [
-    'Usage: node scripts/capture-demo.mjs (--slug <slug> | --all) [--out <dir>] [--fps <num>] [--duration <ms>] [--browser <path>] [--dry-run]',
+    'Usage: node scripts/capture-demo.mjs (--slug <slug> | --all) [--out <dir>] [--fps <num>] [--duration <ms>] [--crf <0-51>] [--browser <path>] [--dry-run]',
   ].join('\n');
 }
 
@@ -509,6 +1033,7 @@ async function runCli(argv) {
   let dryRun = false;
   let fpsOverride = null;
   let durationOverride = null;
+  let crf = DEFAULT_CRF;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -522,6 +1047,7 @@ async function runCli(argv) {
     else if (arg === '--browser') browserPath = argv[++i];
     else if (arg === '--fps') fpsOverride = Number(argv[++i]);
     else if (arg === '--duration') durationOverride = Number(argv[++i]);
+    else if (arg === '--crf') crf = Number(argv[++i]);
     else if (arg === '--dry-run') dryRun = true;
     else throw new Error(`Unknown option: ${arg}`);
   }
@@ -531,6 +1057,9 @@ async function runCli(argv) {
   }
   if (durationOverride !== null && (!Number.isFinite(durationOverride) || durationOverride <= 0)) {
     throw new Error('--duration must be a positive number');
+  }
+  if (!Number.isFinite(crf) || crf < 0 || crf > 51) {
+    throw new Error('--crf must be a number between 0 and 51');
   }
 
   const shouldScanAll = all || (dryRun && slugs.length === 0);
@@ -568,8 +1097,9 @@ async function runCli(argv) {
           cwebp: { available: Boolean(tools.cwebp), path: tools.cwebp },
           webpEncoder: tools.webpEncoder,
           viewport: `${VIEWPORT_WIDTH}x${VIEWPORT_HEIGHT}`,
-          fps: fpsOverride ?? DEFAULT_FPS,
-          durationMs: durationOverride ?? DEFAULT_DURATION_MS,
+          fps: fpsOverride ?? DEFAULT_DIRECTOR_FPS,
+          crf,
+          durationMs: durationOverride ?? DEFAULT_DIRECTOR_DURATION_MS,
           plans,
         },
         null,
@@ -613,6 +1143,7 @@ async function runCli(argv) {
         tools,
         fpsOverride,
         durationOverride,
+        crf,
       });
       results.push(summary);
       console.log(JSON.stringify(summary));

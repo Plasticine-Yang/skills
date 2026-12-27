@@ -34,19 +34,31 @@ node skills/design/plasticine-design/scripts/design-tokens.mjs validate site/pub
 
 在 `site/public/designs/<slug>/demo/index.html` 编写可独立运行的静态演示页面（本地引用资源，不依赖外部不可控接口）。
 
-为保证录屏可复现，建议实现确定性捕获协议：
+为获得真实交互手感与可复现的 30fps 录屏效果，推荐实现 `window.__demoDirector` 真实交互导演协议：
 
 ```js
-window.__demoCapture = {
-  durationMs: 7000,
-  fps: 24,
-  seek(ms) {
-    // 根据 ms 同步渲染当前帧状态（支持 ?capture=1 暂停自动循环）
-  },
+window.__demoDirector = {
+  fps: 30,
+  durationMs: 9000,
+  cursorStart: { x: 960, y: 120 },
+  steps: [
+    // 首个交互必须在 250ms 内启动，消除开头静止死区
+    { at: 180, moveTo: '#primary-tab', duration: 380, offsetX: 0, offsetY: 0 },
+    { at: 600, click: '#primary-tab', pressMs: 90 },
+    { at: 4600, dragTo: '#slider-handle', to: '#slider-end', duration: 680 },
+    // 仅用于无点击入口的特殊准备
+    // { at: 2000, run: 'window.__someAction()' },
+  ],
 };
 ```
 
-未实现该协议时，录屏脚本会自动退化为实时定时采样模式。
+编写 `?capture=1` 适配时请遵守以下要求：
+
+- **禁止在 `?capture=1` 禁用 CSS `transition` 或动画**：录屏引擎通过 Chrome CDP 虚拟时钟逐帧推进真实过渡与 WAAPI/FLIP 动画。
+- **禁止硬切状态**：通过真实的 `moveTo`（触发 `:hover` 预反馈）、`click`（触发 `:active` 与 `click`）与 `dragTo`（触发 `pointerdown`/`pointermove`/`pointerup`）驱动界面变化，不要用脚本直接替换 DOM 状态跳过过渡。
+- **首个交互在 250ms 内启动**：避免视频开头出现静止死区。
+- `?capture=1` 下仅暂停后台自动轮播/无意义循环定时器，避免与导演脚本抢占交互。
+- 仍向后兼容旧的 `window.__demoCapture.seek`（`deterministic` 模式），未提供任何协议时退化为实时定时采样模式（`realtime`）。
 
 ### 4. 生成并校验画廊索引
 
@@ -69,6 +81,8 @@ node scripts/capture-demo.mjs --slug <slug> --dry-run
 ```bash
 node scripts/capture-demo.mjs --slug <slug>
 ```
+
+引擎会先在注入光标前的 `t = 0` 以 2x 超采样截取静态首帧并编码为 `1280×720` 海报，再切回 1x 并基于 `window.__demoDirector` 以默认 30fps、`--crf 22` 录制真实光标轨迹与微环波纹的 MP4 视频（如需微调码率可传 `--crf <0-51>`）。
 
 产物输出到 `site/public/previews/<slug>.webp` 与 `site/public/previews/<slug>.mp4`（均已被 `.gitignore` 忽略，不进入主分支）。
 
