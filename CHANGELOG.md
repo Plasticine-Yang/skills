@@ -1,5 +1,11 @@
 # plasticine-skills
 
+## 1.2.1
+
+### Patch Changes
+
+- [#39](https://github.com/Plasticine-Yang/skills/pull/39) [`6fc630c`](https://github.com/Plasticine-Yang/skills/commit/6fc630c026632cf41bc9042776ef7ac798901ea2) Thanks [@Plasticine-Yang](https://github.com/Plasticine-Yang)! - plasticine-design 新增动效编排指南、animate 精修档、motion.exit token 与静态/运行时动效门禁
+
 ## 1.2.0
 
 ### Minor Changes
