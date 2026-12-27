@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>plasticine-design — Plasticine Skills</title>
+    <meta
+      name="description"
+      content="面向前端与界面设计的统一工作流：定调、DESIGN.md 契约、编前反塑料味门禁、精修减法、按栈生态选型与双视口验收。"
+    />
+    <meta property="og:title" content="plasticine-design — Plasticine Skills" />
+    <meta
+      property="og:description"
+      content="六种意图按需加载、三个零依赖校验脚本、六条设计底线与配套 DESIGN.md 收藏。"
+    />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <script type="module" src="../../src/main.js"></script>
+  </head>
+  <body data-page="skill-detail">
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <div class="desk-frame">
+      <div class="desk-shell">
+        <aside class="desk-rail" aria-label="工作台快捷导航">
+          <div class="rail-stack">
+            <a class="rail-logo" href="../../" aria-label="Plasticine Skills 总览">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 3 4 13 12 21 20 13 12 3" />
+                <path d="M12 3v18M4 13h16" />
+              </svg>
+            </a>
+            <a class="rail-btn" href="../../" aria-label="Skills 总览" title="Skills 总览">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="2" />
+                <rect x="14" y="3" width="7" height="7" rx="2" />
+                <rect x="3" y="14" width="7" height="7" rx="2" />
+                <rect x="14" y="14" width="7" height="7" rx="2" />
+              </svg>
+            </a>
+            <a class="rail-btn is-active" href="./" aria-current="page" aria-label="plasticine-design 技能详情" title="plasticine-design">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z" />
+              </svg>
+            </a>
+            <a class="rail-btn" href="../../designs/" aria-label="DESIGN.md 收藏" title="DESIGN.md 收藏">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <path d="M3 10h18M9 10v10" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="rail-stack">
+            <a
+              class="rail-btn"
+              href="https://github.com/Plasticine-Yang/skills"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub 仓库"
+              title="GitHub"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+              </svg>
+            </a>
+            <a
+              class="rail-btn"
+              href="https://github.com/Plasticine-Yang/skills/blob/main/CHANGELOG.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="更新日志"
+              title="Changelog"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            </a>
+          </div>
+        </aside>
+
+        <div class="desk-workspace">
+          <header class="desk-topbar">
+            <nav class="nav-pills" data-nav-pills aria-label="主导航">
+              <a class="nav-pill" href="../../">Skills 总览</a>
+              <a class="nav-pill" href="./" aria-current="page">plasticine-design</a>
+              <a class="nav-pill" href="../../designs/">DESIGN.md 收藏</a>
+              <div class="nav-pills-overlay" data-nav-overlay aria-hidden="true">
+                <span class="nav-pill-ghost">Skills 总览</span>
+                <span class="nav-pill-ghost">plasticine-design</span>
+                <span class="nav-pill-ghost">DESIGN.md 收藏</span>
+              </div>
+            </nav>
+
+            <div class="top-actions">
+              <a
+                class="pill-outline top-version-link"
+                id="header-version"
+                href="https://github.com/Plasticine-Yang/skills/blob/main/CHANGELOG.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >v1.2.2</a
+              >
+              <a
+                class="pill-outline top-github-link"
+                href="https://github.com/Plasticine-Yang/skills/blob/main/skills/design/plasticine-design/SKILL.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                >查看 SKILL.md</a
+              >
+              <button
+                type="button"
+                class="pill-dark"
+                id="copy-skill-btn"
+                data-copy="npx skills@latest add Plasticine-Yang/skills --skill plasticine-design"
+              >
+                复制安装命令
+              </button>
+            </div>
+          </header>
+
+          <main id="main" class="desk-main">
+            <div class="desk-title-row">
+              <div class="title-block">
+                <p class="desk-crumb">
+                  <a href="../../">Plasticine Skills</a>
+                  <span aria-hidden="true">›</span>
+                  <span>Design</span>
+                  <span aria-hidden="true">›</span>
+                  <span>plasticine-design</span>
+                </p>
+                <h1 id="page-title" class="desk-title">plasticine-design</h1>
+              </div>
+
+              <div class="title-controls">
+                <a class="pill-outline" href="../../designs/">浏览 DESIGN.md 收藏</a>
+              </div>
+            </div>
+
+            <div class="detail-stack">
+              <!-- Row 1: Spec panel + Interactive intent routing table -->
+              <section class="detail-row-top" aria-label="技能规格与意图路由">
+                <article class="bento-panel lavender-panel">
+                  <div class="spec-top">
+                    <span class="panel-label">Design 分组</span>
+                    <span class="lime-pill">仅手动触发</span>
+                  </div>
+
+                  <p class="prism-desc">
+                    把定调、DESIGN.md 契约、动效编排、反塑料味门禁、精修减法与双视口验收串成一条工作流。
+                  </p>
+
+                  <dl class="spec-list">
+                    <div class="spec-row">
+                      <dt>Claude Code</dt>
+                      <dd><code>/plasticine-design</code></dd>
+                    </div>
+                    <div class="spec-row">
+                      <dt>Codex</dt>
+                      <dd><code>$plasticine-design</code></dd>
+                    </div>
+                    <div class="spec-row">
+                      <dt>运行环境</dt>
+                      <dd>Node.js 22+ · 零依赖</dd>
+                    </div>
+                    <div class="spec-row">
+                      <dt>配套收藏</dt>
+                      <dd id="detail-design-count">21 套 DESIGN.md</dd>
+                    </div>
+                  </dl>
+
+                  <a class="btn-white" href="../../designs/">
+                    <span>浏览 DESIGN.md 收藏</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14m-6-6 6 6-6 6" />
+                    </svg>
+                  </a>
+                </article>
+
+                <article class="bento-panel" aria-labelledby="intent-heading">
+                  <div class="panel-head">
+                    <div>
+                      <h2 id="intent-heading" class="panel-title">六种意图，按需加载</h2>
+                      <p class="panel-sub">主 SKILL.md 保持薄路由，除 extract 外写任何 UI 前必读 anti-slop.md。</p>
+                    </div>
+                  </div>
+
+                  <div class="intent-filters" role="group" aria-label="按意图筛选">
+                    <button type="button" class="chip-btn" data-intent-filter="all" aria-pressed="true">全部</button>
+                    <button type="button" class="chip-btn" data-intent-filter="shape" aria-pressed="false">shape</button>
+                    <button type="button" class="chip-btn" data-intent-filter="extract" aria-pressed="false">extract</button>
+                    <button type="button" class="chip-btn" data-intent-filter="recreate" aria-pressed="false">recreate</button>
+                    <button type="button" class="chip-btn" data-intent-filter="build" aria-pressed="false">build</button>
+                    <button type="button" class="chip-btn" data-intent-filter="refine" aria-pressed="false">refine</button>
+                    <button type="button" class="chip-btn" data-intent-filter="audit" aria-pressed="false">audit</button>
+                  </div>
+
+                  <div class="intent-list" id="intent-list">
+                    <div class="intent-row" data-intent="shape">
+                      <span class="intent-name">shape</span>
+                      <span class="intent-desc">新建定调：0-to-1 产品或页面定调并落地实现</span>
+                      <span class="intent-refs">design-md-spec · surface-and-dials · motion-choreography · anti-slop</span>
+                    </div>
+                    <div class="intent-row" data-intent="extract">
+                      <span class="intent-name">extract</span>
+                      <span class="intent-desc">逆向抽取：已有项目缺 DESIGN.md 或导入外部规范</span>
+                      <span class="intent-refs">design-md-spec（不写 UI，跳过 anti-slop）</span>
+                    </div>
+                    <div class="intent-row" data-intent="recreate">
+                      <span class="intent-name">recreate</span>
+                      <span class="intent-desc">截图复刻：按参考截图或线上站 1:1 还原</span>
+                      <span class="intent-refs">explore-and-recreate · design-md-spec · anti-slop</span>
+                    </div>
+                    <div class="intent-row" data-intent="build">
+                      <span class="intent-name">build</span>
+                      <span class="intent-desc">契约开发：已有 DESIGN.md，新增或修改页面与组件</span>
+                      <span class="intent-refs">DESIGN.md · anti-slop（按需 modern-web-a11y）</span>
+                    </div>
+                    <div class="intent-row" data-intent="refine">
+                      <span class="intent-name">refine</span>
+                      <span class="intent-desc">精修减法：critique / polish / distill / bolder / quieter / animate</span>
+                      <span class="intent-refs">refine-modes · anti-slop</span>
+                    </div>
+                    <div class="intent-row" data-intent="audit">
+                      <span class="intent-name">audit</span>
+                      <span class="intent-desc">体检验收：排查溢出、对比度、焦点与响应断点</span>
+                      <span class="intent-refs">modern-web-a11y · anti-slop</span>
+                    </div>
+                  </div>
+                </article>
+              </section>
+
+              <!-- Row 2: Three zero-dep scripts workbench + Six principles -->
+              <section class="detail-row-mid" aria-label="零依赖脚本与设计底线">
+                <article class="bento-panel" aria-labelledby="scripts-heading">
+                  <div class="panel-head">
+                    <div>
+                      <h2 id="scripts-heading" class="panel-title">三个零依赖脚本</h2>
+                      <p class="panel-sub">基于 Node.js 22+ 原生能力，随 skill 一起分发。</p>
+                    </div>
+                  </div>
+
+                  <div class="script-tabs" role="tablist" aria-label="脚本切换">
+                    <button
+                      type="button"
+                      role="tab"
+                      class="chip-btn"
+                      id="script-tab-tokens"
+                      aria-selected="true"
+                      aria-controls="script-panel-tokens"
+                      data-script-tab="tokens"
+                    >
+                      design-tokens.mjs
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      class="chip-btn"
+                      id="script-tab-lint"
+                      aria-selected="false"
+                      aria-controls="script-panel-lint"
+                      tabindex="-1"
+                      data-script-tab="lint"
+                    >
+                      lint-ui.mjs
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      class="chip-btn"
+                      id="script-tab-shoot"
+                      aria-selected="false"
+                      aria-controls="script-panel-shoot"
+                      tabindex="-1"
+                      data-script-tab="shoot"
+                    >
+                      shoot.mjs
+                    </button>
+                  </div>
+
+                  <div id="script-panel-tokens" class="script-panel" role="tabpanel" aria-labelledby="script-tab-tokens">
+                    <p class="script-summary">校验 DESIGN.md（含 OKLCH WCAG AA 对比度检查），并导出 CSS 变量或 W3C DTCG JSON，支持多主题目录。</p>
+                    <div class="cmd-row">
+                      <code class="cmd-code">node scripts/design-tokens.mjs validate site/DESIGN.md</code>
+                      <button type="button" class="pill-ghost-sm" data-copy="node scripts/design-tokens.mjs validate site/DESIGN.md">复制</button>
+                    </div>
+                    <pre class="script-terminal"><code>OK: site/DESIGN.md (operate, dials 4/5/7)</code></pre>
+                  </div>
+
+                  <div id="script-panel-lint" class="script-panel" role="tabpanel" aria-labelledby="script-tab-lint" hidden>
+                    <p class="script-summary">本地静态检查反模式、裸原生表单控件、嵌套卡片、硬编码色值、动效规范与基础无障碍问题。</p>
+                    <div class="cmd-row">
+                      <code class="cmd-code">node scripts/lint-ui.mjs site --design site/DESIGN.md --report-unused-ignores</code>
+                      <button type="button" class="pill-ghost-sm" data-copy="node scripts/lint-ui.mjs site --design site/DESIGN.md --report-unused-ignores">复制</button>
+                    </div>
+                    <pre class="script-terminal"><code>Scanned 6 file(s) [all]:
+0 error(s), 0 warning(s), 0 advisory(ies).</code></pre>
+                  </div>
+
+                  <div id="script-panel-shoot" class="script-panel" role="tabpanel" aria-labelledby="script-tab-shoot" hidden>
+                    <p class="script-summary">经 CDP 调用本机 Chromium 截取 1440×900 与 390×844 双视口，采集溢出、对比度、触控热区与焦点指标。</p>
+                    <div class="cmd-row">
+                      <code class="cmd-code">node scripts/shoot.mjs &lt;url&gt; --sizes desktop,mobile --out .agent-tmp/audit</code>
+                      <button type="button" class="pill-ghost-sm" data-copy="node scripts/shoot.mjs <url> --sizes desktop,mobile --out .agent-tmp/audit">复制</button>
+                    </div>
+                    <pre class="script-terminal"><code>"horizontalOverflow": false,
+"lowContrastCount": 0,
+"hiddenAtRest": { "suspicious": false }</code></pre>
+                  </div>
+                </article>
+
+                <article class="bento-panel" aria-labelledby="principles-heading">
+                  <div class="panel-head">
+                    <div>
+                      <h2 id="principles-heading" class="panel-title">六条设计底线</h2>
+                      <p class="panel-sub">先守住契约、无障碍与验收证据，再把视觉张力交给产品本身。</p>
+                    </div>
+                  </div>
+
+                  <dl class="principles-grid">
+                    <div class="principle-item">
+                      <dt>契约先行与需求优先</dt>
+                      <dd>先读或写 DESIGN.md 再编码；用户明确指定的风格优先级最高。</dd>
+                    </div>
+                    <div class="principle-item">
+                      <dt>语义变量驱动</dt>
+                      <dd>色板、字体、圆角统一由 DESIGN.md 输出 OKLCH CSS 变量，禁裸 hex。</dd>
+                    </div>
+                    <div class="principle-item">
+                      <dt>减法建立层级</dt>
+                      <dd>靠字号、留白与对齐区分主次；精修保原貌，不借机偷换风格。</dd>
+                    </div>
+                    <div class="principle-item">
+                      <dt>语义原生与控件定制</dt>
+                      <dd>结构保持原生 HTML；表单选择器全量定制，全站单套线性 SVG。</dd>
+                    </div>
+                    <div class="principle-item">
+                      <dt>有目的动效与无障碍</dt>
+                      <dd>按 dials.motion 交付触感反馈，尊重 reduced-motion 与 WCAG AA。</dd>
+                    </div>
+                    <div class="principle-item">
+                      <dt>硬证据双门禁验收</dt>
+                      <dd>交付前实跑 lint-ui 与 1440×900 + 390×844 截图体检，回报真实计数。</dd>
+                    </div>
+                  </dl>
+                </article>
+              </section>
+
+              <!-- Row 3: Install commands + Mint live contract snippet -->
+              <section class="detail-row-bot" aria-label="安装命令与契约实样">
+                <article class="bento-panel" aria-labelledby="detail-install-heading">
+                  <div class="panel-head">
+                    <div>
+                      <h2 id="detail-install-heading" class="panel-title">安装命令</h2>
+                      <p class="panel-sub">支持单技能独立安装，按项目或全局作用域写入。</p>
+                    </div>
+                  </div>
+
+                  <div class="cmd-stack">
+                    <div class="cmd-row">
+                      <div class="cmd-meta">
+                        <span class="cmd-label">项目安装（默认）</span>
+                        <code class="cmd-code">npx skills@latest add Plasticine-Yang/skills --skill plasticine-design</code>
+                      </div>
+                      <button
+                        type="button"
+                        class="pill-ghost-sm"
+                        data-copy="npx skills@latest add Plasticine-Yang/skills --skill plasticine-design"
+                      >
+                        复制
+                      </button>
+                    </div>
+
+                    <div class="cmd-row">
+                      <div class="cmd-meta">
+                        <span class="cmd-label">全局安装</span>
+                        <code class="cmd-code">npx skills@latest add Plasticine-Yang/skills --skill plasticine-design -g</code>
+                      </div>
+                      <button
+                        type="button"
+                        class="pill-ghost-sm"
+                        data-copy="npx skills@latest add Plasticine-Yang/skills --skill plasticine-design -g"
+                      >
+                        复制
+                      </button>
+                    </div>
+
+                    <div class="cmd-row">
+                      <div class="cmd-meta">
+                        <span class="cmd-label">跟随默认分支更新</span>
+                        <code class="cmd-code">npx skills@latest update</code>
+                      </div>
+                      <button
+                        type="button"
+                        class="pill-ghost-sm"
+                        data-copy="npx skills@latest update"
+                      >
+                        复制
+                      </button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="mint-surface mint-contract" aria-labelledby="contract-heading">
+                  <div class="mint-top">
+                    <span class="mint-status">本站契约实样</span>
+                    <span class="mint-meta">operate · 4/5/7</span>
+                  </div>
+                  <h2 id="contract-heading" class="sr-only">本站 Client Desk DESIGN.md 契约片段</h2>
+                  <pre class="contract-pre"><code>schema: plasticine-design/v1
+name: "Plasticine Skills — Client Desk"
+mode: operate
+dials:
+  variance: 4
+  motion: 5
+  density: 7</code></pre>
+                  <div class="mint-foot">
+                    <span class="mint-meta">site/DESIGN.md</span>
+                    <a class="btn-white btn-white-sm" href="../../designs/">
+                      <span>打开收藏</span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14m-6-6 6 6-6 6" />
+                      </svg>
+                    </a>
+                  </div>
+                </article>
+              </section>
+            </div>
+          </main>
+
+          <footer class="desk-footer">
+            <p class="footer-note">Plasticine Skills · Client Desk Workbench</p>
+            <nav class="footer-links" aria-label="页脚链接">
+              <a href="../../">Skills 总览</a>
+              <a href="../../designs/">DESIGN.md 收藏</a>
+              <a href="https://github.com/Plasticine-Yang/skills" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href="https://github.com/Plasticine-Yang/skills/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+              <a href="https://github.com/Plasticine-Yang/skills/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+            </nav>
+          </footer>
+        </div>
+      </div>
+    </div>
+
+    <div class="desk-toast" id="desk-toast" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+      <span id="desk-toast-text">已复制到剪贴板</span>
+    </div>
+  </body>
+</html>

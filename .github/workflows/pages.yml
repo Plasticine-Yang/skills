@@ -8,6 +8,9 @@ on:
       - main
     paths:
       - 'site/**'
+      - '.claude-plugin/marketplace.json'
+      - 'skills/**/SKILL.md'
+      - 'scripts/site-skills.mjs'
       - 'scripts/site-designs.mjs'
       - 'scripts/sync-site-media.mjs'
       - 'vite.site.config.mjs'

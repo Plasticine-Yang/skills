@@ -1,224 +1,98 @@
 ---
 schema: plasticine-design/v1
-name: "Plasticine Skills Site"
-mode: persuade
+name: "Plasticine Skills — Client Desk"
+mode: operate
 dials:
-  variance: 7
-  motion: 4
-  density: 3
+  variance: 4
+  motion: 5
+  density: 7
 colors:
-  bg: "oklch(0.989 0.003 67.8)"
-  surface: "oklch(0.957 0.012 59.6)"
-  surface-raised: "oklch(0.989 0.003 67.8)"
-  border: "oklch(0.205 0 0)"
-  ink: "oklch(0.205 0 0)"
-  ink-muted: "oklch(0.480 0.032 63.4)"
-  accent: "oklch(0.543 0.160 41.8)"
-  accent-ink: "oklch(0.989 0.003 67.8)"
-  cocoa: "oklch(0.235 0.041 66.8)"
-  marker: "oklch(0.708 0.194 44.3)"
+  bg: "oklch(0.971 0.007 277.2)"
+  surface: "oklch(1.000 0.000 89.9)"
+  surface-raised: "oklch(0.995 0.003 286.4)"
+  surface-recessed: "oklch(0.940 0.011 269.5)"
+  outer-frame: "oklch(0.926 0.015 273.8)"
+  border: "oklch(0.923 0.014 272.7)"
+  ink: "oklch(0.203 0.014 285.1)"
+  ink-muted: "oklch(0.491 0.026 274.3)"
+  accent: "oklch(0.244 0.019 284.9)"
+  accent-ink: "oklch(1.000 0.000 89.9)"
+  lime: "oklch(0.923 0.205 118.5)"
+  lime-ink: "oklch(0.242 0.063 127.8)"
+  lavender: "oklch(0.897 0.024 275.3)"
+  lavender-soft: "oklch(0.938 0.014 272.7)"
+  mint: "oklch(0.863 0.030 156.6)"
+  mint-deep: "oklch(0.825 0.040 155.8)"
+  teal: "oklch(0.800 0.126 182.1)"
+  teal-soft: "oklch(0.763 0.099 210.4)"
+  bar-muted: "oklch(0.953 0.010 297.6)"
 typography:
-  display: "'Fraunces Variable', 'PingFang SC', 'Noto Sans SC', ui-serif, serif"
-  body: "'Geist Variable', 'Geist', 'PingFang SC', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif"
-  mono: "ui-monospace, 'SFMono-Regular', Menlo, monospace"
-  base-size: "17px"
-  line-height: 1.6
+  display: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Inter Variable', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif"
+  body: "'Inter Variable', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif"
+  mono: "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace"
+  base-size: "14px"
+  line-height: 1.45
 radius:
-  sm: "8px"
-  md: "12px"
-  lg: "20px"
-  xl: "56px"
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
   full: "9999px"
 motion:
   fast: "140ms"
-  base: "240ms"
-  ease: "cubic-bezier(0.2, 0.8, 0.2, 1)"
+  base: "260ms"
+  exit: "140ms"
+  ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 ---
 
-# Superr — Style Reference
-> Warm schoolyard notebook in soft afternoon light. A cream page, an orange marker uncapped, and a stack of sticker-laminated name labels waiting to be peeled.
+# Plasticine Skills — Client Desk Workbench
+
+> Soft fog-gray Bento workbench framed with near-black pill navigation, a lavender prism hero panel, electric lime peak highlights, frosted mint install card, and crisp teal donut telemetry.
 
 **Theme:** light
 
-Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
+## Visual North Star
 
-Superr is a warm schoolyard aesthetic rendered in digital form: a cream-paper canvas, hand-marker orange as the only chromatic accent, and chunky lowercase display type that reads like a child's notebook scrawled at full volume. The product itself is photographed like a real object — leather-bound notebooks, colored pencils, sticker-laminated name labels — and these objects, not abstract UI illustrations, do the visual work. Playful illustrated stickers (lightning bolts, bears, hearts, ghosts) scatter across the layout as little bursts of personality, but they are decorative punctuation, not system icons. Every surface stays matte and soft: thin dark borders instead of fills, minimal shadows, generous breathing room, and rounded corners that stop at 20px before going full-pill. The result is a site that feels like opening a fresh parchi on the first day of school — unhurried, tactile, and slightly mischievous.
+将 Plasticine Skills GitHub Pages 从单一技能落地页重构为面向多技能扩展的 **Client Desk 产品界面工作台**。柔和雾灰外框（`outer-frame`）包裹圆角画布（`bg`），内部由纯白 `24px` 圆角 Bento 面板构成；近黑胶囊（`accent`）承担主导航与主操作，色彩严格配给在薰衣草棱镜主面板、单个荧光青柠高亮柱/徽标、磨砂薄荷 CLI 安装卡以及青绿契约分布环四处。
 
-## Colors
+## Three-Layer Architecture
 
-| Name | Value | Role |
-|------|-------|------|
-| Cream Paper | `#fdfbf9` | Page canvas, card surfaces, button fills — the warm-white ground tone that makes dark borders and orange accents feel like ink and marker on paper |
-| Charcoal | `#171717` | Dark borders and separators for elevated surfaces and inverted UI. |
-| Cocoa Ink | `#2b1a07` | Headline color, decorative borders — a warmer dark that headlines and accent borders inherit from notebook-leather tones instead of pure black |
-| True Black | `#000000` | Reserved for highest-emphasis headline moments and strict edge cases where charcoal feels too soft |
-| Dew Drop | `#f7efe9` | Secondary surface tint, the slightly warmer card layer that sits between the cream canvas and colored accents |
-| Marker Orange | `#ff6f1e` | Signature accent for handwritten captions, script annotations, the footer brand band, and the highlight underline beneath emphasis words — the uncapped-marker energy of the brand |
-| Burnt Sienna | `#ce500a` | Darker orange shade used for body-color and border accents when the marker orange needs more weight against cream |
-| Sky Sticker | `#3b82f6` | Decorative illustration accent — appears in sticker characters, sparkle marks, and notebook cover patterns. Not a UI token; do not use for buttons or links |
-| Bubblegum Sticker | `#ff66cf` | Decorative illustration accent — used exclusively on sticker characters and pink notebook covers. Do not promote to functional UI |
-| Sprout Sticker | `#22c55e` | Green outline accent for tags, dividers, and focused UI edges |
-| Shadow Mist | `#bebcbb` | Shadow base color — the desaturated gray under-toning the card and button drop shadows |
+1. **`/` — Skills 工作台总览**：从 `.claude-plugin/marketplace.json` 与 `skills/**/SKILL.md` 自动汇聚全仓分组与技能；包含多技能目录与分组筛选、CLI 安装与 `-g` 作用域弹簧开关、`DESIGN.md` 分类柱状图与模式/明暗环形图。
+2. **`/skills/plasticine-design/` — 技能详情工作台**：集中呈现 `plasticine-design` 的手动触发规格、六种意图按需路由表、三个零依赖脚本交互台、六条设计底线、安装命令与契约实样。
+3. **`/designs/` — `DESIGN.md` 收藏工作台**：吸顶分类与模式/明暗筛选条 + 极简 3 列 Bento 画廊；每张卡片仅保留 **16:9 动态预览舞台、纯色块色板条、风格标题 `<h3>` 与操作栏（查看 DESIGN.md / 复制 / 打开 Demo ↗）**，剔除色值文字、中英文介绍与元数据冗余行。
 
-## Typography
+## Motion Thesis
 
-### gelica — All display, heading, and body text. The custom gelica is a rounded, slightly soft sans with heavy weight at 600 — at 104px the 'meet superrbook' headline becomes a tactile object, not a title. Lowercase is the default; the type speaks quietly through size and weight, not through capitalization. Substitutes: Recoleta, Fraunces (tight tracking), or DM Serif Display for the rounded display feel.
-- **Weights:** 400, 500, 600
-- **Sizes:** 16, 20, 24, 28, 32, 36, 40, 46, 104
-- **Line height:** 1.08–1.50
-- **Letter spacing:** normal
+- **Focal Moment（主角时刻）**：`operate` 模式下零装饰性首屏入场，全部预算投入真实交互切换——总览页 `DESIGN.md` 契约切换 `按模式 ↔ 按明暗` 时 `rAF` 缓出滚变 KPI 数字与 SVG 环形弧长，分类柱状图通过 `scaleY` 与顶部跟随青柠徽章联动反馈。
+- **Continuity（状态连续性）**：顶栏黑胶囊导航使用 `clip-path` 滑动指示层（`320ms spring`）呈现当前路由与悬停预览；`plasticine-design` 详情页脚本切换与抽屉 `<dialog>` 滑入保持空间连贯。
+- **Feedback（即时触感）**：磨砂薄荷卡 `role="switch"` 作用域开关使用 `spring`（过冲 ≤ 18%）滑移并同步切换项目/全局安装命令；按钮响应 `:active` 微按压回弹并弹出右下角暗色 Toast。
+- **Budget（性能与频率预算）**：仅动画化 `transform`、`opacity`、`clip-path` 与 SVG 几何属性，零布局属性过渡、零 `transition: all`、零循环装饰；全站遵循 `prefers-reduced-motion: reduce`。
 
-### Geist — Secondary body, navigation, and UI labels. Geist appears sparingly — for nav items, fine-print captions, and anywhere a clean grotesque cuts the warmth of gelica. Substitutes: Inter, Söhne, or General Sans.
-- **Weights:** 400, 500
-- **Sizes:** 18, 20, 32
-- **Line height:** 1.50
+## Colors & Surfaces
 
-### Type Scale
+| Token | Role |
+| --- | --- |
+| `outer-frame` | 桌面端柔和雾灰外围衬底，托起圆角工作台壳体 |
+| `bg` | 工作台主画布底色 |
+| `surface` | 纯白 Bento 面板、左栏图标轨、胶囊控件底色 |
+| `surface-recessed` | 凹槽列表项、筛选轨道、柱底色与进度轨底色（无边框分层） |
+| `border` | 1px 细描边与次级胶囊边缘 |
+| `ink` / `ink-muted` | 主文字与次级文字（在 `bg`、`surface` 与彩底上均守住 ≥ 4.5:1 对比度；薰衣草与薄荷底色上的正文一律使用 `ink`） |
+| `accent` / `accent-ink` | 近黑激活胶囊、主操作按钮与 Toast 底色/文字 |
+| `lime` / `lime-ink` | 单枚版本号/状态微标签与最高分类柱高亮，配深橄榄黑字 |
+| `lavender` → `lavender-soft` | 左列跨两行棱镜主面板渐变背景 |
+| `mint` → `mint-deep` | 磨砂薄荷 CLI 安装卡渐变表面 |
+| `teal` / `teal-soft` | `DESIGN.md` 契约环形图主弧与次弧 |
 
-| Role | Family | Weight | Size | Line Height | Letter Spacing |
-|------|--------|--------|------|-------------|----------------|
-| caption | — | — | 16px | 1.5 | — |
-| body-sm | — | — | 18px | 1.5 | — |
-| body | — | — | 20px | 1.5 | — |
-| subheading | — | — | 24px | 1.4 | — |
-| heading-sm | — | — | 28px | 1.4 | — |
-| heading | — | — | 36px | 1.2 | — |
-| heading-lg | — | — | 46px | 1.2 | — |
-| display | — | — | 104px | 1.08 | — |
+## Typography & Spacing
 
-## Spacing & Layout
-
-**Base unit:** 4px
-
-**Density:** comfortable
-
-- **Page max-width:** 1200px
-- **Section gap:** 64px
-- **Card padding:** 32px
-- **Element gap:** 12px
-
-### Border Radius
-
-- **tags:** 20px
-- **cards:** 12px
-- **footer:** 56px
-- **inputs:** 8px
-- **buttons:** 20px
-
-## Components
-
-### Pill Action Button
-**Role:** Primary call-to-action surface — appears in header and hero
-
-Cream fill (#fdfbf9), 1.5px Charcoal border (#171717), 20px pill radius, 28px horizontal padding / 10-11px vertical padding, gelica 16px weight 500 Charcoal text. Subtle 1-2px drop shadow rgba(0,0,0,0.25) for paper-lift. No fill state — the button's identity is the dark border, not the background.
-
-### Display Headline
-**Role:** Hero and section-open titles
-
-gelica 104px / line-height 1.08, weight 600, lowercase, color Cocoa Ink (#2b1a07). Tight two-line stack with no letter-spacing. The headline reads as a single visual object — never break above 3 lines, never center-align after the first line.
-
-### Handwritten Caption
-**Role:** Script-style annotations that label products ('a big blue parchi', 'cute pinks', 'Like making')
-
-gelica 20-24px weight 400 in Marker Orange (#ff6f1e), slightly rotated or aligned to a hand-drawn arrow. Pairs with a thin SVG curved arrow pointing at the object being labeled.
-
-### Marker Highlight
-**Role:** Inline emphasis on a single word inside body copy ('actually!')
-
-Text rendered in Marker Orange (#ff6f1e) with a rough hand-drawn underline in the same color, 2-3px stroke weight, slight wobble. Sits inline within a Cocoa Ink body sentence.
-
-### Product Notebook
-**Role:** The hero product asset — a photographed leather notebook with name-label sticker
-
-Full-bleed object image, 12-16px corner radius on the notebook edges in the photo, tilted 5-8° off-axis. Carries a white sticker label (Name / Class / Roll no.) on the cover with gelica 16-20px handwritten text.
-
-### Name Label Sticker
-**Role:** Laminated name tag that sits on each notebook cover
-
-White card with 1px Charcoal border, 8px corner radius, three fields: Name (gelica 20px handwritten), Class (gelica 16px), Roll no. (gelica 16px). Mimics a real school label — small, functional, charming.
-
-### Sticker Illustration
-**Role:** Decorative personality elements scattered through the layout
-
-Flat, illustrated characters (lightning bolt, bear, heart with eyes, ghost, cat, sparkle) in Sky Sticker blue / Bubblegum pink / Sprout green with 2px dark outlines. Rotated 5-15° at random, treated as physical stickers placed on the page — never aligned to a grid.
-
-### Hand-drawn Arrow
-**Role:** Visual connector between captions and product images
-
-Thin 1.5px Charcoal stroke curved arrow, hand-drawn wobble, no arrowhead fill. Originates from a Handwritten Caption and terminates at the labeled object with a slight curl.
-
-### Pre-order Info Block
-**Role:** Small caption directly under a primary button
-
-gelica 16px weight 400, color Cocoa Ink (#2b1a07), 8px gap below button. States availability/timing — no decoration, no icon, just a quiet line of text.
-
-### Footer Brand Band
-**Role:** Bottom page band with the orange signature
-
-Marker Orange (#ff6f1e) background, 56px asymmetric corner radius on the top edge, gelica text in Charcoal or cream. Functions as the brand closer — a single orange stripe that says 'we're done, and we had fun.'
-
-### Top-left Brand Mark
-**Role:** Site logo and navigation anchor
-
-Small illustrated hand/pointing icon (~32px) in Charcoal, 16px margin from top-left edge. No wordmark beside it — the icon IS the brand mark. Links to home.
-
-### Top-right Action
-**Role:** Persistent header CTA
-
-Same Pill Action Button pattern, positioned top-right with 16px margin. Visible on every screen as the single conversion anchor.
+- **Display & KPI**: `Plus Jakarta Sans Variable`（配 `Inter Variable` 与中文字体回退），负字距 `-0.03em`，所有数字读数启用 `tabular-nums`。
+- **Body & UI**: `Inter Variable`，基础字号 `14px`，行高 `1.45`，全站最小可读字号 ≥ `12px`。
+- **Mono**: `JetBrains Mono Variable`，仅用于 CLI 命令、文件路径、意图 ID、脚本名与契约片段。
+- **Radius**: 仅使用 `sm` (`10px`)、`md` (`16px`)、`lg` (`24px`)、`full` (`9999px`)。
+- **Touch Targets**: 移动端（≤ `768px`）所有可见交互控件均保证 ≥ `44×44px`。
 
 ## Do's and Don'ts
 
-### Do
-- Set headlines in gelica 600 at 104px, lowercase, color Cocoa Ink (#2b1a07), line-height 1.08
-- Use Marker Orange (#ff6f1e) only for handwritten captions, inline emphasis highlights, and the footer brand band
-- Use Charcoal (#171717) for all text, borders, button strokes, and structural edges — it is the only 'ink' color
-- Round all buttons and tags to 20px pill radius, all cards to 12px, and reserve 56px for the footer's asymmetric top edge
-- Keep the canvas at Cream Paper (#fdfbf9) with Dew Drop (#f7efe9) as a subtle secondary surface tint, never pure white
-- Lean on photographed product objects (notebooks, pencils, labels) as the primary visual content — they are the hero
-- Scatter sticker illustrations at random rotations between 5-15° to maintain the placed-by-hand feeling
-
-### Don't
-- Do not use Sky Sticker blue, Bubblegum pink, or Sprout green for any functional UI element — they are decoration only
-- Do not use filled CTA buttons — the action language is always a dark border on cream, never a solid color fill
-- Do not capitalize headlines or apply letter-spacing — the lowercase + normal tracking is a signature
-- Do not use drop shadows heavier than rgba(0,0,0,0.06) on cards or rgba(0,0,0,0.25) on buttons — the elevation is whisper-light
-- Do not center-align headlines after the first line; left-align the full stack for the hand-notebook rhythm
-- Do not introduce gradients, glassmorphism, or neon accents — the palette is matte and warm
-- Do not use Geist for headlines — it is a supporting grotesque, gelica owns all display sizes
-
-## Elevation
-
-- **Card:** `rgba(0, 0, 0, 0.06) 0px 2px 20px 0px`
-- **Button:** `rgba(0, 0, 0, 0.25) 0px 1px 2px 0px`
-
-## Surfaces
-
-- **Canvas** (`#fdfbf9`) — Page background — warm cream paper
-- **Surface Tint** (`#f7efe9`) — Secondary card/panel layer, slightly warmer than canvas
-- **Brand Band** (`#ff6f1`) — Footer accent stripe — the only saturated surface
-
-## Imagery
-
-Photography-forward: real product shots of leather-bound notebooks in brown, blue-cloud, and rose-pink cover patterns, each photographed with a colored pencil tucked alongside. Stickers are illustrated (flat, 2px dark outlines, vivid fills) and treated as physical objects placed on the page — slightly rotated, never grid-aligned. Hand-drawn SVG arrows and script captions in Marker Orange connect the photography to the copy. No abstract graphics, no 3D renders, no stock photography — the product IS the imagery.
-
-## Layout
-
-Asymmetric and editorial. The hero is a two-column split: left half holds the display headline, handwritten caption, and pill CTA stacked loosely; right half is occupied by a single large product photograph of a tilted brown notebook. Below the fold, the layout alternates between product photography blocks and centered typographic moments, with sticker illustrations bridging the two. Navigation is minimal — a 32px icon in the top-left, a pill button in the top-right, and nothing in between. Content is left-aligned throughout; the design resists centering as a crutch. Page max-width is ~1200px but the hero photography often breaks the container to feel more spontaneous.
-
-## Similar Brands
-
-- **Are.na** — Same warm-cream canvas, handcrafted editorial feel, and confident lowercase display type with dark borders on light surfaces
-- **Gumroad** — Pill-shaped outlined buttons on cream backgrounds, playful illustrated accents scattered through a product-forward layout
-- **Notion** — Matte paper-like surfaces, thin dark borders defining all structural elements, and sticker/illustration personality on an otherwise restrained UI
-- **Croissant** — Kawaii-adjacent sticker vocabulary paired with serious editorial typography and warm off-white canvas
-- **Craigslist redesigns (e.g. by Patta)** — Hand-marker orange as the only chromatic accent against cream paper, with hand-drawn arrows and annotations labeling product photography
-
-## Plasticine Skills 适配（命名法则）
-
-- **马克笔分级法则**：`#ff6f1e`（`marker`）只能用于贴纸、手绘下划线和页脚色带（色带上的文字用 Charcoal `#171717`，对比度 6.44:1）。所有橙色文字（手写注释、强调词）一律用 `accent` `#b8460a`（cream 上 5.19:1、dew 上 4.72:1）。
-- **契约即实物法则**：用真实的 `DESIGN.md` 片段和脚本输出纸卡（`1.5px` Charcoal 边框、`12px` 圆角、桌面倾斜 `−2°～−3°`、移动端不倾斜）替代 Superr 的笔记本实拍照。
-- **描边胶囊法则**：主按钮 = cream 填充 + `1.5px` Charcoal 描边 + `20px` 圆角 + 按钮阴影 `0 1px 2px rgb(0 0 0 / 0.25)`。不做实色填充按钮。
-- **中英混排法则**：英文展示字（小写）用 Fraunces（`font-variation-settings: 'SOFT' 100, 'WONK' 0`，字重 600）替代 gelica。中文走 PingFang / Noto 回退。正文英文用 Geist。
-- **贴纸只是装饰**：用内联 SVG，`2px` Charcoal 描边，填充只用 Sky `#3b82f6` / Bubblegum `#ff66cf` / Sprout `#22c55e`，旋转 `5°–15°`，加 `aria-hidden="true"`，不承担任何功能。
-- **非目标**：不做渐变、毛玻璃、发光效果；不放 Emoji 充当 UI 图标；不加标题上方眉标或装饰性状态药丸。
+- **Do**: 依靠纯白与雾灰明度差组织 Bento 面板；内部子项用 `surface-recessed` 凹槽块分层；全局焦点环放在 `@layer base` 内并使用柔和圆角 `box-shadow`。
+- **Don't**: 不使用卡片套卡片（双边框嵌套）、不裸写 `#hex` 色值、不在标题上方添加大写眉标药丸、不放 Emoji 充当 UI 图标、不在 `lime` 上放白字、不在 `lavender`/`mint` 彩底上铺低对比灰字。

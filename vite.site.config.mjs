@@ -13,6 +13,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         main: resolve(rootDir, 'site/index.html'),
+        plasticineDesign: resolve(rootDir, 'site/skills/plasticine-design/index.html'),
         designs: resolve(rootDir, 'site/designs/index.html')
       }
     }
