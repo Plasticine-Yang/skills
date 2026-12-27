@@ -1,0 +1,2749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Octopot — Tactile Mobile Ordering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Semantic tokens from DESIGN.md */
+      --pd-color-bg: oklch(0.946 0.008 74.0);
+      --pd-color-surface: oklch(0.980 0.005 78.0);
+      --pd-color-surface-raised: oklch(0.994 0.003 80.0);
+      --pd-color-surface-recessed: oklch(0.908 0.009 75.0);
+      --pd-color-border: oklch(0.862 0.010 75.0);
+      --pd-color-ink: oklch(0.195 0.024 278.0);
+      --pd-color-ink-muted: oklch(0.455 0.012 75.0);
+      --pd-color-accent: oklch(0.525 0.168 27.5);
+      --pd-color-accent-ink: oklch(0.992 0.004 75.0);
+      --pd-color-navy: oklch(0.215 0.032 278.0);
+      --pd-color-navy-soft: oklch(0.285 0.036 290.0);
+      --pd-color-coral: oklch(0.668 0.152 28.5);
+      --pd-color-coral-soft: oklch(0.915 0.036 28.0);
+      --pd-color-sage-light: oklch(0.881 0.019 166.3);
+      --pd-color-sage-mist: oklch(0.846 0.021 166.0);
+      --pd-color-sage-deep: oklch(0.797 0.024 172.7);
+      --pd-color-amber: oklch(0.755 0.125 81.0);
+      --pd-color-success: oklch(0.495 0.132 156.0);
+      --pd-color-danger: oklch(0.515 0.180 25.0);
+
+      /* Sculpture & illustration pigment variables */
+      --art-wood-light: oklch(0.758 0.068 72.0);
+      --art-wood-mid: oklch(0.655 0.072 66.0);
+      --art-wood-dark: oklch(0.495 0.062 58.0);
+      --art-pot-dark: oklch(0.235 0.014 50.0);
+      --art-pot-rim: oklch(0.325 0.018 55.0);
+      --art-rice: oklch(0.955 0.016 86.0);
+      --art-egg-yolk: oklch(0.785 0.165 76.0);
+      --art-scallion: oklch(0.545 0.125 142.0);
+      --art-herb-dark: oklch(0.395 0.088 145.0);
+      --art-gochu-sauce: oklch(0.545 0.190 29.0);
+      --art-gochu-cream: oklch(0.685 0.145 35.0);
+      --art-glaze-deep: oklch(0.415 0.135 28.0);
+      --art-glaze-warm: oklch(0.565 0.158 38.0);
+      --art-bamboo-light: oklch(0.865 0.056 84.0);
+      --art-bamboo-mid: oklch(0.745 0.065 78.0);
+      --art-bamboo-shade: oklch(0.605 0.058 72.0);
+      --art-dumpling: oklch(0.952 0.018 82.0);
+      --art-broth-ice: oklch(0.885 0.025 190.0);
+      --art-noodle: oklch(0.765 0.032 68.0);
+      --art-pancake: oklch(0.745 0.105 68.0);
+      --art-syrup: oklch(0.465 0.118 46.0);
+      --art-tent-hi: oklch(0.855 0.086 30.0);
+      --art-tent-mid: oklch(0.695 0.138 28.5);
+      --art-tent-deep: oklch(0.515 0.142 24.5);
+      --art-tent-edge: oklch(0.395 0.118 22.0);
+      --art-sucker-rim: oklch(0.942 0.028 42.0);
+      --art-sucker-cup: oklch(0.825 0.062 32.0);
+      --art-sucker-core: oklch(0.645 0.105 26.0);
+      --art-plate: oklch(0.968 0.008 78.0);
+      --art-plate-rim: oklch(0.875 0.012 75.0);
+      --art-shadow-tint: oklch(0.380 0.020 70.0 / 0.18);
+      --art-crease-hi: oklch(1.000 0.000 0.0 / 0.85);
+      --art-crease-lo: oklch(0.360 0.018 65.0 / 0.22);
+
+      /* Typography */
+      --pd-font-display: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-body: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+      /* Radius */
+      --pd-radius-sm: 10px;
+      --pd-radius-md: 16px;
+      --pd-radius-lg: 22px;
+      --pd-radius-xl: 44px;
+      --pd-radius-full: 9999px;
+
+      /* Motion */
+      --pd-motion-fast: 140ms;
+      --pd-motion-base: 280ms;
+      --pd-motion-exit: 180ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--pd-color-ink);
+      background: linear-gradient(
+        155deg,
+        var(--pd-color-sage-light) 0%,
+        var(--pd-color-sage-mist) 48%,
+        var(--pd-color-sage-deep) 100%
+      );
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      caret-color: var(--pd-color-accent);
+    }
+
+    ::selection {
+      background: var(--pd-color-coral-soft);
+      color: var(--pd-color-ink);
+    }
+
+    .mono-num {
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--pd-color-accent);
+    }
+
+    /* Full-bleed celadon mist desktop stage */
+    .stage {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    /* Device chassis */
+    .phone-frame {
+      position: relative;
+      width: 328px;
+      height: 684px;
+      padding: 9px;
+      border-radius: var(--pd-radius-xl);
+      background: var(--pd-color-navy);
+      box-shadow:
+        0 28px 62px oklch(0.18 0.025 180 / 0.24),
+        0 6px 16px oklch(0.18 0.025 180 / 0.14),
+        inset 0 0 0 1px oklch(1 0 0 / 0.14);
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: calc(var(--pd-radius-xl) - 8px);
+      background: var(--pd-color-bg);
+      overflow: hidden;
+      isolation: isolate;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Status bar */
+    .status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      padding: 12px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 50;
+      pointer-events: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pd-color-ink);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-icons svg {
+      display: block;
+    }
+
+    /* Dynamic Island & Live Activity */
+    .island-anchor {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .dynamic-island {
+      width: 98px;
+      height: 26px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-ink);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 9px;
+      transition: transform var(--pd-motion-base) var(--pd-motion-spring),
+                  opacity var(--pd-motion-fast) var(--pd-motion-ease);
+      box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.08);
+    }
+
+    .dynamic-island.is-hidden {
+      opacity: 0;
+      transform: scale(0.86);
+    }
+
+    .island-lens {
+      width: 9px;
+      height: 9px;
+      border-radius: var(--pd-radius-full);
+      background: oklch(0.28 0.04 265);
+      box-shadow: inset 0 0 0 2px oklch(0.14 0.02 270);
+    }
+
+    .live-activity {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 282px;
+      border-radius: var(--pd-radius-lg);
+      background: var(--pd-color-navy);
+      color: var(--pd-color-accent-ink);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 28px oklch(0.15 0.03 275 / 0.28);
+      transform-origin: top center;
+      transform: translateX(-50%) scale(0.36, 0.48);
+      opacity: 0;
+      clip-path: inset(0 32% 0 32% round 999px);
+      pointer-events: none;
+      transition: transform 380ms var(--pd-motion-spring),
+                  opacity 220ms var(--pd-motion-ease),
+                  clip-path 380ms var(--pd-motion-ease);
+    }
+
+    .live-activity.is-open {
+      transform: translateX(-50%) scale(1, 1);
+      opacity: 1;
+      clip-path: inset(0 0 0 0 round 22px);
+      pointer-events: auto;
+    }
+
+    .la-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--pd-radius-full);
+      background: oklch(1 0 0 / 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .la-thumb svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .la-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .la-kicker {
+      font-size: 11px;
+      line-height: 1.2;
+      color: oklch(0.84 0.015 78);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .la-title {
+      font-family: var(--pd-font-display);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--pd-color-accent-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .la-price-col {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .la-price {
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pd-color-coral);
+      line-height: 1.2;
+    }
+
+    .la-items {
+      font-size: 11px;
+      color: oklch(0.84 0.015 78);
+      line-height: 1.2;
+    }
+
+    /* Pull-to-refresh radial surface-tension creases overlay */
+    .crease-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 44;
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+
+    /* 3D coral octopus tentacle SVG overlay */
+    .tentacle-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 48;
+      overflow: visible;
+    }
+
+    /* Home Feed View */
+    .feed-view {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--pd-color-bg);
+    }
+
+    .feed-content {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 46px 14px 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      will-change: transform;
+    }
+
+    .feed-content.has-live-activity {
+      padding-top: 72px;
+    }
+
+    .feed-pull-handle {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .feed-pull-handle:active {
+      cursor: grabbing;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .avatar-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .avatar-btn:active {
+      transform: scale(0.94);
+    }
+
+    .avatar-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .location-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 2px 10px;
+      border-radius: var(--pd-radius-md);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .location-btn:hover {
+        background: var(--pd-color-surface-recessed);
+      }
+    }
+
+    .location-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink-muted);
+      line-height: 1.1;
+    }
+
+    .location-value {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--pd-font-display);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pd-color-ink);
+      line-height: 1.25;
+    }
+
+    .icon-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--pd-color-ink);
+      flex-shrink: 0;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .icon-circle-btn:hover {
+        background: var(--pd-color-surface);
+      }
+    }
+
+    .icon-circle-btn:active {
+      transform: scale(0.94);
+    }
+
+    .hero-head {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hero-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--pd-font-display);
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      color: var(--pd-color-ink);
+    }
+
+    .accent-word {
+      color: var(--pd-color-accent);
+    }
+
+    .see-all-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pd-color-ink-muted);
+      min-height: 28px;
+      padding: 2px 6px;
+      border-radius: var(--pd-radius-sm);
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .see-all-btn:hover {
+        color: var(--pd-color-ink);
+      }
+    }
+
+    .live-meta {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+      line-height: 1.3;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-success);
+      flex-shrink: 0;
+    }
+
+    .fresh-status {
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .fresh-status.is-fresh {
+      color: var(--pd-color-accent);
+      font-weight: 700;
+    }
+
+    /* Category pills */
+    .cat-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+      flex-shrink: 0;
+    }
+
+    .cat-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 31px;
+      padding: 0 9.5px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      color: var(--pd-color-ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .cat-pill svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .cat-pill.is-active {
+      background: var(--pd-color-navy);
+      border-color: var(--pd-color-navy);
+      color: var(--pd-color-accent-ink);
+    }
+
+    .cat-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* Midnight promo banner */
+    .promo-banner {
+      position: relative;
+      border-radius: var(--pd-radius-lg);
+      background: linear-gradient(
+        130deg,
+        var(--pd-color-navy) 0%,
+        var(--pd-color-navy) 56%,
+        var(--pd-color-navy-soft) 100%
+      );
+      color: var(--pd-color-accent-ink);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 10px 22px oklch(0.2 0.03 278 / 0.16);
+    }
+
+    .promo-copy {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 186px;
+    }
+
+    .promo-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 2px 7px;
+      border-radius: var(--pd-radius-full);
+      background: oklch(1 0 0 / 0.14);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      line-height: 1.25;
+      color: var(--pd-color-accent-ink);
+    }
+
+    .promo-title {
+      margin: 0;
+      font-family: var(--pd-font-display);
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--pd-color-accent-ink);
+    }
+
+    .promo-timer {
+      margin: 0;
+      font-size: 12px;
+      color: oklch(0.84 0.015 78);
+      line-height: 1.3;
+    }
+
+    .promo-timer strong {
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--pd-color-accent-ink);
+      font-weight: 600;
+    }
+
+    .promo-art {
+      width: 96px;
+      height: 76px;
+      margin-right: -10px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 2-column Dish Grid */
+    .dish-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+      align-content: start;
+      overflow: hidden;
+    }
+
+    .dish-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-lg);
+      padding: 8px 9px 10px;
+      text-align: left;
+      transition: transform var(--pd-motion-base) var(--pd-motion-spring),
+                  box-shadow var(--pd-motion-base) var(--pd-motion-ease);
+      will-change: transform, opacity;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .dish-tile:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px oklch(0.2 0.02 70 / 0.08);
+      }
+    }
+
+    .dish-tile:active {
+      transform: scale(0.97);
+    }
+
+    .tile-open-btn {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: var(--pd-radius-lg);
+    }
+
+    .tile-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .fav-btn {
+      pointer-events: auto;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--pd-radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--pd-color-ink-muted);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-spring),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .fav-btn.is-liked {
+      color: var(--pd-color-accent);
+    }
+
+    .fav-btn.is-liked svg {
+      fill: var(--pd-color-accent);
+    }
+
+    .fav-btn:active {
+      transform: scale(0.86);
+    }
+
+    .eta-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--pd-color-ink-muted);
+      background: var(--pd-color-bg);
+      padding: 2px 6px;
+      border-radius: var(--pd-radius-full);
+    }
+
+    .dish-art-wrap {
+      position: relative;
+      z-index: 0;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0 6px;
+      pointer-events: none;
+    }
+
+    .dish-art-wrap svg {
+      width: 108px;
+      height: 74px;
+    }
+
+    .dish-name {
+      margin: 0;
+      font-family: var(--pd-font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    .dish-kitchen {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 6px;
+      pointer-events: none;
+    }
+
+    .dish-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: auto;
+      pointer-events: none;
+    }
+
+    .dish-price {
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+    }
+
+    .dish-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .star-icon {
+      width: 12px;
+      height: 12px;
+      fill: var(--pd-color-amber);
+      color: var(--pd-color-amber);
+    }
+
+    /* Floating dark capsule bottom dock */
+    .floating-dock {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 32;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-navy);
+      box-shadow: 0 12px 28px oklch(0.14 0.03 275 / 0.28);
+    }
+
+    .dock-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      min-width: 38px;
+      padding: 0 11px;
+      border-radius: var(--pd-radius-full);
+      color: oklch(0.84 0.015 78);
+      font-size: 12px;
+      font-weight: 700;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .dock-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .dock-btn.is-active {
+      background: var(--pd-color-surface-raised);
+      color: var(--pd-color-ink);
+      padding: 0 13px;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.93);
+    }
+
+    .dock-badge {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0);
+      opacity: 0;
+      transition: transform 280ms var(--pd-motion-spring),
+                  opacity 180ms var(--pd-motion-ease);
+    }
+
+    .dock-badge.is-visible {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    /* Shared-element Detail Sheet */
+    .detail-sheet {
+      position: absolute;
+      inset: 0;
+      z-index: 42;
+      background: var(--pd-color-bg);
+      padding: 46px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      clip-path: inset(320px 156px 240px 14px round 22px);
+      will-change: clip-path, opacity;
+    }
+
+    .detail-sheet.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      clip-path: inset(0 0 0 0 round 0px);
+    }
+
+    .detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .detail-from {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-from-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink-muted);
+      line-height: 1.1;
+    }
+
+    .detail-from-name {
+      font-family: var(--pd-font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--pd-color-ink);
+    }
+
+    .detail-hero {
+      position: relative;
+      height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 8px;
+      flex-shrink: 0;
+    }
+
+    .detail-pedestal {
+      position: absolute;
+      width: 210px;
+      height: 52px;
+      bottom: 18px;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        oklch(0.68 0.04 68 / 0.28) 0%,
+        oklch(0.68 0.04 68 / 0.0) 72%
+      );
+      pointer-events: none;
+    }
+
+    .detail-dish-stage {
+      position: relative;
+      z-index: 2;
+      width: 228px;
+      height: 168px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      transition: transform 320ms var(--pd-motion-spring);
+      will-change: transform, opacity;
+    }
+
+    .detail-dish-stage.is-large {
+      transform: scale(1.08);
+    }
+
+    .detail-dish-stage svg {
+      width: 224px;
+      height: 158px;
+    }
+
+    .detail-title {
+      margin: 0 0 8px;
+      font-family: var(--pd-font-display);
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      color: var(--pd-color-ink);
+    }
+
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+    }
+
+    .meta-chip svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .meta-chip-muted {
+      color: var(--pd-color-ink-muted);
+      font-weight: 500;
+    }
+
+    .detail-desc {
+      margin: 0 0 18px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--pd-color-ink-muted);
+      max-width: 34ch;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: auto;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .heat-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .heat-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--pd-color-ink-muted);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-spring),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .heat-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .heat-btn.is-active {
+      background: var(--pd-color-coral-soft);
+      border-color: var(--pd-color-coral);
+      color: var(--pd-color-accent);
+    }
+
+    .heat-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* Segmented Size Control */
+    .size-segment {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      min-width: 124px;
+    }
+
+    .size-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-navy);
+      transition: transform 280ms var(--pd-motion-spring);
+      pointer-events: none;
+    }
+
+    .size-segment[data-size="large"] .size-thumb {
+      transform: translateX(100%);
+    }
+
+    .size-btn {
+      position: relative;
+      z-index: 1;
+      height: 28px;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pd-color-ink-muted);
+      border-radius: var(--pd-radius-full);
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .size-btn.is-active {
+      color: var(--pd-color-accent-ink);
+    }
+
+    /* Bottom Action Bar */
+    .detail-cta-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      flex-shrink: 0;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-full);
+      padding: 2px;
+      height: 46px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 38px;
+      border-radius: var(--pd-radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--pd-color-ink);
+      font-size: 16px;
+      font-weight: 600;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .qty-btn:hover {
+        background: var(--pd-color-surface-recessed);
+      }
+    }
+
+    .qty-btn:active {
+      transform: scale(0.9);
+    }
+
+    .qty-value {
+      min-width: 18px;
+      text-align: center;
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+    }
+
+    .cta-add-btn {
+      flex: 1;
+      height: 46px;
+      padding: 5px 5px 5px 12px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-navy);
+      color: var(--pd-color-accent-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--pd-font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 10px 22px oklch(0.18 0.03 278 / 0.2);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .cta-add-btn:active {
+      transform: scale(0.97);
+    }
+
+    .cta-price-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 9px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Inline subtle toast feedback */
+    .phone-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 66px;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 52;
+      padding: 6px 12px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-navy);
+      color: var(--pd-color-accent-ink);
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: transform var(--pd-motion-base) var(--pd-motion-spring),
+                  opacity var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .phone-toast.is-open {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Full-bleed mobile viewport mode */
+    @media (max-width: 520px) {
+      .stage {
+        padding: 0;
+        align-items: stretch;
+        justify-content: stretch;
+      }
+
+      .phone-frame {
+        width: 100%;
+        height: 100dvh;
+        min-height: 100svh;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: var(--pd-color-bg);
+      }
+
+      .phone-screen {
+        border-radius: 0;
+      }
+
+      .status-bar,
+      .dynamic-island {
+        display: none;
+      }
+
+      .island-anchor {
+        top: 8px;
+        width: calc(100% - 32px);
+      }
+
+      .feed-content {
+        padding: 16px 16px 84px;
+      }
+
+      .feed-content.has-live-activity {
+        padding-top: 64px;
+      }
+
+      .detail-sheet {
+        padding: 16px 16px 20px;
+      }
+
+      .avatar-btn,
+      .icon-circle-btn,
+      .location-btn,
+      .see-all-btn,
+      .cat-pill,
+      .fav-btn,
+      .dock-btn,
+      .heat-btn,
+      .size-btn,
+      .qty-btn,
+      .cta-add-btn {
+        min-width: 44px;
+        min-height: 44px;
+      }
+
+      .cat-pill {
+        height: 44px;
+      }
+
+      .fav-btn {
+        margin: -6px 0 0 -6px;
+      }
+
+      .controls-row {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .heat-strip {
+        gap: 2px;
+      }
+
+      .size-segment {
+        min-width: 140px;
+      }
+
+      .qty-stepper {
+        height: 50px;
+      }
+
+      .cta-add-btn {
+        height: 50px;
+      }
+
+      .floating-dock {
+        bottom: 16px;
+        padding: 4px;
+      }
+
+      .dish-grid {
+        overflow-y: auto;
+        padding-bottom: 8px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dynamic-island,
+      .live-activity,
+      .dish-tile,
+      .fav-btn,
+      .cat-pill,
+      .dock-btn,
+      .dock-badge,
+      .detail-dish-stage,
+      .size-thumb,
+      .heat-btn,
+      .qty-btn,
+      .cta-add-btn,
+      .phone-toast,
+      .fresh-status {
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="phone-frame" aria-label="Octopot mobile ordering prototype">
+      <div class="phone-screen" id="phoneScreen">
+        <!-- Decorative Status Bar (hidden on narrow mobile) -->
+        <div class="status-bar" aria-hidden="true">
+          <span>9:41</span>
+          <div class="status-icons">
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+              <rect x="0" y="7" width="2.8" height="4" rx="1"/>
+              <rect x="4" y="4.8" width="2.8" height="6.2" rx="1"/>
+              <rect x="8" y="2.5" width="2.8" height="8.5" rx="1"/>
+              <rect x="12" y="0" width="2.8" height="11" rx="1"/>
+            </svg>
+            <svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1.5 3.6a8 8 0 0 1 11 0"/>
+              <path d="M3.8 6.2a4.8 4.8 0 0 1 6.4 0"/>
+              <circle cx="7" cy="9" r="1.2" fill="currentColor" stroke="none"/>
+            </svg>
+            <svg width="21" height="11" viewBox="0 0 21 11" fill="none">
+              <rect x="0.7" y="0.9" width="17.2" height="9.2" rx="2.4" stroke="currentColor" stroke-width="1.2"/>
+              <rect x="2.6" y="2.8" width="13.4" height="5.4" rx="1.2" fill="currentColor"/>
+              <rect x="18.8" y="3.5" width="1.6" height="4" rx="0.8" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Dynamic Island & Live Activity Expansion -->
+        <div class="island-anchor">
+          <div class="dynamic-island" id="dynamicIsland" aria-hidden="true">
+            <span class="island-lens"></span>
+          </div>
+
+          <div class="live-activity" id="liveActivity" aria-hidden="true">
+            <div class="la-thumb" id="laThumb"></div>
+            <div class="la-info">
+              <div class="la-kicker">In bag · courier ready</div>
+              <div class="la-title" id="laTitle">Stone-Pot Rice ×1</div>
+            </div>
+            <div class="la-price-col">
+              <div class="la-price" id="laPrice">₩12,000</div>
+              <div class="la-items" id="laItems">1 item</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home Feed View -->
+        <main class="feed-view" id="feedView">
+          <div class="feed-content" id="feedContent">
+            <div class="feed-pull-handle" id="feedPullHandle">
+              <header class="top-bar">
+                <button type="button" class="avatar-btn" id="avatarBtn" aria-label="Octopot kitchen profile">
+                  <svg viewBox="0 0 28 28" aria-hidden="true">
+                    <circle cx="14" cy="13" r="8" style="fill: var(--pd-color-coral)"/>
+                    <path d="M6.5 17.5c1 3 3 4.2 3.8 1.5s2.4 2.5 3.7 0 2.9 2.7 3.7 0 2.8 1.5 3.8-1.5" style="fill: var(--pd-color-coral)"/>
+                    <circle cx="11.2" cy="12.5" r="1.4" style="fill: var(--pd-color-navy)"/>
+                    <circle cx="16.8" cy="12.5" r="1.4" style="fill: var(--pd-color-navy)"/>
+                    <path d="M12.2 15.8q1.8 1.4 3.6 0" fill="none" stroke-width="1.3" stroke-linecap="round" style="stroke: var(--pd-color-navy)"/>
+                  </svg>
+                </button>
+
+                <button type="button" class="location-btn" id="locationBtn" aria-label="Delivery neighborhood Yeonnam-dong">
+                  <span class="location-kicker">Deliver to</span>
+                  <span class="location-value">
+                    <span>Yeonnam-dong</span>
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 4.5 6 7.5 9 4.5"/>
+                    </svg>
+                  </span>
+                </button>
+
+                <button type="button" class="icon-circle-btn" id="searchBtn" aria-label="Search dishes">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="m20 20-3.5-3.5"/>
+                  </svg>
+                </button>
+              </header>
+
+              <section class="hero-head" aria-label="Featured dishes">
+                <div class="hero-row">
+                  <h1 class="hero-title">Fresh right <span class="accent-word">now</span></h1>
+                  <button type="button" class="see-all-btn" id="seeAllBtn">see all</button>
+                </div>
+                <p class="live-meta">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <span>18 kitchens open till 2 am · <span class="fresh-status" id="freshStatus">updated 3m ago</span></span>
+                </p>
+              </section>
+            </div>
+
+            <!-- Category Pills -->
+            <nav class="cat-row" id="catRow" aria-label="Dish categories">
+              <button type="button" class="cat-pill is-active" id="cat-all" data-cat="all" aria-pressed="true">All</button>
+              <button type="button" class="cat-pill" id="cat-bowls" data-cat="bowls" aria-pressed="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <ellipse cx="10" cy="14" rx="7" ry="2.2" style="fill: var(--art-wood-light)"/>
+                  <path d="M4 9.5h12c0 3.3-2.5 5.2-6 5.2s-6-1.9-6-5.2Z" style="fill: var(--art-pot-dark)"/>
+                  <ellipse cx="10" cy="9.5" rx="6" ry="2" style="fill: var(--art-rice)"/>
+                  <circle cx="10" cy="9.5" r="1.6" style="fill: var(--art-egg-yolk)"/>
+                </svg>
+                <span>Bowls</span>
+              </button>
+              <button type="button" class="cat-pill" id="cat-noodles" data-cat="noodles" aria-pressed="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M3.5 9.5h13c0 3.4-2.8 5.6-6.5 5.6s-6.5-2.2-6.5-5.6Z" style="fill: var(--pd-color-surface-recessed); stroke: var(--pd-color-border); stroke-width: 1"/>
+                  <ellipse cx="10" cy="9.5" rx="6.5" ry="2.1" style="fill: var(--art-broth-ice)"/>
+                  <path d="M6.5 9.3c1.6-1.5 5.4-1.5 7 0" fill="none" stroke-width="1.3" stroke-linecap="round" style="stroke: var(--art-noodle)"/>
+                </svg>
+                <span>Noodles</span>
+              </button>
+              <button type="button" class="cat-pill" id="cat-bites" data-cat="bites" aria-pressed="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <ellipse cx="10" cy="12" rx="7.5" ry="3.2" style="fill: var(--art-pot-dark)"/>
+                  <ellipse cx="10" cy="10.8" rx="6.3" ry="2.3" style="fill: var(--art-gochu-cream)"/>
+                  <circle cx="8" cy="10.5" r="1.5" style="fill: var(--art-gochu-sauce)"/>
+                  <circle cx="12" cy="11" r="1.5" style="fill: var(--art-gochu-sauce)"/>
+                </svg>
+                <span>Bites</span>
+              </button>
+            </nav>
+
+            <!-- Late-Night Promo Banner -->
+            <section class="promo-banner" aria-label="Late night offer">
+              <div class="promo-copy">
+                <span class="promo-badge">Late night</span>
+                <h2 class="promo-title">Midnight<br>glaze box, <span style="white-space: nowrap;">2-for-1</span></h2>
+                <p class="promo-timer">ends in <strong id="promoCountdown">01:48:24</strong></p>
+              </div>
+              <svg class="promo-art" viewBox="0 0 120 90" aria-hidden="true">
+                <ellipse cx="64" cy="70" rx="46" ry="18" transform="rotate(-12 64 70)" style="fill: var(--art-plate)"/>
+                <ellipse cx="64" cy="69" rx="35" ry="12" transform="rotate(-12 64 69)" style="fill: var(--art-plate-rim); opacity: 0.45"/>
+                <g transform="rotate(-10 64 52)">
+                  <ellipse cx="48" cy="54" rx="16" ry="12" style="fill: var(--art-glaze-deep)"/>
+                  <ellipse cx="46" cy="51" rx="13" ry="9" style="fill: var(--art-glaze-warm)"/>
+                  <ellipse cx="72" cy="50" rx="17" ry="13" style="fill: var(--art-glaze-deep)"/>
+                  <ellipse cx="70" cy="47" rx="14" ry="10" style="fill: var(--art-glaze-warm)"/>
+                  <ellipse cx="62" cy="39" rx="13" ry="10" style="fill: var(--art-glaze-warm)"/>
+                  <ellipse cx="59" cy="36" rx="6" ry="3" style="fill: var(--art-tent-hi); opacity: 0.55"/>
+                  <circle cx="43" cy="48" r="1.3" style="fill: var(--art-rice)"/>
+                  <circle cx="51" cy="50" r="1.2" style="fill: var(--art-rice)"/>
+                  <circle cx="68" cy="44" r="1.3" style="fill: var(--art-rice)"/>
+                  <circle cx="76" cy="49" r="1.2" style="fill: var(--art-rice)"/>
+                  <circle cx="61" cy="40" r="1.2" style="fill: var(--art-rice)"/>
+                </g>
+              </svg>
+            </section>
+
+            <!-- 2-Column Dish Grid -->
+            <section class="dish-grid" id="dishGrid" aria-label="Popular dishes"></section>
+          </div>
+
+          <!-- Floating Bottom Capsule Dock -->
+          <nav class="floating-dock" aria-label="Primary navigation">
+            <button type="button" class="dock-btn is-active" id="dockHome" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/>
+              </svg>
+              <span>Home</span>
+            </button>
+            <button type="button" class="dock-btn" id="dockSearch" aria-label="Search menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m20 20-3.5-3.5"/>
+              </svg>
+            </button>
+            <button type="button" class="dock-btn" id="dockBag" aria-label="View bag">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 8h12l1 12H5L6 8Z"/>
+                <path d="M9 8a3 3 0 0 1 6 0"/>
+              </svg>
+              <span class="dock-badge" id="dockBagBadge">0</span>
+            </button>
+            <button type="button" class="dock-btn" id="dockAccount" aria-label="Account">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+              </svg>
+            </button>
+          </nav>
+        </main>
+
+        <!-- Shared-Element Detail Sheet -->
+        <section class="detail-sheet" id="detailSheet" aria-hidden="true" aria-label="Dish details">
+          <div class="detail-top">
+            <button type="button" class="icon-circle-btn" id="detailCloseBtn" aria-label="Back to menu">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </button>
+            <div class="detail-from">
+              <span class="detail-from-kicker">From</span>
+              <span class="detail-from-name" id="detailKitchen">Onda Kitchen</span>
+            </div>
+            <button type="button" class="icon-circle-btn fav-btn" id="detailFavBtn" aria-label="Save dish" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20.5s-7-4.6-9-9.1A5.2 5.2 0 0 1 12 6.6a5.2 5.2 0 0 1 9 4.8c-2 4.5-9 9.1-9 9.1Z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="detail-hero">
+            <div class="detail-pedestal" aria-hidden="true"></div>
+            <div class="detail-dish-stage" id="detailDishStage"></div>
+          </div>
+
+          <h2 class="detail-title" id="detailTitle">Stone-Pot Rice</h2>
+
+          <div class="meta-chips">
+            <span class="meta-chip">
+              <svg class="star-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 1.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/>
+              </svg>
+              <span class="tabular" id="detailRating">4.9</span>
+              <span class="meta-chip-muted tabular" id="detailReviews">(2.1k)</span>
+            </span>
+            <span class="meta-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+              <span id="detailEta">14 min</span>
+            </span>
+            <span class="meta-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/>
+                <circle cx="12" cy="10" r="2.2"/>
+              </svg>
+              <span id="detailDist">0.8 km</span>
+            </span>
+            <span class="meta-chip mono-num" id="detailKcal">620 kcal</span>
+          </div>
+
+          <p class="detail-desc" id="detailDesc">
+            Crisped stone-pot rice layered with toasted greens, house chili paste, and a soft yolk ready to stir in.
+          </p>
+
+          <div class="controls-row">
+            <div class="control-group">
+              <span class="control-label">Heat</span>
+              <div class="heat-strip" role="group" aria-label="Spice level">
+                <button type="button" class="heat-btn is-active" id="heat-1" data-heat="1" aria-label="Heat level 1" aria-pressed="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 4.2c.6-1.2 1.8-1.8 2.8-1.5-.3 1.4-1.2 2.4-2 3.1 1.4 3.4.5 9-3.2 12.6-3.1 3-7.6 3.7-9.6 2.5 3.1-.5 6.2-2.6 8.3-6.4 1.3-2.4 1.7-5.1 1.3-7.4.5-.8 1.5-2.1 2.4-2.9Z"/></svg>
+                </button>
+                <button type="button" class="heat-btn is-active" id="heat-2" data-heat="2" aria-label="Heat level 2" aria-pressed="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 4.2c.6-1.2 1.8-1.8 2.8-1.5-.3 1.4-1.2 2.4-2 3.1 1.4 3.4.5 9-3.2 12.6-3.1 3-7.6 3.7-9.6 2.5 3.1-.5 6.2-2.6 8.3-6.4 1.3-2.4 1.7-5.1 1.3-7.4.5-.8 1.5-2.1 2.4-2.9Z"/></svg>
+                </button>
+                <button type="button" class="heat-btn" id="heat-3" data-heat="3" aria-label="Heat level 3" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 4.2c.6-1.2 1.8-1.8 2.8-1.5-.3 1.4-1.2 2.4-2 3.1 1.4 3.4.5 9-3.2 12.6-3.1 3-7.6 3.7-9.6 2.5 3.1-.5 6.2-2.6 8.3-6.4 1.3-2.4 1.7-5.1 1.3-7.4.5-.8 1.5-2.1 2.4-2.9Z"/></svg>
+                </button>
+                <button type="button" class="heat-btn" id="heat-4" data-heat="4" aria-label="Heat level 4" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 4.2c.6-1.2 1.8-1.8 2.8-1.5-.3 1.4-1.2 2.4-2 3.1 1.4 3.4.5 9-3.2 12.6-3.1 3-7.6 3.7-9.6 2.5 3.1-.5 6.2-2.6 8.3-6.4 1.3-2.4 1.7-5.1 1.3-7.4.5-.8 1.5-2.1 2.4-2.9Z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Size</span>
+              <div class="size-segment" id="sizeSegment" data-size="regular" role="group" aria-label="Portion size">
+                <span class="size-thumb" aria-hidden="true"></span>
+                <button type="button" class="size-btn is-active" id="size-regular" data-size="regular" aria-pressed="true">Regular</button>
+                <button type="button" class="size-btn" id="size-large" data-size="large" aria-pressed="false">Large</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-cta-bar">
+            <div class="qty-stepper" aria-label="Quantity">
+              <button type="button" class="qty-btn" id="qtyMinus" aria-label="Decrease quantity">−</button>
+              <span class="qty-value" id="qtyValue">1</span>
+              <button type="button" class="qty-btn" id="qtyPlus" aria-label="Increase quantity">+</button>
+            </div>
+            <button type="button" class="cta-add-btn" id="ctaAddToBag">
+              <span id="ctaLabel">Add to bag</span>
+              <span class="cta-price-pill" id="ctaPrice">₩12,000</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Radial Surface-Tension Crease Overlay (pull-to-refresh) -->
+        <svg class="crease-overlay" id="creaseOverlay" viewBox="0 0 310 666" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="creaseMask" cx="50%" cy="17%" r="42%">
+              <stop offset="0%" style="stop-color: oklch(1 0 0); stop-opacity: 1"/>
+              <stop offset="55%" style="stop-color: oklch(1 0 0); stop-opacity: 0.65"/>
+              <stop offset="100%" style="stop-color: oklch(1 0 0); stop-opacity: 0"/>
+            </radialGradient>
+            <mask id="creaseFade">
+              <rect x="0" y="0" width="310" height="666" fill="url(#creaseMask)"/>
+            </mask>
+          </defs>
+          <g id="creaseGroup" mask="url(#creaseFade)"></g>
+        </svg>
+
+        <!-- 3D Glossy Coral Octopus Tentacle Layer -->
+        <svg class="tentacle-layer" id="tentacleLayer" viewBox="0 0 310 666" aria-hidden="true">
+          <defs>
+            <linearGradient id="tentacleCylGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color: var(--art-tent-edge)"/>
+              <stop offset="22%" style="stop-color: var(--art-tent-mid)"/>
+              <stop offset="50%" style="stop-color: var(--art-tent-hi)"/>
+              <stop offset="78%" style="stop-color: var(--art-tent-mid)"/>
+              <stop offset="100%" style="stop-color: var(--art-tent-deep)"/>
+            </linearGradient>
+            <radialGradient id="suckerGrad" cx="38%" cy="34%" r="62%">
+              <stop offset="0%" style="stop-color: var(--art-sucker-rim)"/>
+              <stop offset="58%" style="stop-color: var(--art-sucker-cup)"/>
+              <stop offset="100%" style="stop-color: var(--art-sucker-core)"/>
+            </radialGradient>
+          </defs>
+          <g id="tentacleGroup" style="opacity: 0;">
+            <path id="tentacleShadow" fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--art-shadow-tint); stroke-width: 34;"/>
+            <path id="tentacleOutline" fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--art-tent-edge); stroke-width: 32;"/>
+            <path id="tentacleBody" fill="none" stroke="url(#tentacleCylGrad)" stroke-linecap="round" stroke-linejoin="round" style="stroke-width: 28;"/>
+            <path id="tentacleShine" fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--art-tent-hi); stroke-width: 7; opacity: 0.72;"/>
+            <g id="tentacleSuckers"></g>
+            <ellipse id="tentacleTipSpec" cx="0" cy="0" rx="5" ry="3" style="fill: oklch(1 0 0 / 0.65); opacity: 0;"/>
+          </g>
+        </svg>
+
+        <!-- Compact Toast Feedback -->
+        <div class="phone-toast" id="phoneToast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const reducedMotion = () =>
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const DISH_ART = {
+        stonepot: `
+          <svg viewBox="0 0 180 124" aria-hidden="true">
+            <ellipse cx="90" cy="96" rx="70" ry="18" style="fill: var(--art-shadow-tint)"/>
+            <ellipse cx="90" cy="90" rx="68" ry="17" style="fill: var(--art-wood-dark)"/>
+            <ellipse cx="90" cy="86" rx="67" ry="16" style="fill: var(--art-wood-light)"/>
+            <ellipse cx="90" cy="86" rx="56" ry="12" style="fill: var(--art-wood-mid); opacity: 0.35"/>
+            <path d="M36 42h108c0 34-21 50-54 50S36 76 36 42Z" style="fill: var(--art-pot-dark)"/>
+            <ellipse cx="90" cy="42" rx="54" ry="17" style="fill: var(--art-pot-rim)"/>
+            <ellipse cx="90" cy="43" rx="48" ry="14" style="fill: var(--art-rice)"/>
+            <path d="M46 42c6-9 22-11 32-8l-8 14c-10 1-20-1-24-6Z" style="fill: var(--art-scallion)"/>
+            <path d="M102 32c14 0 26 4 30 10-8 7-21 9-32 7l2-17Z" style="fill: var(--art-wood-mid)"/>
+            <path d="M58 50c12 5 26 6 38 3l-8-14-30 11Z" style="fill: var(--art-herb-dark)"/>
+            <path d="M88 53c12 3 26 1 36-5l-12-9-24 14Z" style="fill: var(--art-gochu-sauce)"/>
+            <ellipse cx="91" cy="42" rx="14" ry="9.5" style="fill: var(--art-plate)"/>
+            <ellipse cx="91" cy="41.5" rx="6.5" ry="5" style="fill: var(--art-egg-yolk)"/>
+            <circle cx="88.8" cy="39.8" r="1.6" style="fill: oklch(1 0 0 / 0.72)"/>
+            <circle cx="67" cy="44" r="1.5" style="fill: var(--art-rice)"/>
+            <circle cx="72" cy="41" r="1.3" style="fill: var(--art-rice)"/>
+            <circle cx="112" cy="43" r="1.4" style="fill: var(--art-rice)"/>
+            <path d="M40 42c0 22 14 40 36 45" fill="none" stroke-width="2" stroke-linecap="round" style="stroke: oklch(1 0 0 / 0.14)"/>
+          </svg>`,
+        creamy: `
+          <svg viewBox="0 0 180 124" aria-hidden="true">
+            <ellipse cx="90" cy="86" rx="66" ry="18" style="fill: var(--art-shadow-tint)"/>
+            <rect x="18" y="54" width="16" height="8" rx="4" style="fill: var(--art-pot-dark)"/>
+            <rect x="146" y="54" width="16" height="8" rx="4" style="fill: var(--art-pot-dark)"/>
+            <path d="M30 56h120c0 24-22 36-60 36S30 80 30 56Z" style="fill: var(--art-pot-dark)"/>
+            <ellipse cx="90" cy="56" rx="60" ry="18" style="fill: var(--art-pot-rim)"/>
+            <ellipse cx="90" cy="57" rx="53" ry="14.5" style="fill: var(--art-gochu-cream)"/>
+            <ellipse cx="90" cy="58" rx="44" ry="11" style="fill: var(--art-gochu-sauce); opacity: 0.75"/>
+            <rect x="52" y="50" width="24" height="9" rx="4.5" transform="rotate(-14 64 54)" style="fill: var(--art-rice)"/>
+            <rect x="82" y="49" width="24" height="9" rx="4.5" transform="rotate(10 94 53)" style="fill: var(--art-rice)"/>
+            <rect x="66" y="59" width="25" height="9" rx="4.5" transform="rotate(6 78 63)" style="fill: var(--art-rice)"/>
+            <rect x="98" y="58" width="24" height="9" rx="4.5" transform="rotate(-11 110 62)" style="fill: var(--art-rice)"/>
+            <ellipse cx="75" cy="52" rx="6" ry="2.2" transform="rotate(-20 75 52)" style="fill: var(--art-scallion)"/>
+            <ellipse cx="106" cy="54" rx="6" ry="2.2" transform="rotate(18 106 54)" style="fill: var(--art-scallion)"/>
+            <circle cx="88" cy="55" r="2.2" style="fill: var(--art-egg-yolk)"/>
+            <circle cx="114" cy="60" r="1.8" style="fill: var(--art-plate)"/>
+            <circle cx="60" cy="61" r="1.8" style="fill: var(--art-plate)"/>
+          </svg>`,
+        dumplings: `
+          <svg viewBox="0 0 180 124" aria-hidden="true">
+            <ellipse cx="90" cy="96" rx="66" ry="16" style="fill: var(--art-shadow-tint)"/>
+            <path d="M36 52h108v34c0 12-24 20-54 20s-54-8-54-20V52Z" style="fill: var(--art-bamboo-mid)"/>
+            <path d="M36 68c22 10 86 10 108 0" fill="none" stroke-width="2.5" style="stroke: var(--art-bamboo-shade)"/>
+            <ellipse cx="90" cy="52" rx="54" ry="18" style="fill: var(--art-bamboo-light)"/>
+            <ellipse cx="90" cy="52" rx="47" ry="14" style="fill: var(--art-bamboo-shade); opacity: 0.45"/>
+            <g>
+              <ellipse cx="66" cy="50" rx="18" ry="12" style="fill: var(--art-dumpling)"/>
+              <ellipse cx="114" cy="50" rx="18" ry="12" style="fill: var(--art-dumpling)"/>
+              <ellipse cx="90" cy="44" rx="19" ry="12.5" style="fill: var(--art-plate)"/>
+              <ellipse cx="90" cy="58" rx="19" ry="12" style="fill: var(--art-plate)"/>
+              <path d="M58 46q8 6 16 0" fill="none" stroke-width="1.4" style="stroke: var(--art-bamboo-shade)"/>
+              <path d="M106 46q8 6 16 0" fill="none" stroke-width="1.4" style="stroke: var(--art-bamboo-shade)"/>
+              <path d="M81 40q9 7 18 0" fill="none" stroke-width="1.4" style="stroke: var(--art-bamboo-shade)"/>
+              <path d="M81 54q9 7 18 0" fill="none" stroke-width="1.4" style="stroke: var(--art-bamboo-shade)"/>
+            </g>
+            <ellipse cx="90" cy="52" rx="54" ry="18" fill="none" stroke-width="3" style="stroke: var(--art-bamboo-light)"/>
+          </svg>`,
+        chicken: `
+          <svg viewBox="0 0 180 124" aria-hidden="true">
+            <ellipse cx="90" cy="92" rx="68" ry="18" style="fill: var(--art-shadow-tint)"/>
+            <ellipse cx="90" cy="80" rx="66" ry="20" style="fill: var(--art-plate)"/>
+            <ellipse cx="90" cy="79" rx="51" ry="14" style="fill: var(--art-plate-rim); opacity: 0.45"/>
+            <ellipse cx="64" cy="68" rx="22" ry="15" style="fill: var(--art-glaze-deep)"/>
+            <ellipse cx="62" cy="64" rx="19" ry="12" style="fill: var(--art-glaze-warm)"/>
+            <ellipse cx="108" cy="68" rx="23" ry="15" style="fill: var(--art-glaze-deep)"/>
+            <ellipse cx="106" cy="64" rx="19" ry="12" style="fill: var(--art-glaze-warm)"/>
+            <ellipse cx="86" cy="52" rx="23" ry="16" style="fill: var(--art-glaze-warm)"/>
+            <ellipse cx="81" cy="46" rx="10" ry="4.5" style="fill: var(--art-tent-hi); opacity: 0.52"/>
+            <circle cx="58" cy="62" r="1.6" style="fill: var(--art-rice)"/>
+            <circle cx="68" cy="60" r="1.4" style="fill: var(--art-rice)"/>
+            <circle cx="96" cy="54" r="1.5" style="fill: var(--art-rice)"/>
+            <circle cx="110" cy="61" r="1.6" style="fill: var(--art-rice)"/>
+            <ellipse cx="88" cy="62" rx="5" ry="2" transform="rotate(-18 88 62)" style="fill: var(--art-scallion)"/>
+          </svg>`,
+        pancake: `
+          <svg viewBox="0 0 180 124" aria-hidden="true">
+            <ellipse cx="90" cy="92" rx="62" ry="16" style="fill: var(--art-shadow-tint)"/>
+            <ellipse cx="90" cy="82" rx="58" ry="17" style="fill: var(--art-plate)"/>
+            <ellipse cx="90" cy="70" rx="44" ry="15" style="fill: var(--art-syrup)"/>
+            <ellipse cx="90" cy="65" rx="42" ry="14" style="fill: var(--art-pancake)"/>
+            <ellipse cx="90" cy="54" rx="42" ry="14" style="fill: var(--art-wood-light)"/>
+            <ellipse cx="88" cy="52" rx="28" ry="8" style="fill: var(--art-syrup); opacity: 0.72"/>
+            <circle cx="78" cy="51" r="2.2" style="fill: var(--art-rice)"/>
+            <circle cx="93" cy="54" r="2.1" style="fill: var(--art-rice)"/>
+            <circle cx="85" cy="48" r="1.7" style="fill: var(--art-bamboo-light)"/>
+          </svg>`,
+        buckwheat: `
+          <svg viewBox="0 0 180 124" aria-hidden="true">
+            <ellipse cx="90" cy="94" rx="62" ry="16" style="fill: var(--art-shadow-tint)"/>
+            <path d="M36 48h108c0 30-22 46-54 46S36 78 36 48Z" style="fill: var(--pd-color-surface-recessed); stroke: var(--pd-color-border); stroke-width: 1.5"/>
+            <ellipse cx="90" cy="48" rx="54" ry="16" style="fill: var(--art-broth-ice)"/>
+            <path d="M54 50c12-10 60-10 72 0" fill="none" stroke-width="8" stroke-linecap="round" style="stroke: var(--art-noodle)"/>
+            <path d="M60 44c14-7 46-7 60 0" fill="none" stroke-width="5" stroke-linecap="round" style="stroke: var(--art-wood-mid); opacity: 0.65"/>
+            <ellipse cx="66" cy="47" rx="11" ry="6" style="fill: var(--art-scallion); opacity: 0.85"/>
+            <ellipse cx="110" cy="46" rx="12" ry="8" style="fill: var(--art-plate)"/>
+            <ellipse cx="110" cy="46" rx="5.5" ry="4" style="fill: var(--art-egg-yolk)"/>
+            <rect x="83" y="42" width="10" height="8" rx="2" transform="rotate(14 88 46)" style="fill: oklch(1 0 0 / 0.72)"/>
+          </svg>`,
+        skewers: `
+          <svg viewBox="0 0 180 124" aria-hidden="true">
+            <ellipse cx="90" cy="92" rx="68" ry="15" style="fill: var(--art-shadow-tint)"/>
+            <rect x="26" y="70" width="128" height="16" rx="8" style="fill: var(--art-plate)"/>
+            <line x1="36" y1="68" x2="146" y2="42" stroke-width="3" stroke-linecap="round" style="stroke: var(--art-wood-mid)"/>
+            <line x1="38" y1="80" x2="148" y2="54" stroke-width="3" stroke-linecap="round" style="stroke: var(--art-wood-mid)"/>
+            <ellipse cx="66" cy="61" rx="11" ry="7" transform="rotate(-15 66 61)" style="fill: var(--art-glaze-warm)"/>
+            <ellipse cx="89" cy="56" rx="11" ry="7" transform="rotate(-15 89 56)" style="fill: var(--art-scallion)"/>
+            <ellipse cx="112" cy="50" rx="11" ry="7" transform="rotate(-15 112 50)" style="fill: var(--art-glaze-deep)"/>
+            <ellipse cx="76" cy="71" rx="11" ry="7" transform="rotate(-15 76 71)" style="fill: var(--art-glaze-deep)"/>
+            <ellipse cx="99" cy="66" rx="11" ry="7" transform="rotate(-15 99 66)" style="fill: var(--art-glaze-warm)"/>
+            <ellipse cx="122" cy="60" rx="11" ry="7" transform="rotate(-15 122 60)" style="fill: var(--art-scallion)"/>
+          </svg>`,
+        stew: `
+          <svg viewBox="0 0 180 124" aria-hidden="true">
+            <ellipse cx="90" cy="95" rx="64" ry="16" style="fill: var(--art-shadow-tint)"/>
+            <ellipse cx="90" cy="87" rx="60" ry="14" style="fill: var(--art-wood-mid)"/>
+            <path d="M40 46h100c0 30-19 44-50 44S40 76 40 46Z" style="fill: var(--art-pot-dark)"/>
+            <ellipse cx="90" cy="46" rx="50" ry="15" style="fill: var(--art-pot-rim)"/>
+            <ellipse cx="90" cy="47" rx="44" ry="12" style="fill: var(--art-gochu-sauce)"/>
+            <rect x="64" y="42" width="14" height="10" rx="2" transform="rotate(-8 71 47)" style="fill: var(--art-rice)"/>
+            <rect x="92" y="40" width="14" height="10" rx="2" transform="rotate(10 99 45)" style="fill: var(--art-rice)"/>
+            <ellipse cx="86" cy="52" rx="12" ry="4" style="fill: var(--art-scallion)"/>
+            <circle cx="114" cy="49" r="3" style="fill: var(--art-tent-hi); opacity: 0.7"/>
+            <circle cx="58" cy="50" r="2.2" style="fill: var(--art-tent-hi); opacity: 0.7"/>
+          </svg>`,
+      };
+
+      const INITIAL_DISHES = [
+        {
+          id: 'dish-stonepot',
+          key: 'stonepot',
+          cat: 'bowls',
+          name: 'Stone-Pot Rice',
+          kitchen: 'Onda Kitchen',
+          price: 12000,
+          largeDelta: 3000,
+          rating: '4.9',
+          reviews: '(2.1k)',
+          eta: '14 min',
+          dist: '0.8 km',
+          kcal: 620,
+          largeKcalDelta: 270,
+          heat: 2,
+          desc: 'Crisped stone-pot rice layered with toasted greens, house chili paste, and a soft yolk ready to stir in.',
+        },
+        {
+          id: 'dish-creamy',
+          key: 'creamy',
+          cat: 'bites',
+          name: 'Chili Rice Cakes',
+          kitchen: 'Sora Corner',
+          price: 9500,
+          largeDelta: 2500,
+          rating: '4.8',
+          reviews: '(1.4k)',
+          eta: '11 min',
+          dist: '0.6 km',
+          kcal: 540,
+          largeKcalDelta: 220,
+          heat: 3,
+          desc: 'Chewy rice cakes simmered in velvet roasted-chili cream, crowned with scallions and crisp fishcake ribbons.',
+        },
+        {
+          id: 'dish-dumplings',
+          key: 'dumplings',
+          cat: 'bites',
+          name: 'Bamboo Dumplings',
+          kitchen: 'Bori Steamhouse',
+          price: 8500,
+          largeDelta: 2500,
+          rating: '4.9',
+          reviews: '(980)',
+          eta: '16 min',
+          dist: '1.1 km',
+          kcal: 410,
+          largeKcalDelta: 190,
+          heat: 1,
+          desc: 'Pleated pork-and-chive dumplings steamed to order in cedar baskets with bright soy-ginger dipping oil.',
+        },
+        {
+          id: 'dish-chicken',
+          key: 'chicken',
+          cat: 'bites',
+          name: 'Honey Glaze Chicken',
+          kitchen: 'Night Roost',
+          price: 17500,
+          largeDelta: 4000,
+          rating: '4.9',
+          reviews: '(3.2k)',
+          eta: '21 min',
+          dist: '1.4 km',
+          kcal: 780,
+          largeKcalDelta: 310,
+          heat: 2,
+          desc: 'Double-fried boneless morsels lacquered in toasted garlic, clover honey, and crushed sesame seeds.',
+        },
+      ];
+
+      const REFRESHED_DISHES = [
+        {
+          id: 'dish-pancake',
+          key: 'pancake',
+          cat: 'bites',
+          name: 'Syrup Pancake',
+          kitchen: 'Market Griddle',
+          price: 4800,
+          largeDelta: 1800,
+          rating: '4.7',
+          reviews: '(860)',
+          eta: '9 min',
+          dist: '0.5 km',
+          kcal: 390,
+          largeKcalDelta: 160,
+          heat: 1,
+          desc: 'Blistered griddled dough overflowing with molten dark sugar, cinnamon bark, and roasted pine nuts.',
+        },
+        {
+          id: 'dish-buckwheat',
+          key: 'buckwheat',
+          cat: 'noodles',
+          name: 'Chilled Buckwheat',
+          kitchen: 'Eunha Noodle',
+          price: 11500,
+          largeDelta: 2500,
+          rating: '4.8',
+          reviews: '(1.2k)',
+          eta: '18 min',
+          dist: '1.0 km',
+          kcal: 470,
+          largeKcalDelta: 180,
+          heat: 1,
+          desc: 'Springy dark buckwheat noodles in frosty pear-radish broth with crisp cucumber and a jammy egg.',
+        },
+        {
+          id: 'dish-skewers',
+          key: 'skewers',
+          cat: 'bites',
+          name: 'Charcoal Skewers',
+          kitchen: 'Alley Grill',
+          price: 9000,
+          largeDelta: 2800,
+          rating: '4.8',
+          reviews: '(1.1k)',
+          eta: '13 min',
+          dist: '0.7 km',
+          kcal: 510,
+          largeKcalDelta: 210,
+          heat: 3,
+          desc: 'Smoky glazed chicken thigh and charred scallion spears brushed with sweet soy over white charcoal.',
+        },
+        {
+          id: 'dish-stew',
+          key: 'stew',
+          cat: 'bowls',
+          name: 'Kimchi Stew Pot',
+          kitchen: 'Hana Hearth',
+          price: 13000,
+          largeDelta: 3000,
+          rating: '4.9',
+          reviews: '(1.9k)',
+          eta: '17 min',
+          dist: '0.9 km',
+          kcal: 590,
+          largeKcalDelta: 230,
+          heat: 4,
+          desc: 'Bubbling aged-kimchi broth enriched with silken tofu, slow-braised pork shoulder, and sweet green onions.',
+        },
+      ];
+
+      const els = {
+        phoneScreen: document.getElementById('phoneScreen'),
+        dynamicIsland: document.getElementById('dynamicIsland'),
+        liveActivity: document.getElementById('liveActivity'),
+        laThumb: document.getElementById('laThumb'),
+        laTitle: document.getElementById('laTitle'),
+        laPrice: document.getElementById('laPrice'),
+        laItems: document.getElementById('laItems'),
+        feedContent: document.getElementById('feedContent'),
+        feedPullHandle: document.getElementById('feedPullHandle'),
+        freshStatus: document.getElementById('freshStatus'),
+        catBtns: [...document.querySelectorAll('.cat-pill')],
+        promoCountdown: document.getElementById('promoCountdown'),
+        dishGrid: document.getElementById('dishGrid'),
+        dockBagBadge: document.getElementById('dockBagBadge'),
+        detailSheet: document.getElementById('detailSheet'),
+        detailCloseBtn: document.getElementById('detailCloseBtn'),
+        detailFavBtn: document.getElementById('detailFavBtn'),
+        detailKitchen: document.getElementById('detailKitchen'),
+        detailDishStage: document.getElementById('detailDishStage'),
+        detailTitle: document.getElementById('detailTitle'),
+        detailRating: document.getElementById('detailRating'),
+        detailReviews: document.getElementById('detailReviews'),
+        detailEta: document.getElementById('detailEta'),
+        detailDist: document.getElementById('detailDist'),
+        detailKcal: document.getElementById('detailKcal'),
+        detailDesc: document.getElementById('detailDesc'),
+        heatBtns: [...document.querySelectorAll('.heat-btn')],
+        sizeSegment: document.getElementById('sizeSegment'),
+        sizeBtns: [...document.querySelectorAll('.size-btn')],
+        qtyMinus: document.getElementById('qtyMinus'),
+        qtyPlus: document.getElementById('qtyPlus'),
+        qtyValue: document.getElementById('qtyValue'),
+        ctaAddToBag: document.getElementById('ctaAddToBag'),
+        ctaLabel: document.getElementById('ctaLabel'),
+        ctaPrice: document.getElementById('ctaPrice'),
+        creaseOverlay: document.getElementById('creaseOverlay'),
+        creaseGroup: document.getElementById('creaseGroup'),
+        tentacleGroup: document.getElementById('tentacleGroup'),
+        tentacleShadow: document.getElementById('tentacleShadow'),
+        tentacleOutline: document.getElementById('tentacleOutline'),
+        tentacleBody: document.getElementById('tentacleBody'),
+        tentacleShine: document.getElementById('tentacleShine'),
+        tentacleSuckers: document.getElementById('tentacleSuckers'),
+        tentacleTipSpec: document.getElementById('tentacleTipSpec'),
+        phoneToast: document.getElementById('phoneToast'),
+      };
+
+      const state = {
+        refreshed: false,
+        activeCat: 'all',
+        likedIds: new Set(),
+        selectedDish: INITIAL_DISHES[0],
+        heat: 2,
+        size: 'regular',
+        qty: 1,
+        bagCount: 0,
+        bagTotal: 0,
+        detailOpen: false,
+        snatching: false,
+        displayedPrice: 12000,
+        displayedKcal: 620,
+        secondsLeft: 1 * 3600 + 48 * 60 + 24,
+        priceRaf: 0,
+        kcalRaf: 0,
+        toastTimer: 0,
+        pullActive: false,
+        pullStartY: 0,
+        pullOffset: 0,
+        pullPointerId: null,
+        pullSnapping: false,
+      };
+
+      const formatWon = (amount) => `₩${Math.round(amount).toLocaleString('en-US')}`;
+
+      const formatClock = (totalSec) => {
+        const s = Math.max(0, totalSec);
+        const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      };
+
+      // Live promo countdown
+      setInterval(() => {
+        if (state.secondsLeft > 0) state.secondsLeft -= 1;
+        els.promoCountdown.textContent = formatClock(state.secondsLeft);
+      }, 1000);
+
+      // Build reusable radial surface-tension creases SVG
+      function buildCreaseLines() {
+        const ns = 'http://www.w3.org/2000/svg';
+        const cx = 155;
+        const cy = 118;
+        const rays = 14;
+        for (let i = 0; i < rays; i++) {
+          const angle = -Math.PI * 0.08 + (i / (rays - 1)) * (Math.PI * 1.16);
+          const x1 = cx + Math.cos(angle) * 14;
+          const y1 = cy + Math.sin(angle) * 14;
+          const x2 = cx + Math.cos(angle) * 124;
+          const y2 = cy + Math.sin(angle) * 110;
+
+          const shadow = document.createElementNS(ns, 'line');
+          shadow.setAttribute('x1', x1.toFixed(1));
+          shadow.setAttribute('y1', y1.toFixed(1));
+          shadow.setAttribute('x2', x2.toFixed(1));
+          shadow.setAttribute('y2', y2.toFixed(1));
+          shadow.setAttribute('stroke-width', i % 2 === 0 ? '4.5' : '2.5');
+          shadow.setAttribute('stroke-linecap', 'round');
+          shadow.style.stroke = 'var(--art-crease-lo)';
+
+          const hi = document.createElementNS(ns, 'line');
+          hi.setAttribute('x1', (x1 + Math.sin(angle) * 2.5).toFixed(1));
+          hi.setAttribute('y1', (y1 - Math.cos(angle) * 2.5).toFixed(1));
+          hi.setAttribute('x2', (x2 + Math.sin(angle) * 3.5).toFixed(1));
+          hi.setAttribute('y2', (y2 - Math.cos(angle) * 3.5).toFixed(1));
+          hi.setAttribute('stroke-width', '2');
+          hi.setAttribute('stroke-linecap', 'round');
+          hi.style.stroke = 'var(--art-crease-hi)';
+
+          els.creaseGroup.append(shadow, hi);
+        }
+      }
+      buildCreaseLines();
+
+      // Build 7 glossy pearl-ivory suction cups once
+      const suckerNodes = [];
+      (function buildSuckers() {
+        const ns = 'http://www.w3.org/2000/svg';
+        for (let i = 0; i < 7; i++) {
+          const g = document.createElementNS(ns, 'g');
+          const outer = document.createElementNS(ns, 'ellipse');
+          outer.setAttribute('rx', '6.2');
+          outer.setAttribute('ry', '4.4');
+          outer.style.fill = 'url(#suckerGrad)';
+          outer.style.stroke = 'var(--art-tent-deep)';
+          outer.setAttribute('stroke-width', '0.9');
+
+          const inner = document.createElementNS(ns, 'ellipse');
+          inner.setAttribute('rx', '2.6');
+          inner.setAttribute('ry', '1.8');
+          inner.style.fill = 'var(--art-sucker-core)';
+          inner.setAttribute('opacity', '0.68');
+
+          const gl = document.createElementNS(ns, 'circle');
+          gl.setAttribute('cx', '-1.8');
+          gl.setAttribute('cy', '-1.4');
+          gl.setAttribute('r', '1.1');
+          gl.style.fill = 'oklch(1 0 0 / 0.72)';
+
+          g.append(outer, inner, gl);
+          els.tentacleSuckers.appendChild(g);
+          suckerNodes.push(g);
+        }
+      })();
+
+      // Evaluate cubic Bezier point & tangent
+      function cubicPoint(p0, p1, p2, p3, t) {
+        const mt = 1 - t;
+        const x = mt ** 3 * p0.x + 3 * mt ** 2 * t * p1.x + 3 * mt * t ** 2 * p2.x + t ** 3 * p3.x;
+        const y = mt ** 3 * p0.y + 3 * mt ** 2 * t * p1.y + 3 * mt * t ** 2 * p2.y + t ** 3 * p3.y;
+        const dx = 3 * mt ** 2 * (p1.x - p0.x) + 6 * mt * t * (p2.x - p1.x) + 3 * t ** 2 * (p3.x - p2.x);
+        const dy = 3 * mt ** 2 * (p1.y - p0.y) + 6 * mt * t * (p2.y - p1.y) + 3 * t ** 2 * (p3.y - p2.y);
+        return { x, y, dx, dy };
+      }
+
+      // Render sculptural 3D coral tentacle reaching from Dynamic Island to (tx, ty)
+      function drawTentacle(tx, ty, sway = 0, curl = 1, visibility = 1) {
+        if (visibility <= 0.01) {
+          els.tentacleGroup.style.opacity = '0';
+          return;
+        }
+        els.tentacleGroup.style.opacity = visibility.toFixed(3);
+        const p0 = { x: 155, y: 20 };
+        const dist = Math.max(12, ty - p0.y);
+        const p1 = { x: 155 - 16 * sway + 6, y: p0.y + dist * 0.34 };
+        const p2 = { x: tx + 22 * sway - 14 * curl, y: p0.y + dist * 0.72 };
+        const p3 = { x: tx, y: ty };
+
+        // Organic curled hook at tip
+        const tipX = p3.x + 17 * curl;
+        const tipY = p3.y - 12 * curl;
+        const tipCtrlX = p3.x + 22 * curl;
+        const tipCtrlY = p3.y + 10 * curl;
+
+        const dMain = `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} C ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}, ${p3.x.toFixed(1)} ${p3.y.toFixed(1)} Q ${tipCtrlX.toFixed(1)} ${tipCtrlY.toFixed(1)}, ${tipX.toFixed(1)} ${tipY.toFixed(1)}`;
+        const dShadow = `M ${(p0.x + 6).toFixed(1)} ${(p0.y + 6).toFixed(1)} C ${(p1.x + 9).toFixed(1)} ${(p1.y + 9).toFixed(1)}, ${(p2.x + 10).toFixed(1)} ${(p2.y + 10).toFixed(1)}, ${(p3.x + 8).toFixed(1)} ${(p3.y + 9).toFixed(1)} Q ${(tipCtrlX + 7).toFixed(1)} ${(tipCtrlY + 9).toFixed(1)}, ${(tipX + 6).toFixed(1)} ${(tipY + 7).toFixed(1)}`;
+        const dShine = `M ${(p0.x - 4).toFixed(1)} ${(p0.y + 2).toFixed(1)} C ${(p1.x - 5).toFixed(1)} ${(p1.y + 1).toFixed(1)}, ${(p2.x - 4).toFixed(1)} ${(p2.y - 2).toFixed(1)}, ${(p3.x - 2).toFixed(1)} ${(p3.y - 3).toFixed(1)}`;
+
+        els.tentacleShadow.setAttribute('d', dShadow);
+        els.tentacleOutline.setAttribute('d', dMain);
+        els.tentacleBody.setAttribute('d', dMain);
+        els.tentacleShine.setAttribute('d', dShine);
+
+        els.tentacleTipSpec.setAttribute('cx', (p3.x + 2 * curl).toFixed(1));
+        els.tentacleTipSpec.setAttribute('cy', (p3.y - 6).toFixed(1));
+        els.tentacleTipSpec.style.opacity = Math.min(0.75, visibility).toFixed(2);
+
+        suckerNodes.forEach((node, idx) => {
+          const t = 0.22 + idx * 0.115;
+          if (t > 0.96 || dist < 34) {
+            node.setAttribute('opacity', '0');
+            return;
+          }
+          const pt = cubicPoint(p0, p1, p2, p3, t);
+          const len = Math.hypot(pt.dx, pt.dy) || 1;
+          const nx = -pt.dy / len;
+          const ny = pt.dx / len;
+          const side = idx % 2 === 0 ? 1 : -0.78;
+          const sx = pt.x + nx * 10.5 * side;
+          const sy = pt.y + ny * 10.5 * side;
+          const angle = (Math.atan2(pt.dy, pt.dx) * 180) / Math.PI;
+          const scale = 0.72 + Math.sin(t * Math.PI) * 0.34;
+          node.setAttribute('opacity', String(Math.min(1, visibility)));
+          node.setAttribute('transform', `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(${scale.toFixed(2)})`);
+        });
+      }
+
+      function showToast(msg) {
+        els.phoneToast.textContent = msg;
+        els.phoneToast.classList.add('is-open');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          els.phoneToast.classList.remove('is-open');
+        }, 1800);
+      }
+
+      function animateNumber(target, from, to, duration, formatter, rafKey) {
+        if (state[rafKey]) cancelAnimationFrame(state[rafKey]);
+        if (reducedMotion() || from === to) {
+          target.textContent = formatter(to);
+          return to;
+        }
+        const start = performance.now();
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const current = from + (to - from) * eased;
+          target.textContent = formatter(current);
+          if (p < 1) {
+            state[rafKey] = requestAnimationFrame(step);
+          } else {
+            state[rafKey] = 0;
+          }
+        };
+        state[rafKey] = requestAnimationFrame(step);
+        return to;
+      }
+
+      function currentDishList() {
+        const list = state.refreshed ? REFRESHED_DISHES : INITIAL_DISHES;
+        if (state.activeCat === 'all') return list;
+        return list.filter((d) => d.cat === state.activeCat);
+      }
+
+      function renderDishGrid(animateStagger = false) {
+        const dishes = currentDishList();
+        els.dishGrid.innerHTML = '';
+        dishes.forEach((dish, idx) => {
+          const liked = state.likedIds.has(dish.id);
+          const card = document.createElement('article');
+          card.className = 'dish-tile';
+          card.id = dish.id;
+          card.dataset.dishId = dish.id;
+          card.innerHTML = `
+            <button type="button" class="tile-open-btn" aria-label="View ${dish.name} from ${dish.kitchen}"></button>
+            <div class="tile-top">
+              <button type="button" class="fav-btn ${liked ? 'is-liked' : ''}" aria-label="Favorite ${dish.name}" aria-pressed="${liked}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20.5s-7-4.6-9-9.1A5.2 5.2 0 0 1 12 6.6a5.2 5.2 0 0 1 9 4.8c-2 4.5-9 9.1-9 9.1Z"/>
+                </svg>
+              </button>
+              <span class="eta-pill">${dish.eta}</span>
+            </div>
+            <div class="dish-art-wrap">${DISH_ART[dish.key]}</div>
+            <h3 class="dish-name">${dish.name}</h3>
+            <div class="dish-kitchen">${dish.kitchen}</div>
+            <div class="dish-foot">
+              <span class="dish-price">${formatWon(dish.price)}</span>
+              <span class="dish-rating">
+                <svg class="star-icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 1.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/>
+                </svg>
+                ${dish.rating}
+              </span>
+            </div>`;
+
+          card.addEventListener('click', (ev) => {
+            if (ev.target.closest('.fav-btn')) return;
+            openDetail(dish, card);
+          });
+          card.querySelector('.fav-btn').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const btn = ev.currentTarget;
+            if (state.likedIds.has(dish.id)) {
+              state.likedIds.delete(dish.id);
+              btn.classList.remove('is-liked');
+              btn.setAttribute('aria-pressed', 'false');
+            } else {
+              state.likedIds.add(dish.id);
+              btn.classList.add('is-liked');
+              btn.setAttribute('aria-pressed', 'true');
+            }
+          });
+
+          els.dishGrid.appendChild(card);
+
+          if (animateStagger && !reducedMotion()) {
+            card.animate(
+              [
+                { transform: 'translateY(14px) scale(0.95)', opacity: 0.2 },
+                { transform: 'translateY(0) scale(1)', opacity: 1 },
+              ],
+              {
+                duration: 360,
+                delay: idx * 45,
+                easing: 'cubic-bezier(0.34, 1.18, 0.64, 1)',
+                fill: 'both',
+              },
+            );
+          }
+        });
+      }
+
+      renderDishGrid(false);
+
+      function unitPrice(dish, size) {
+        return dish.price + (size === 'large' ? dish.largeDelta : 0);
+      }
+
+      function totalKcal(dish, size) {
+        return dish.kcal + (size === 'large' ? dish.largeKcalDelta : 0);
+      }
+
+      function syncDetailControls(animateNums = false) {
+        const d = state.selectedDish;
+        const targetPrice = unitPrice(d, state.size) * state.qty;
+        const targetKcal = totalKcal(d, state.size);
+
+        els.sizeSegment.dataset.size = state.size;
+        els.sizeBtns.forEach((btn) => {
+          const active = btn.dataset.size === state.size;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+        els.detailDishStage.classList.toggle('is-large', state.size === 'large');
+
+        els.heatBtns.forEach((btn) => {
+          const lvl = Number(btn.dataset.heat);
+          const active = lvl <= state.heat;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+
+        els.qtyValue.textContent = String(state.qty);
+
+        if (animateNums) {
+          state.displayedPrice = animateNumber(els.ctaPrice, state.displayedPrice, targetPrice, 300, formatWon, 'priceRaf');
+          state.displayedKcal = animateNumber(els.detailKcal, state.displayedKcal, targetKcal, 300, (v) => `${Math.round(v)} kcal`, 'kcalRaf');
+        } else {
+          state.displayedPrice = targetPrice;
+          state.displayedKcal = targetKcal;
+          els.ctaPrice.textContent = formatWon(targetPrice);
+          els.detailKcal.textContent = `${targetKcal} kcal`;
+        }
+      }
+
+      function openDetail(dish, sourceCard) {
+        if (state.snatching) return;
+        state.selectedDish = dish;
+        state.size = 'regular';
+        state.qty = 1;
+        state.heat = dish.heat;
+        state.detailOpen = true;
+
+        els.detailKitchen.textContent = dish.kitchen;
+        els.detailTitle.textContent = dish.name;
+        els.detailRating.textContent = dish.rating;
+        els.detailReviews.textContent = dish.reviews;
+        els.detailEta.textContent = dish.eta;
+        els.detailDist.textContent = dish.dist;
+        els.detailDesc.textContent = dish.desc;
+        els.detailDishStage.innerHTML = DISH_ART[dish.key];
+        els.detailDishStage.style.transform = '';
+        els.detailDishStage.style.opacity = '1';
+        els.ctaLabel.textContent = 'Add to bag';
+
+        const liked = state.likedIds.has(dish.id);
+        els.detailFavBtn.classList.toggle('is-liked', liked);
+        els.detailFavBtn.setAttribute('aria-pressed', String(liked));
+
+        syncDetailControls(false);
+
+        const screenRect = els.phoneScreen.getBoundingClientRect();
+        const tileRect = sourceCard ? sourceCard.getBoundingClientRect() : null;
+        const artWrap = sourceCard ? sourceCard.querySelector('.dish-art-wrap') : null;
+        const firstArtRect = artWrap ? artWrap.getBoundingClientRect() : null;
+
+        els.detailSheet.setAttribute('aria-hidden', 'false');
+        els.detailSheet.classList.add('is-open');
+
+        if (!reducedMotion() && tileRect) {
+          const top = Math.max(0, tileRect.top - screenRect.top);
+          const right = Math.max(0, screenRect.right - tileRect.right);
+          const bottom = Math.max(0, screenRect.bottom - tileRect.bottom);
+          const left = Math.max(0, tileRect.left - screenRect.left);
+
+          els.detailSheet.getAnimations().forEach((a) => a.cancel());
+          const sheetAnim = els.detailSheet.animate(
+            [
+              { clipPath: `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px round 22px)`, opacity: 0.96 },
+              { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
+            ],
+            { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
+          );
+          sheetAnim.onfinish = () => sheetAnim.cancel();
+
+          if (firstArtRect) {
+            const lastArtRect = els.detailDishStage.getBoundingClientRect();
+            const dx = (firstArtRect.left + firstArtRect.width / 2) - (lastArtRect.left + lastArtRect.width / 2);
+            const dy = (firstArtRect.top + firstArtRect.height / 2) - (lastArtRect.top + lastArtRect.height / 2);
+            const scale = Math.max(0.4, Math.min(1, firstArtRect.width / Math.max(1, lastArtRect.width)));
+            const dishAnim = els.detailDishStage.animate(
+              [
+                { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${scale.toFixed(3)})` },
+                { transform: 'translate(0px, 0px) scale(1)' },
+              ],
+              { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
+            );
+            dishAnim.onfinish = () => dishAnim.cancel();
+          }
+        }
+      }
+
+      function closeDetail() {
+        if (!state.detailOpen) return;
+        state.detailOpen = false;
+        els.detailSheet.classList.remove('is-open');
+        els.detailSheet.setAttribute('aria-hidden', 'true');
+        els.detailDishStage.style.transform = '';
+        els.detailDishStage.style.opacity = '1';
+      }
+
+      function setLiveActivityVisible(visible) {
+        if (visible && state.bagCount > 0) {
+          els.dynamicIsland.classList.add('is-hidden');
+          els.liveActivity.classList.add('is-open');
+          els.liveActivity.setAttribute('aria-hidden', 'false');
+          els.feedContent.classList.add('has-live-activity');
+        } else {
+          els.dynamicIsland.classList.remove('is-hidden');
+          els.liveActivity.classList.remove('is-open');
+          els.liveActivity.setAttribute('aria-hidden', 'true');
+          els.feedContent.classList.remove('has-live-activity');
+        }
+      }
+
+      // Signature Interaction: 3D Coral Tentacle Bag-Snatch
+      function runBagSnatch() {
+        if (state.snatching || !state.detailOpen) return;
+        state.snatching = true;
+        els.ctaLabel.textContent = 'On its way...';
+
+        const dish = state.selectedDish;
+        const addedTotal = unitPrice(dish, state.size) * state.qty;
+        const addedQty = state.qty;
+
+        if (reducedMotion()) {
+          state.bagCount += addedQty;
+          state.bagTotal += addedTotal;
+          updateBagUi(dish, addedQty, addedTotal);
+          closeDetail();
+          setLiveActivityVisible(true);
+          state.snatching = false;
+          return;
+        }
+
+        const start = performance.now();
+        const bowlTargetY = 172;
+        const bowlTargetX = 155;
+
+        const tick = (now) => {
+          const t = now - start;
+
+          if (t < 360) {
+            // Phase 1: Tentacle lunges down from Dynamic Island to the bowl
+            const u = t / 360;
+            const e = 1 - Math.pow(1 - u, 3);
+            drawTentacle(bowlTargetX, 26 + (bowlTargetY - 26) * e, Math.sin(u * Math.PI) * 1.15, e, Math.min(1, u * 3.2));
+            els.detailDishStage.style.transform = `scale(${(state.size === 'large' ? 1.08 : 1).toFixed(3)})`;
+          } else if (t < 560) {
+            // Phase 2: Tentacle grips bowl with subtle squash
+            const u = (t - 360) / 200;
+            const squash = Math.sin(u * Math.PI);
+            drawTentacle(bowlTargetX, bowlTargetY + squash * 4, Math.cos(u * Math.PI * 2) * 0.25, 1.12, 1);
+            const sx = (state.size === 'large' ? 1.08 : 1) * (1 + squash * 0.06);
+            const sy = (state.size === 'large' ? 1.08 : 1) * (1 - squash * 0.07);
+            els.detailDishStage.style.transform = `translateY(${(squash * 6).toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+          } else if (t < 980) {
+            // Phase 3: Tentacle yanks bowl up into the Dynamic Island
+            const u = (t - 560) / 420;
+            const e = 1 - Math.pow(1 - u, 3);
+            const curY = bowlTargetY + (26 - bowlTargetY) * e;
+            drawTentacle(bowlTargetX, curY, Math.sin(u * Math.PI) * -0.55, 1 - e * 0.4, 1 - Math.max(0, (u - 0.72) / 0.28));
+            const dishY = -e * 158;
+            const dishScale = (state.size === 'large' ? 1.08 : 1) * (1 - e * 0.8);
+            const dishOp = 1 - Math.max(0, (u - 0.65) / 0.35);
+            els.detailDishStage.style.transform = `translateY(${dishY.toFixed(1)}px) scale(${dishScale.toFixed(3)})`;
+            els.detailDishStage.style.opacity = dishOp.toFixed(3);
+          } else if (t < 1180) {
+            drawTentacle(155, 22, 0, 0, 0);
+            state.bagCount += addedQty;
+            state.bagTotal += addedTotal;
+            updateBagUi(dish, addedQty, addedTotal);
+            closeDetail();
+            setLiveActivityVisible(true);
+            state.snatching = false;
+            return;
+          }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+
+      function updateBagUi(dish, qty, total) {
+        els.laThumb.innerHTML = DISH_ART[dish.key];
+        els.laTitle.textContent = `${dish.name} ×${state.bagCount}`;
+        els.laPrice.textContent = formatWon(state.bagTotal);
+        els.laItems.textContent = `${state.bagCount} ${state.bagCount === 1 ? 'item' : 'items'}`;
+        els.dockBagBadge.textContent = String(state.bagCount);
+        els.dockBagBadge.classList.add('is-visible');
+        showToast(`Added ${dish.name} · ${formatWon(total)}`);
+      }
+
+      // Signature Interaction: Elastic Pull-to-Refresh with Tentacle Grip & Radial Creases
+      function applyPullVisuals(pull) {
+        els.feedContent.style.transform = pull > 0.5 ? `translate3d(0, ${pull.toFixed(1)}px, 0)` : '';
+        if (pull > 8) {
+          setLiveActivityVisible(false);
+          const gripY = Math.min(138, 28 + pull * 0.88);
+          const vis = Math.min(1, (pull - 6) / 26);
+          const sway = Math.sin(pull / 38) * 0.48;
+          drawTentacle(155, gripY, sway, 0.95, vis);
+          const creaseOp = Math.max(0, Math.min(0.92, (pull - 34) / 68));
+          els.creaseOverlay.style.opacity = creaseOp.toFixed(3);
+          els.creaseOverlay.style.transform = `translate3d(0, ${Math.max(0, pull - 60) * 0.28}px, 0)`;
+        } else {
+          drawTentacle(155, 22, 0, 0, 0);
+          els.creaseOverlay.style.opacity = '0';
+          els.creaseOverlay.style.transform = '';
+          if (state.bagCount > 0 && !state.pullActive) {
+            setLiveActivityVisible(true);
+          }
+        }
+      }
+
+      function releasePull() {
+        if (!state.pullActive || state.pullSnapping) return;
+        const startPull = state.pullOffset;
+        const shouldRefresh = startPull >= 64;
+        state.pullActive = false;
+        state.pullPointerId = null;
+
+        if (reducedMotion()) {
+          state.pullOffset = 0;
+          applyPullVisuals(0);
+          if (shouldRefresh) triggerFeedRefresh();
+          return;
+        }
+
+        state.pullSnapping = true;
+        const start = performance.now();
+        const dur = shouldRefresh ? 420 : 300;
+        const step = (now) => {
+          const u = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - u, 3);
+          const cur = startPull * (1 - eased);
+          state.pullOffset = cur;
+          applyPullVisuals(cur);
+          if (u < 1) {
+            requestAnimationFrame(step);
+          } else {
+            state.pullOffset = 0;
+            state.pullSnapping = false;
+            applyPullVisuals(0);
+            if (shouldRefresh) triggerFeedRefresh();
+          }
+        };
+        requestAnimationFrame(step);
+      }
+
+      function triggerFeedRefresh() {
+        state.refreshed = !state.refreshed;
+        state.activeCat = 'all';
+        els.catBtns.forEach((btn) => {
+          const active = btn.dataset.cat === 'all';
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+        els.freshStatus.textContent = 'fresh just now';
+        els.freshStatus.classList.add('is-fresh');
+        renderDishGrid(true);
+        showToast('Menu refreshed from nearby kitchens');
+      }
+
+      els.feedPullHandle.addEventListener('pointerdown', (ev) => {
+        if (state.detailOpen || state.snatching || state.pullSnapping) return;
+        if (ev.target.closest('button')) {
+          // Still allow pointer drags initiated over the pull handle
+        }
+        state.pullActive = true;
+        state.pullPointerId = ev.pointerId;
+        state.pullStartY = ev.clientY;
+        state.pullOffset = 0;
+        try {
+          els.feedPullHandle.setPointerCapture(ev.pointerId);
+        } catch {}
+      });
+
+      els.feedPullHandle.addEventListener('pointermove', (ev) => {
+        if (!state.pullActive || ev.pointerId !== state.pullPointerId) return;
+        const rawDy = ev.clientY - state.pullStartY;
+        if (rawDy <= 0) {
+          state.pullOffset = 0;
+          applyPullVisuals(0);
+          return;
+        }
+        state.pullOffset = Math.min(134, rawDy * 0.82);
+        applyPullVisuals(state.pullOffset);
+      });
+
+      els.feedPullHandle.addEventListener('pointerup', releasePull);
+      els.feedPullHandle.addEventListener('pointercancel', releasePull);
+
+      // Category filtering
+      els.catBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeCat = btn.dataset.cat;
+          els.catBtns.forEach((other) => {
+            const active = other === btn;
+            other.classList.toggle('is-active', active);
+            other.setAttribute('aria-pressed', String(active));
+          });
+          renderDishGrid(true);
+        });
+      });
+
+      // Detail interactions
+      els.detailCloseBtn.addEventListener('click', closeDetail);
+
+      els.detailFavBtn.addEventListener('click', () => {
+        const id = state.selectedDish.id;
+        if (state.likedIds.has(id)) {
+          state.likedIds.delete(id);
+          els.detailFavBtn.classList.remove('is-liked');
+          els.detailFavBtn.setAttribute('aria-pressed', 'false');
+        } else {
+          state.likedIds.add(id);
+          els.detailFavBtn.classList.add('is-liked');
+          els.detailFavBtn.setAttribute('aria-pressed', 'true');
+        }
+        renderDishGrid(false);
+      });
+
+      els.heatBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.heat = Number(btn.dataset.heat);
+          syncDetailControls(false);
+        });
+      });
+
+      els.sizeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.size === btn.dataset.size) return;
+          state.size = btn.dataset.size;
+          syncDetailControls(true);
+        });
+      });
+
+      els.qtyMinus.addEventListener('click', () => {
+        if (state.qty <= 1) return;
+        state.qty -= 1;
+        syncDetailControls(true);
+      });
+
+      els.qtyPlus.addEventListener('click', () => {
+        if (state.qty >= 9) return;
+        state.qty += 1;
+        syncDetailControls(true);
+      });
+
+      els.ctaAddToBag.addEventListener('click', runBagSnatch);
+
+      document.getElementById('seeAllBtn').addEventListener('click', () => {
+        state.activeCat = 'all';
+        els.catBtns.forEach((b) => {
+          const active = b.dataset.cat === 'all';
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        renderDishGrid(true);
+      });
+
+      document.getElementById('searchBtn').addEventListener('click', () => showToast('Search is ready in the full app'));
+      document.getElementById('locationBtn').addEventListener('click', () => showToast('Delivering to Yeonnam-dong'));
+      document.getElementById('avatarBtn').addEventListener('click', () => showToast('Octopot kitchen club · 18 open'));
+      document.getElementById('dockSearch').addEventListener('click', () => showToast('Quick search across 18 kitchens'));
+      document.getElementById('dockBag').addEventListener('click', () => {
+        showToast(state.bagCount > 0 ? `${state.bagCount} item(s) · ${formatWon(state.bagTotal)}` : 'Your bag is empty');
+      });
+      document.getElementById('dockAccount').addEventListener('click', () => showToast('Signed in as Guest'));
+
+      // 30fps live-interaction director choreography
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 10500,
+        cursorStart: { x: 700, y: 430 },
+        steps: [
+          { at: 160, moveTo: '#dish-stonepot', duration: 420 },
+          { at: 620, click: '#dish-stonepot', pressMs: 90 },
+          { at: 1460, moveTo: '#size-large', duration: 380 },
+          { at: 1880, click: '#size-large', pressMs: 90 },
+          { at: 2660, moveTo: '#ctaAddToBag', duration: 380 },
+          { at: 3080, click: '#ctaAddToBag', pressMs: 90 },
+          { at: 5250, moveTo: '#feedPullHandle', duration: 420 },
+          { at: 5750, dragTo: '#feedPullHandle', dx: 0, dy: 152, duration: 1850 },
+          { at: 8950, moveTo: '#cat-noodles', duration: 480 },
+        ],
+      };
+    })();
+  </script>
+</body>
+</html>
