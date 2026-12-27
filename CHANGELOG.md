@@ -1,5 +1,11 @@
 # plasticine-skills
 
+## 1.2.2
+
+### Patch Changes
+
+- [#41](https://github.com/Plasticine-Yang/skills/pull/41) [`6b4863a`](https://github.com/Plasticine-Yang/skills/commit/6b4863a11d96084395a883e72cef5a33fedd04a1) Thanks [@Plasticine-Yang](https://github.com/Plasticine-Yang)! - plasticine-design 升级高阶产品动效配方、放宽 operate 动效阈值并新增全局过渡清除与微回弹门禁
+
 ## 1.2.1
 
 ### Patch Changes
