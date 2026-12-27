@@ -33,12 +33,9 @@
       --pd-motion-base: 240ms;
       --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
 
-      --stamp-scale: 1;
-      --stamp-rotate: -3deg;
-      --spread-opacity: 1;
-      --spread-shift: 0px;
-      --banner-shift: 0px;
+      --issue-idx: 0;
     }
 
     *, *::before, *::after {
@@ -61,13 +58,6 @@
       color: var(--pd-color-ink);
       overflow-x: hidden;
       min-height: 100vh;
-    }
-
-    body.capture-mode *,
-    body.capture-mode *::before,
-    body.capture-mode *::after {
-      transition: none !important;
-      animation: none !important;
     }
 
     button {
@@ -127,24 +117,53 @@
       gap: 6px;
     }
 
-    .issue-tab {
-      background: transparent;
+    .issue-tabs-wrap {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 38px);
       border: 1px solid var(--pd-color-border-strong);
       border-radius: var(--pd-radius-sm);
-      padding: 3px 9px;
+      overflow: hidden;
+      background-color: transparent;
+    }
+
+    .issue-tab-thumb {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: calc(100% / 3);
+      background-color: var(--pd-color-ink);
+      pointer-events: none;
+      z-index: 0;
+      transform: translate3d(calc(var(--issue-idx) * 100%), 0, 0);
+      transition: transform 300ms var(--pd-motion-ease);
+    }
+
+    .issue-tab {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      border: 0;
+      border-right: 1px solid var(--pd-color-border-strong);
+      border-radius: 0;
+      padding: 3px 0;
       font-family: var(--pd-font-mono);
       font-size: 11px;
       font-weight: 500;
       color: var(--pd-color-ink);
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: color 200ms var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
-    .issue-tab:hover {
-      background-color: var(--pd-color-surface);
+    .issue-tab:last-of-type {
+      border-right: 0;
+    }
+
+    .issue-tab:active {
+      transform: scale(0.95);
     }
 
     .issue-tab.is-active {
-      background-color: var(--pd-color-ink);
       color: var(--pd-color-bg);
     }
 
@@ -273,6 +292,7 @@
 
     /* Perforated Stamp Seal */
     .seal-card {
+      position: relative;
       background-color: var(--pd-color-surface-raised);
       border: 1.5px dashed var(--pd-color-border-strong);
       border-radius: var(--pd-radius-lg);
@@ -280,13 +300,27 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      transform: rotate(var(--stamp-rotate)) scale(var(--stamp-scale));
-      transition: transform var(--pd-motion-base) var(--pd-motion-ease), border-color var(--pd-motion-fast) var(--pd-motion-ease);
+      transform: rotate(-2deg) scale(1);
+      transform-origin: center;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  box-shadow var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform 280ms var(--pd-motion-spring);
     }
 
     .seal-card.is-stamped {
       border-color: var(--pd-color-accent);
-      box-shadow: -3px 3px 0 rgba(29, 29, 27, 0.14);
+      border-style: solid;
+      transform: rotate(-4deg) scale(1);
+      box-shadow: -3px 3px 0 rgba(29, 29, 27, 0.16);
+    }
+
+    .seal-ring {
+      position: absolute;
+      inset: -4px;
+      border: 1.5px solid var(--pd-color-accent);
+      border-radius: calc(var(--pd-radius-lg) + 3px);
+      opacity: 0;
+      pointer-events: none;
     }
 
     .seal-sun {
@@ -334,9 +368,8 @@
       text-transform: uppercase;
       margin: 0;
       white-space: nowrap;
-      transform: translateX(var(--banner-shift));
-      transition: transform var(--pd-motion-base) var(--pd-motion-ease);
       user-select: none;
+      will-change: transform, clip-path;
     }
 
     /* ---------- Main Three-Column Spread ---------- */
@@ -347,9 +380,6 @@
       border-top: 1px solid var(--pd-color-border-strong);
       border-bottom: 1px solid var(--pd-color-border-strong);
       padding: 16px 0;
-      opacity: var(--spread-opacity);
-      transform: translateY(var(--spread-shift));
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease), transform var(--pd-motion-base) var(--pd-motion-ease);
     }
 
     .spread-col {
@@ -509,12 +539,25 @@
     }
 
     .dispatch-list {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: 0;
       list-style: none;
       margin: 0;
       padding: 0;
+    }
+
+    .dispatch-rail {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 3px;
+      background-color: var(--pd-color-accent);
+      pointer-events: none;
+      z-index: 2;
+      transform: translate3d(0, 0, 0);
+      transition: transform 280ms var(--pd-motion-spring);
     }
 
     .dispatch-item {
@@ -529,16 +572,27 @@
       width: 100%;
       background: transparent;
       border: 0;
-      padding: 10px 0;
+      padding: 10px 8px 10px 12px;
       text-align: left;
       display: flex;
       flex-direction: column;
       gap: 3px;
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
-    .dispatch-btn:hover {
-      transform: translateX(3px);
+    @media (hover: hover) and (pointer: fine) {
+      .dispatch-btn:hover {
+        transform: translateX(3px);
+      }
+    }
+
+    .dispatch-btn:active {
+      transform: scale(0.985);
+    }
+
+    .dispatch-btn.is-active {
+      background-color: var(--pd-color-surface-raised);
     }
 
     .dispatch-meta {
@@ -633,9 +687,12 @@
       </div>
       <div class="masthead-title">The Chronicle</div>
       <div class="masthead-right" role="group" aria-label="Switch issue">
-        <button type="button" class="issue-tab is-active" data-issue="0">XII</button>
-        <button type="button" class="issue-tab" data-issue="1">XI</button>
-        <button type="button" class="issue-tab" data-issue="2">X</button>
+        <div class="issue-tabs-wrap">
+          <span class="issue-tab-thumb" aria-hidden="true"></span>
+          <button type="button" id="issue-tab-0" class="issue-tab is-active" data-issue="0">XII</button>
+          <button type="button" id="issue-tab-1" class="issue-tab" data-issue="1">XI</button>
+          <button type="button" id="issue-tab-2" class="issue-tab" data-issue="2">X</button>
+        </div>
         <button type="button" class="stamp-btn" id="stampToggle" aria-pressed="false">STAMP</button>
       </div>
     </header>
@@ -666,6 +723,7 @@
 
       <div class="strip-col">
         <button type="button" class="seal-card" id="sealCard" aria-label="Toggle issue stamp highlight">
+          <span class="seal-ring" id="sealRing" aria-hidden="true"></span>
           <svg class="seal-sun" viewBox="0 0 48 48" fill="none" aria-hidden="true">
             <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/>
             <circle cx="24" cy="24" r="7" fill="currentColor"/>
@@ -859,8 +917,13 @@
         }
       ];
 
-      const isCapture = new URLSearchParams(location.search).get('capture') === '1';
       const root = document.documentElement;
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const EASE_SPRING = 'cubic-bezier(0.34, 1.18, 0.64, 1)';
+      const prefersReduced = () =>
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
       const els = {
         issueTabs: [...document.querySelectorAll('.issue-tab')],
         storyLinks: [...document.querySelectorAll('.story-link')],
@@ -874,7 +937,10 @@
         sealCode: document.getElementById('sealCode'),
         sealStatus: document.getElementById('sealStatus'),
         sealCard: document.getElementById('sealCard'),
+        sealRing: document.getElementById('sealRing'),
         stampToggle: document.getElementById('stampToggle'),
+        spread: document.getElementById('spread'),
+        spreadCols: [...document.querySelectorAll('.spread-col')],
         leadSection: document.getElementById('leadSection'),
         leadByline: document.getElementById('leadByline'),
         leadHeadline: document.getElementById('leadHeadline'),
@@ -892,28 +958,69 @@
       let activeDispatch = 0;
       let stamped = false;
 
+      function positionDispatchRail() {
+        const rail = els.dispatchList.querySelector('.dispatch-rail');
+        const activeBtn = els.dispatchList.querySelector('.dispatch-btn.is-active');
+        if (!rail || !activeBtn) return;
+        const li = activeBtn.parentElement;
+        rail.style.height = `${Math.max(24, li.offsetHeight - 16)}px`;
+        rail.style.transform = `translate3d(0, ${li.offsetTop + 8}px, 0)`;
+      }
+
       function renderDispatches(issue) {
-        els.dispatchList.innerHTML = '';
+        els.dispatchList.innerHTML = '<li class="dispatch-rail" aria-hidden="true"></li>';
         issue.dispatches.forEach((item, idx) => {
           const li = document.createElement('li');
           li.className = 'dispatch-item';
           li.innerHTML = `
-            <button type="button" class="dispatch-btn${idx === activeDispatch ? ' is-active' : ''}">
+            <button type="button" id="dispatch-btn-${idx}" class="dispatch-btn${idx === activeDispatch ? ' is-active' : ''}">
               <span class="dispatch-meta"><span class="dispatch-dot" aria-hidden="true"></span><span>${item.tag}</span></span>
               <span class="dispatch-title">${item.title}</span>
             </button>
           `;
           li.querySelector('button').addEventListener('click', () => {
             activeDispatch = idx;
-            renderDispatches(issue);
+            [...els.dispatchList.querySelectorAll('.dispatch-btn')].forEach((b, i) => {
+              b.classList.toggle('is-active', i === idx);
+            });
+            positionDispatchRail();
           });
           els.dispatchList.appendChild(li);
         });
+        requestAnimationFrame(positionDispatchRail);
       }
 
-      function renderIssue(index) {
+      function animateIssueReveal() {
+        if (prefersReduced()) return;
+        // Banner clip-path & press reveal
+        if (typeof els.bannerWord.animate === 'function') {
+          els.bannerWord.getAnimations().forEach((a) => a.cancel());
+          els.bannerWord.animate(
+            [
+              { clipPath: 'inset(0 100% 0 0)', transform: 'translate3d(-12px, 0, 0)', opacity: 0.4 },
+              { clipPath: 'inset(0 0% 0 0)', transform: 'translate3d(0, 0, 0)', opacity: 1 }
+            ],
+            { duration: 420, easing: EASE_OUT }
+          );
+        }
+        // Staggered 3-column broadsheet reveal
+        els.spreadCols.forEach((col, i) => {
+          if (typeof col.animate !== 'function') return;
+          col.getAnimations().forEach((a) => a.cancel());
+          col.animate(
+            [
+              { opacity: 0, transform: 'translate3d(0, 12px, 0)', clipPath: 'inset(0 0 12% 0)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0)', clipPath: 'inset(0 0 0% 0)' }
+            ],
+            { duration: 360, delay: i * 55, easing: EASE_OUT, fill: 'both' }
+          );
+        });
+      }
+
+      function renderIssue(index, animate = false) {
         activeIssue = index;
         const issue = issues[index];
+        root.style.setProperty('--issue-idx', String(index));
         els.issueTabs.forEach((btn, i) => btn.classList.toggle('is-active', i === index));
         els.storyLinks.forEach((btn, i) => btn.classList.toggle('is-active', i === index));
         els.editionDate.textContent = issue.date;
@@ -935,6 +1042,7 @@
         els.footFolio.textContent = issue.folio;
         els.footEdition.textContent = issue.footEdition;
         renderDispatches(issue);
+        if (animate) animateIssueReveal();
       }
 
       function setStamped(val) {
@@ -942,117 +1050,72 @@
         els.sealCard.classList.toggle('is-stamped', val);
         els.stampToggle.setAttribute('aria-pressed', String(val));
         els.sealStatus.textContent = val ? 'STAMPED' : 'UNSTAMPED';
-        root.style.setProperty('--stamp-rotate', val ? '0deg' : '-3deg');
-        root.style.setProperty('--stamp-scale', val ? '1.04' : '1');
+
+        if (!prefersReduced() && typeof els.sealCard.animate === 'function') {
+          els.sealCard.getAnimations().forEach((a) => a.cancel());
+          if (val) {
+            // Physical vermilion rubber stamp slam: scale(1.18) rotate(-8deg) -> spring settle scale(1) rotate(-4deg)
+            els.sealCard.animate(
+              [
+                { transform: 'scale(1.18) rotate(-8deg)' },
+                { transform: 'scale(0.95) rotate(-3.5deg)', offset: 0.42 },
+                { transform: 'scale(1) rotate(-4deg)' }
+              ],
+              { duration: 380, easing: EASE_SPRING }
+            );
+            if (els.sealRing && typeof els.sealRing.animate === 'function') {
+              els.sealRing.animate(
+                [
+                  { transform: 'scale(0.9)', opacity: 0.65 },
+                  { transform: 'scale(1.22)', opacity: 0 }
+                ],
+                { duration: 420, easing: EASE_OUT }
+              );
+            }
+          } else {
+            els.sealCard.animate(
+              [
+                { transform: 'scale(1.04) rotate(-4deg)' },
+                { transform: 'scale(1) rotate(-2deg)' }
+              ],
+              { duration: 240, easing: EASE_OUT }
+            );
+          }
+        }
       }
 
       [...els.issueTabs, ...els.storyLinks].forEach((btn) => {
         btn.addEventListener('click', () => {
           activeDispatch = 0;
-          renderIssue(Number(btn.dataset.issue));
+          renderIssue(Number(btn.dataset.issue), true);
         });
       });
 
       els.sealCard.addEventListener('click', () => setStamped(!stamped));
       els.stampToggle.addEventListener('click', () => setStamped(!stamped));
+      window.addEventListener('resize', positionDispatchRail);
 
-      const clamp01 = (v) => Math.max(0, Math.min(1, v));
-      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
-      const easeInOutCubic = (t) => {
-        const x = clamp01(t);
-        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-      };
+      renderIssue(0, false);
 
-      function seek(ms) {
-        const t = ((ms % 7000) + 7000) % 7000;
-        let idx = 0;
-        let isStamped = false;
-        let stampScale = 1;
-        let stampRotate = -3;
-        let opacity = 1;
-        let shift = 0;
-        let bannerShift = 0;
-        let dispatchIdx = 0;
-
-        if (t < 1300) {
-          idx = 0;
-          isStamped = false;
-        } else if (t < 2900) {
-          const p = easeOutCubic((t - 1300) / 550);
-          idx = 0;
-          isStamped = p > 0.25;
-          stampScale = 1.15 - 0.11 * p;
-          stampRotate = -10 + 10 * p;
-        } else if (t < 5200) {
-          const local = t - 2900;
-          isStamped = true;
-          stampScale = 1.04;
-          stampRotate = 0;
-          if (local < 260) {
-            const p = easeInOutCubic(local / 260);
-            idx = 0;
-            opacity = 1 - p;
-            shift = -10 * p;
-            bannerShift = -16 * p;
-          } else if (local < 680) {
-            const p = easeOutCubic((local - 260) / 420);
-            idx = 1;
-            opacity = p;
-            shift = 10 * (1 - p);
-            bannerShift = 16 * (1 - p);
-          } else {
-            idx = 1;
-            opacity = 1;
-            shift = 0;
-            bannerShift = 0;
-            dispatchIdx = local > 1200 ? 1 : 0;
-          }
-        } else {
-          const local = t - 5200;
-          if (local < 800) {
-            idx = 1;
-            isStamped = true;
-            dispatchIdx = 1;
-          } else if (local < 1150) {
-            const p = easeInOutCubic((local - 800) / 350);
-            idx = 1;
-            isStamped = p < 0.5;
-            opacity = 1 - p;
-            shift = -8 * p;
-            bannerShift = -12 * p;
-          } else {
-            const p = easeOutCubic((local - 1150) / 650);
-            idx = 0;
-            isStamped = false;
-            opacity = p;
-            shift = 8 * (1 - p);
-            bannerShift = 12 * (1 - p);
-          }
-        }
-
-        activeDispatch = dispatchIdx;
-        renderIssue(idx);
-        els.sealCard.classList.toggle('is-stamped', isStamped);
-        els.stampToggle.setAttribute('aria-pressed', String(isStamped));
-        els.sealStatus.textContent = isStamped ? 'STAMPED' : 'UNSTAMPED';
-        root.style.setProperty('--stamp-scale', stampScale.toFixed(3));
-        root.style.setProperty('--stamp-rotate', `${stampRotate.toFixed(2)}deg`);
-        root.style.setProperty('--spread-opacity', opacity.toFixed(4));
-        root.style.setProperty('--spread-shift', `${shift.toFixed(2)}px`);
-        root.style.setProperty('--banner-shift', `${bannerShift.toFixed(2)}px`);
-      }
-
-      renderIssue(0);
-
-      if (isCapture) {
-        document.body.classList.add('capture-mode');
-        seek(0);
-      }
-
-      window.__demoCapture = {
-        durationMs: 7000,
-        fps: 24,
-        seek
+      // 30fps live-interaction director script (first moveTo at 140ms)
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 7900,
+        cursorStart: { x: 860, y: 120 },
+        steps: [
+          { at: 140, moveTo: '#stampToggle', duration: 280 },
+          { at: 460, click: '#stampToggle', pressMs: 90 },
+          { at: 1620, moveTo: '#issue-tab-1', duration: 340 },
+          { at: 2000, click: '#issue-tab-1', pressMs: 85 },
+          { at: 3440, moveTo: '#dispatch-btn-1', duration: 400 },
+          { at: 3880, click: '#dispatch-btn-1', pressMs: 85 },
+          { at: 4720, moveTo: '#dispatch-btn-2', duration: 260 },
+          { at: 5020, click: '#dispatch-btn-2', pressMs: 85 },
+          { at: 5820, moveTo: '#issue-tab-0', duration: 400 },
+          { at: 6260, click: '#issue-tab-0', pressMs: 85 },
+          { at: 7060, moveTo: '#stampToggle', duration: 280 },
+          { at: 7380, click: '#stampToggle', pressMs: 85 }
+        ]
       };
     })();
   </script>

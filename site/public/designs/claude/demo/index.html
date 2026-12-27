@@ -38,10 +38,9 @@
       --pd-motion-base: 240ms;
       --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
 
       --spark-rotate: 0deg;
-      --sheet-shift: 0px;
-      --sheet-opacity: 1;
     }
 
     *, *::before, *::after {
@@ -64,13 +63,6 @@
       color: var(--pd-color-ink);
       overflow-x: hidden;
       min-height: 100vh;
-    }
-
-    body.capture-mode *,
-    body.capture-mode *::before,
-    body.capture-mode *::after {
-      transition: none !important;
-      animation: none !important;
     }
 
     button {
@@ -189,7 +181,7 @@
     }
 
     .btn:active {
-      transform: translateY(1px);
+      transform: scale(0.97);
     }
 
     .btn-dark {
@@ -215,9 +207,9 @@
       color: var(--pd-color-ink);
     }
 
-    /* ---------- Main Reading Desk (fits cleanly in 1280x720) ---------- */
+    /* Main Reading Desk (fits cleanly in 1280x720) */
     .desk {
-      padding: 16px 0 18px;
+      padding: 12px 0 12px;
     }
 
     .desk-grid {
@@ -225,7 +217,7 @@
       grid-template-columns: 280px minmax(0, 1fr);
       gap: 18px;
       align-items: stretch;
-      min-height: 626px;
+      height: 642px;
     }
 
     /* Left Soft Stone Rail */
@@ -265,12 +257,46 @@
     }
 
     .topic-list {
-      display: flex;
-      flex-direction: column;
+      position: relative;
+      display: grid;
+      grid-template-rows: repeat(4, minmax(0, 1fr));
       gap: 8px;
       list-style: none;
       margin: 0;
       padding: 0;
+    }
+
+    .topic-active-bg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      border-radius: var(--pd-radius-md);
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-chalk);
+      pointer-events: none;
+      z-index: 0;
+      transform: translate3d(0, 0, 0);
+      transition: transform 340ms var(--pd-motion-ease);
+    }
+
+    .topic-ink-bar {
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 3px;
+      border-radius: 999px;
+      background-color: var(--pd-color-ink);
+      pointer-events: none;
+      z-index: 2;
+      transform: translate3d(0, 0, 0);
+      transition: transform 360ms var(--pd-motion-spring);
+    }
+
+    .topic-list > li:not(.topic-indicator-layer) {
+      position: relative;
+      z-index: 1;
+      display: flex;
     }
 
     .topic-btn {
@@ -279,20 +305,26 @@
       background-color: transparent;
       border: 1px solid transparent;
       border-radius: var(--pd-radius-md);
-      padding: 9px 11px;
+      padding: 9px 11px 9px 14px;
       display: flex;
       flex-direction: column;
       gap: 3px;
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), border-color var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
-    .topic-btn:hover {
-      background-color: var(--pd-color-bg);
+    @media (hover: hover) and (pointer: fine) {
+      .topic-btn:not(.is-active):hover {
+        background-color: oklch(0.979 0.003 106.4 / 0.65);
+      }
+    }
+
+    .topic-btn:active {
+      transform: scale(0.985);
     }
 
     .topic-btn.is-active {
-      background-color: var(--pd-color-surface);
-      border-color: var(--pd-color-chalk);
+      background-color: transparent;
+      border-color: transparent;
     }
 
     .topic-meta {
@@ -393,21 +425,20 @@
       background-color: var(--pd-color-surface);
       border: 1px solid var(--pd-color-chalk);
       border-radius: var(--pd-radius-lg);
-      padding: 20px 28px 18px;
+      padding: 16px 26px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
       box-shadow: 0 4px 20px rgba(18, 18, 18, 0.03);
+      overflow: hidden;
     }
 
     .sheet-body {
-      opacity: var(--sheet-opacity);
-      transform: translateY(var(--sheet-shift));
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease), transform var(--pd-motion-base) var(--pd-motion-ease);
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 8px;
+      min-height: 0;
     }
 
     .sheet-top-row {
@@ -448,28 +479,28 @@
 
     .sheet-title {
       font-family: var(--pd-font-display);
-      font-size: 38px;
+      font-size: 32px;
       font-weight: 400;
-      line-height: 1.12;
+      line-height: 1.08;
       letter-spacing: -0.025em;
       color: var(--pd-color-ink);
       margin: 0;
     }
 
     .sheet-subtitle {
-      font-size: 14.5px;
-      line-height: 1.5;
+      font-size: 13px;
+      line-height: 1.42;
       color: var(--pd-color-ink-muted);
-      margin: 8px 0 0;
+      margin: 4px 0 0;
       max-width: 620px;
     }
 
     .ornament-spark {
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       color: var(--pd-color-clay);
       transform: rotate(var(--spark-rotate));
-      transition: transform var(--pd-motion-base) var(--pd-motion-ease);
+      transition: transform 380ms var(--pd-motion-spring);
       flex-shrink: 0;
     }
 
@@ -477,7 +508,7 @@
     .outline-card {
       background-color: var(--pd-color-surface-recessed);
       border-radius: var(--pd-radius-md);
-      padding: 14px 16px;
+      padding: 9px 14px;
       border: 1px solid var(--pd-color-chalk);
     }
 
@@ -485,7 +516,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
 
     .outline-heading {
@@ -505,12 +536,16 @@
       font-family: var(--pd-font-mono);
       font-size: 11px;
       color: var(--pd-color-graphite);
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), color var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
     .outline-toggle-btn:hover {
       background-color: var(--pd-color-surface);
       color: var(--pd-color-ink);
+    }
+
+    .outline-toggle-btn:active {
+      transform: scale(0.96);
     }
 
     .step-list {
@@ -527,7 +562,7 @@
       width: 100%;
       background: transparent;
       border: 0;
-      padding: 9px 2px;
+      padding: 6px 2px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -553,7 +588,7 @@
     }
 
     .step-title {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--pd-color-graphite);
     }
@@ -566,7 +601,7 @@
       width: 14px;
       height: 14px;
       color: var(--pd-color-ink-muted);
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: transform 220ms var(--pd-motion-ease);
       flex-shrink: 0;
     }
 
@@ -576,10 +611,11 @@
 
     .step-panel {
       display: none;
-      padding: 0 2px 10px 26px;
-      font-size: 13px;
-      line-height: 1.5;
+      padding: 0 2px 6px 26px;
+      font-size: 11.5px;
+      line-height: 1.38;
       color: var(--pd-color-ink-muted);
+      will-change: clip-path, opacity, transform;
     }
 
     .step-item.is-open .step-panel {
@@ -590,41 +626,41 @@
     .note-prose {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
     }
 
     .note-prose p {
       margin: 0;
-      font-size: 14.5px;
-      line-height: 1.62;
+      font-size: 13px;
+      line-height: 1.44;
       color: var(--pd-color-graphite);
     }
 
     .note-points {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 2px;
+      gap: 8px;
+      margin-top: 0;
     }
 
     .note-point {
       border: 1px solid var(--pd-color-chalk);
       border-radius: var(--pd-radius-sm);
-      padding: 10px 12px;
+      padding: 7px 10px;
       background-color: var(--pd-color-bg);
     }
 
     .note-point-label {
       font-family: var(--pd-font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--pd-color-clay-text);
-      margin-bottom: 3px;
+      margin-bottom: 2px;
       display: block;
     }
 
     .note-point-text {
-      font-size: 12.5px;
-      line-height: 1.45;
+      font-size: 12px;
+      line-height: 1.38;
       color: var(--pd-color-ink);
     }
 
@@ -632,15 +668,15 @@
     .reply-thread {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .reply-entry {
       background-color: var(--pd-color-surface-recessed);
-      border-left: 2px solid var(--pd-color-clay);
+      border-left: 2.5px solid var(--pd-color-clay);
       border-radius: 0 var(--pd-radius-sm) var(--pd-radius-sm) 0;
-      padding: 8px 12px;
-      font-size: 13px;
+      padding: 7px 11px;
+      font-size: 12.5px;
       color: var(--pd-color-ink);
     }
 
@@ -651,23 +687,41 @@
 
     .reply-entry-a {
       color: var(--pd-color-ink-muted);
-      font-size: 12.5px;
+      font-size: 12px;
+    }
+
+    .stream-caret {
+      display: inline-block;
+      width: 6px;
+      height: 12px;
+      margin-left: 2px;
+      vertical-align: -2px;
+      background-color: var(--pd-color-clay);
+      border-radius: 1px;
     }
 
     /* Bottom Composer */
     .composer-wrap {
       border: 1px solid var(--pd-color-border-strong);
       border-radius: var(--pd-radius-md);
-      padding: 10px 12px;
+      padding: 8px 11px;
       background-color: var(--pd-color-surface);
       display: flex;
       align-items: center;
       gap: 10px;
-      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease);
+      flex-shrink: 0;
+      transition: border-color var(--pd-motion-base) var(--pd-motion-ease),
+                  box-shadow var(--pd-motion-base) var(--pd-motion-ease);
     }
 
     .composer-wrap.is-focused {
-      border-color: var(--pd-color-ink);
+      border-color: var(--pd-color-clay);
+      box-shadow: inset 0 0 0 1px var(--pd-color-clay);
+    }
+
+    .composer-wrap.is-focused .composer-mode {
+      background-color: oklch(0.955 0.028 45);
+      color: var(--pd-color-clay-text);
     }
 
     .composer-input {
@@ -675,7 +729,7 @@
       border: 0;
       background: transparent;
       font-family: var(--pd-font-body);
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--pd-color-ink);
       min-width: 0;
       padding: 4px 2px;
@@ -697,6 +751,8 @@
       padding: 4px 9px;
       border-radius: var(--pd-radius-sm);
       white-space: nowrap;
+      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
+                  color var(--pd-motion-base) var(--pd-motion-ease);
     }
 
     .composer-send {
@@ -713,12 +769,16 @@
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
+    .composer-wrap.is-focused .composer-send {
+      background-color: var(--pd-color-clay-text);
+    }
+
     .composer-send:hover {
       background-color: var(--pd-color-graphite);
     }
 
     .composer-send:active {
-      transform: translateY(1px);
+      transform: scale(0.94);
     }
 
     /* Dark Colophon Band below fold */
@@ -745,24 +805,24 @@
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      top: 58px;
       left: 50%;
-      transform: translateX(-50%) translateY(12px);
+      transform: translateX(-50%) translateY(-8px) scale(0.97);
       background-color: var(--pd-color-ink);
       color: var(--pd-color-bg);
-      padding: 8px 16px;
+      padding: 6px 14px;
       border-radius: var(--pd-radius-sm);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 500;
       opacity: 0;
       pointer-events: none;
-      transition: opacity var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: opacity 200ms var(--pd-motion-ease), transform 240ms var(--pd-motion-spring);
       z-index: 40;
     }
 
     .toast.is-visible {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) translateY(0) scale(1);
     }
 
     @media (max-width: 940px) {
@@ -820,8 +880,10 @@
             <span class="rail-count" id="topicCounter">01 / 04</span>
           </div>
           <ul class="topic-list" id="topicList">
+            <li class="topic-indicator-layer topic-active-bg" id="topicActiveBg" aria-hidden="true"></li>
+            <li class="topic-indicator-layer topic-ink-bar" id="topicInkBar" aria-hidden="true"></li>
             <li>
-              <button type="button" class="topic-btn is-active" data-topic="0">
+              <button type="button" id="btn-topic-0" class="topic-btn is-active" data-topic="0">
                 <span class="topic-meta">
                   <span class="topic-dot-wrap"><span class="topic-dot" aria-hidden="true"></span>Draft 01</span>
                   <span>6 min</span>
@@ -831,7 +893,7 @@
               </button>
             </li>
             <li>
-              <button type="button" class="topic-btn" data-topic="1">
+              <button type="button" id="btn-topic-1" class="topic-btn" data-topic="1">
                 <span class="topic-meta">
                   <span class="topic-dot-wrap"><span class="topic-dot" aria-hidden="true"></span>Draft 02</span>
                   <span>4 min</span>
@@ -841,7 +903,7 @@
               </button>
             </li>
             <li>
-              <button type="button" class="topic-btn" data-topic="2">
+              <button type="button" id="btn-topic-2" class="topic-btn" data-topic="2">
                 <span class="topic-meta">
                   <span class="topic-dot-wrap"><span class="topic-dot" aria-hidden="true"></span>Draft 03</span>
                   <span>5 min</span>
@@ -851,7 +913,7 @@
               </button>
             </li>
             <li>
-              <button type="button" class="topic-btn" data-topic="3">
+              <button type="button" id="btn-topic-3" class="topic-btn" data-topic="3">
                 <span class="topic-meta">
                   <span class="topic-dot-wrap"><span class="topic-dot" aria-hidden="true"></span>Draft 04</span>
                   <span>3 min</span>
@@ -940,7 +1002,7 @@
             aria-label="Ask a follow-up question"
           >
           <span class="composer-mode">Draft mode</span>
-          <button type="submit" class="composer-send" aria-label="Send note">
+          <button type="submit" id="composerSendBtn" class="composer-send" aria-label="Send note">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M8 12.5v-9M4.5 7L8 3.5 11.5 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -1036,9 +1098,17 @@
         }
       ];
 
-      const isCapture = new URLSearchParams(location.search).get('capture') === '1';
       const root = document.documentElement;
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const EASE_SPRING = 'cubic-bezier(0.34, 1.18, 0.64, 1)';
+      const prefersReduced = () =>
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
       const els = {
+        topicList: document.getElementById('topicList'),
+        topicActiveBg: document.getElementById('topicActiveBg'),
+        topicInkBar: document.getElementById('topicInkBar'),
         topicBtns: [...document.querySelectorAll('.topic-btn')],
         topicCounter: document.getElementById('topicCounter'),
         statWords: document.getElementById('statWords'),
@@ -1048,6 +1118,8 @@
         sheetMeta: document.getElementById('sheetMeta'),
         sheetTitle: document.getElementById('sheetTitle'),
         sheetSubtitle: document.getElementById('sheetSubtitle'),
+        outlineCard: document.querySelector('.outline-card'),
+        noteProse: document.querySelector('.note-prose'),
         stepList: document.getElementById('stepList'),
         sheetProse: document.getElementById('sheetProse'),
         sheetPoints: document.getElementById('sheetPoints'),
@@ -1055,6 +1127,7 @@
         expandAllBtn: document.getElementById('expandAllBtn'),
         composerForm: document.getElementById('composerForm'),
         composerInput: document.getElementById('composerInput'),
+        composerMode: document.querySelector('.composer-mode'),
         copyBtn: document.getElementById('copyBtn'),
         newBtn: document.getElementById('newBtn'),
         navOutlineBtn: document.getElementById('navOutlineBtn'),
@@ -1062,9 +1135,12 @@
         toast: document.getElementById('toast')
       };
 
+      const EXAMPLE_PROMPT = 'Why not pure white paper?';
       let activeTopic = 0;
       let openSteps = new Set([0]);
       let toastTimer = null;
+      let promptRaf = 0;
+      let replyRaf = 0;
       const replies = new Map();
 
       function showToast(msg) {
@@ -1072,6 +1148,89 @@
         els.toast.classList.add('is-visible');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => els.toast.classList.remove('is-visible'), 1800);
+      }
+
+      function positionTopicIndicators() {
+        const activeBtn = els.topicBtns[activeTopic];
+        if (!activeBtn) return;
+        const li = activeBtn.parentElement;
+        const top = li.offsetTop;
+        const h = li.offsetHeight;
+        els.topicActiveBg.style.height = `${h}px`;
+        els.topicActiveBg.style.transform = `translate3d(0, ${top}px, 0)`;
+        els.topicInkBar.style.height = `${Math.max(24, h - 24)}px`;
+        els.topicInkBar.style.transform = `translate3d(0, ${top}px, 0)`;
+      }
+
+      function stopStreams() {
+        if (promptRaf) {
+          cancelAnimationFrame(promptRaf);
+          promptRaf = 0;
+        }
+        if (replyRaf) {
+          cancelAnimationFrame(replyRaf);
+          replyRaf = 0;
+        }
+      }
+
+      function animateSheetCrossSwitch() {
+        if (prefersReduced()) return;
+        [els.sheetTitle, els.sheetSubtitle, els.outlineCard, els.noteProse].forEach((el, i) => {
+          if (!el || typeof el.animate !== 'function') return;
+          el.getAnimations().forEach((a) => a.cancel());
+          el.animate(
+            [
+              { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+            ],
+            { duration: 300, delay: i * 40, easing: EASE_OUT, fill: 'both' }
+          );
+        });
+      }
+
+      function flipOutlineUpdate(mutateFn, newlyOpenedIndices = []) {
+        const movingNodes = [...els.stepList.querySelectorAll('.step-item'), els.noteProse, els.replyThread];
+        const firstRects = movingNodes.map((n) => n.getBoundingClientRect());
+        const beforeTop = movingNodes.map((n) => n.dataset.flipKey || '');
+
+        mutateFn();
+
+        if (prefersReduced()) return;
+
+        // Animate newly opened panels with clip-path + opacity (zero height layout transition!)
+        const items = [...els.stepList.querySelectorAll('.step-item')];
+        newlyOpenedIndices.forEach((idx, order) => {
+          const item = items[idx];
+          if (!item) return;
+          const panel = item.querySelector('.step-panel');
+          if (panel && typeof panel.animate === 'function') {
+            panel.animate(
+              [
+                { opacity: 0, transform: 'translate3d(0, -6px, 0)', clipPath: 'inset(0 0 100% 0)' },
+                { opacity: 1, transform: 'translate3d(0, 0, 0)', clipPath: 'inset(0 0 0% 0)' }
+              ],
+              { duration: 280, delay: order * 35, easing: EASE_OUT, fill: 'both' }
+            );
+          }
+        });
+
+        // WAAPI FLIP for prose & reply sections below the outline
+        [els.noteProse, els.replyThread].forEach((el) => {
+          const oldIdx = movingNodes.indexOf(el);
+          if (oldIdx < 0) return;
+          const first = firstRects[oldIdx];
+          const last = el.getBoundingClientRect();
+          const dy = first.top - last.top;
+          if (Math.abs(dy) < 1 || typeof el.animate !== 'function') return;
+          el.getAnimations().forEach((a) => a.cancel());
+          el.animate(
+            [
+              { transform: `translate3d(0, ${dy.toFixed(1)}px, 0)` },
+              { transform: 'translate3d(0, 0, 0)' }
+            ],
+            { duration: 300, easing: EASE_OUT }
+          );
+        });
       }
 
       function renderSteps(topic) {
@@ -1093,10 +1252,12 @@
             <div class="step-panel">${step.detail}</div>
           `;
           item.querySelector('.step-trigger').addEventListener('click', () => {
-            if (openSteps.has(idx)) openSteps.delete(idx);
-            else openSteps.add(idx);
-            renderSteps(topic);
-            syncExpandLabel(topic);
+            const willOpen = !openSteps.has(idx);
+            flipOutlineUpdate(() => {
+              if (willOpen) openSteps.add(idx);
+              else openSteps.delete(idx);
+              renderSteps(topic);
+            }, willOpen ? [idx] : []);
           });
           els.stepList.appendChild(item);
         });
@@ -1108,10 +1269,40 @@
         els.expandAllBtn.textContent = allOpen ? 'Collapse' : 'Expand all';
       }
 
-      function renderReplies() {
+      function streamReplyText(el, fullText) {
+        if (prefersReduced()) {
+          el.textContent = fullText;
+          return;
+        }
+        const textNode = document.createTextNode('');
+        const caret = document.createElement('span');
+        caret.className = 'stream-caret';
+        caret.setAttribute('aria-hidden', 'true');
+        el.textContent = '';
+        el.appendChild(textNode);
+        el.appendChild(caret);
+
+        const start = performance.now();
+        const duration = Math.min(900, Math.max(420, fullText.length * 10));
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / duration);
+          const count = Math.round(fullText.length * p);
+          textNode.nodeValue = fullText.slice(0, count);
+          if (p < 1) {
+            replyRaf = requestAnimationFrame(tick);
+          } else {
+            caret.remove();
+            replyRaf = 0;
+          }
+        };
+        replyRaf = requestAnimationFrame(tick);
+      }
+
+      function renderReplies(streamLatest = false) {
         const list = replies.get(activeTopic) || [];
         els.replyThread.innerHTML = '';
-        list.slice(-2).forEach((entry) => {
+        const slice = list.slice(-1);
+        slice.forEach((entry, i) => {
           const div = document.createElement('div');
           div.className = 'reply-entry';
           div.innerHTML = `
@@ -1119,15 +1310,31 @@
             <div class="reply-entry-a"></div>
           `;
           div.querySelector('.reply-entry-q').textContent = entry.q;
-          div.querySelector('.reply-entry-a').textContent = entry.a;
+          const ansEl = div.querySelector('.reply-entry-a');
           els.replyThread.appendChild(div);
+          if (streamLatest && i === slice.length - 1) {
+            if (!prefersReduced() && typeof div.animate === 'function') {
+              div.animate(
+                [
+                  { opacity: 0, transform: 'translate3d(0, 10px, 0) scale(0.985)' },
+                  { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+                ],
+                { duration: 280, easing: EASE_SPRING, fill: 'both' }
+              );
+            }
+            streamReplyText(ansEl, entry.a);
+          } else {
+            ansEl.textContent = entry.a;
+          }
         });
       }
 
-      function renderTopic(index, preserveSteps = false) {
+      function renderTopic(index, options = {}) {
+        const { preserveSteps = false, animate = false } = options;
         activeTopic = index;
         const topic = topics[index];
         els.topicBtns.forEach((btn, i) => btn.classList.toggle('is-active', i === index));
+        positionTopicIndicators();
         els.topicCounter.textContent = `0${index + 1} / 0${topics.length}`;
         els.statWords.textContent = topic.words;
         els.statSteps.textContent = `${topic.steps.length} steps`;
@@ -1144,159 +1351,126 @@
         `).join('');
         if (!preserveSteps) openSteps = new Set([0]);
         renderSteps(topic);
-        renderReplies();
+        renderReplies(false);
+        if (animate) animateSheetCrossSwitch();
+      }
+
+      function streamPromptIntoComposer(text) {
+        stopStreams();
+        els.composerForm.classList.add('is-focused');
+        els.composerMode.textContent = 'Drafting...';
+        if (prefersReduced()) {
+          els.composerInput.value = text;
+          els.composerMode.textContent = 'Ready';
+          return;
+        }
+        els.composerInput.value = '';
+        const start = performance.now();
+        const duration = 560;
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / duration);
+          els.composerInput.value = text.slice(0, Math.round(text.length * p));
+          if (p < 1) {
+            promptRaf = requestAnimationFrame(tick);
+          } else {
+            promptRaf = 0;
+            els.composerMode.textContent = 'Ready';
+          }
+        };
+        promptRaf = requestAnimationFrame(tick);
       }
 
       els.topicBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
+          stopStreams();
           const idx = Number(btn.dataset.topic);
-          renderTopic(idx);
-          root.style.setProperty('--spark-rotate', `${(idx * 45)}deg`);
+          els.composerForm.classList.remove('is-focused');
+          els.composerMode.textContent = 'Draft mode';
+          els.composerInput.value = '';
+          renderTopic(idx, { animate: true });
+          root.style.setProperty('--spark-rotate', `${idx * 45}deg`);
         });
       });
 
       els.expandAllBtn.addEventListener('click', () => {
         const topic = topics[activeTopic];
-        if (openSteps.size === topic.steps.length) openSteps = new Set([0]);
-        else openSteps = new Set(topic.steps.map((_, i) => i));
-        renderSteps(topic);
+        const expanding = openSteps.size !== topic.steps.length;
+        const newlyOpened = expanding
+          ? topic.steps.map((_, i) => i).filter((i) => !openSteps.has(i))
+          : [];
+        flipOutlineUpdate(() => {
+          openSteps = expanding ? new Set(topic.steps.map((_, i) => i)) : new Set([0]);
+          renderSteps(topic);
+        }, newlyOpened);
+        root.style.setProperty('--spark-rotate', `${activeTopic * 45 + (expanding ? 22 : 0)}deg`);
       });
 
       els.composerInput.addEventListener('focus', () => els.composerForm.classList.add('is-focused'));
-      els.composerInput.addEventListener('blur', () => els.composerForm.classList.remove('is-focused'));
+      els.composerInput.addEventListener('blur', () => {
+        if (!els.composerInput.value.trim()) els.composerForm.classList.remove('is-focused');
+      });
 
       els.composerForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const q = els.composerInput.value.trim();
-        if (!q) return;
+        stopStreams();
+        const q = els.composerInput.value.trim() || EXAMPLE_PROMPT;
         const list = replies.get(activeTopic) || [];
         list.push({ q, a: topics[activeTopic].replyFallback });
         replies.set(activeTopic, list);
         els.composerInput.value = '';
-        renderReplies();
+        els.composerMode.textContent = 'Streamed';
+        renderReplies(true);
         showToast('Note appended to sheet');
       });
 
       els.copyBtn.addEventListener('click', () => showToast('Notebook excerpt copied'));
+
       els.newBtn.addEventListener('click', () => {
-        els.composerInput.focus();
-        showToast('Ready for a new thought');
+        streamPromptIntoComposer(EXAMPLE_PROMPT);
+        showToast('Draft prompt ready');
       });
+
       els.navOutlineBtn.addEventListener('click', () => {
-        openSteps = new Set(topics[activeTopic].steps.map((_, i) => i));
-        renderSteps(topics[activeTopic]);
+        const topic = topics[activeTopic];
+        const newlyOpened = topic.steps.map((_, i) => i).filter((i) => !openSteps.has(i));
+        flipOutlineUpdate(() => {
+          openSteps = new Set(topic.steps.map((_, i) => i));
+          renderSteps(topic);
+        }, newlyOpened);
       });
+
       els.navResetBtn.addEventListener('click', () => {
+        stopStreams();
         replies.clear();
-        renderTopic(0);
+        els.composerInput.value = '';
+        els.composerForm.classList.remove('is-focused');
+        els.composerMode.textContent = 'Draft mode';
+        renderTopic(0, { animate: true });
         root.style.setProperty('--spark-rotate', '0deg');
       });
 
-      const clamp01 = (v) => Math.max(0, Math.min(1, v));
-      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
-      const easeInOutCubic = (t) => {
-        const x = clamp01(t);
-        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-      };
-
-      function seek(ms) {
-        const t = ((ms % 7000) + 7000) % 7000;
-        let idx = 0;
-        let rotate = 0;
-        let opacity = 1;
-        let shift = 0;
-        let steps = new Set([0]);
-        let showReply = false;
-        let focused = false;
-
-        if (t < 1300) {
-          idx = 0;
-          rotate = 0;
-          steps = new Set([0]);
-        } else if (t < 3000) {
-          const p = easeOutCubic((t - 1300) / 900);
-          idx = 0;
-          rotate = 45 * p;
-          steps = p > 0.35 ? new Set([0, 1]) : new Set([0]);
-        } else if (t < 5200) {
-          const local = t - 3000;
-          if (local < 260) {
-            const p = easeInOutCubic(local / 260);
-            idx = 0;
-            rotate = 45;
-            opacity = 1 - p;
-            shift = -10 * p;
-            steps = new Set([0, 1]);
-          } else if (local < 620) {
-            const p = easeOutCubic((local - 260) / 360);
-            idx = 1;
-            rotate = 45 + 45 * p;
-            opacity = p;
-            shift = 10 * (1 - p);
-            steps = new Set([0]);
-          } else {
-            idx = 1;
-            rotate = 90;
-            opacity = 1;
-            shift = 0;
-            steps = local > 1050 ? new Set([0, 2]) : new Set([0]);
-            if (local > 1350) {
-              focused = true;
-              showReply = true;
-            }
-          }
-        } else {
-          const local = t - 5200;
-          if (local < 900) {
-            idx = 1;
-            rotate = 90;
-            steps = new Set([0, 2]);
-            showReply = true;
-            focused = true;
-          } else if (local < 1200) {
-            const p = easeInOutCubic((local - 900) / 300);
-            idx = 1;
-            rotate = 90 * (1 - p);
-            opacity = 1 - p;
-            shift = -8 * p;
-            steps = new Set([0, 2]);
-            showReply = true;
-          } else {
-            const p = easeOutCubic((local - 1200) / 600);
-            idx = 0;
-            rotate = 0;
-            opacity = p;
-            shift = 8 * (1 - p);
-            steps = new Set([0]);
-          }
-        }
-
-        if (showReply) {
-          replies.set(1, [{ q: 'Why not pure white?', a: topics[1].replyFallback }]);
-        } else {
-          replies.delete(1);
-        }
-
-        openSteps = steps;
-        renderTopic(idx, true);
-        els.composerForm.classList.toggle('is-focused', focused);
-        els.composerInput.value = focused ? 'Why not pure white?' : '';
-        root.style.setProperty('--spark-rotate', `${rotate.toFixed(2)}deg`);
-        root.style.setProperty('--sheet-opacity', opacity.toFixed(4));
-        root.style.setProperty('--sheet-shift', `${shift.toFixed(2)}px`);
-      }
+      window.addEventListener('resize', positionTopicIndicators);
 
       renderTopic(0);
+      requestAnimationFrame(positionTopicIndicators);
 
-      if (isCapture) {
-        document.body.classList.add('capture-mode');
-        seek(0);
-      }
-
-      window.__demoCapture = {
-        durationMs: 7000,
-        fps: 24,
-        seek
+      // 30fps live-interaction director script (first moveTo at 140ms)
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 8000,
+        cursorStart: { x: 420, y: 180 },
+        steps: [
+          { at: 140, moveTo: '#expandAllBtn', duration: 300 },
+          { at: 480, click: '#expandAllBtn', pressMs: 85 },
+          { at: 1620, moveTo: '#btn-topic-1', duration: 360 },
+          { at: 2020, click: '#btn-topic-1', pressMs: 85 },
+          { at: 3260, moveTo: '#newBtn', duration: 360 },
+          { at: 3660, click: '#newBtn', pressMs: 85 },
+          { at: 4540, moveTo: '#composerSendBtn', duration: 300 },
+          { at: 4880, click: '#composerSendBtn', pressMs: 85 },
+          { at: 6520, moveTo: '#navResetBtn', duration: 340 },
+          { at: 6900, click: '#navResetBtn', pressMs: 85 }
+        ]
       };
     })();
   </script>

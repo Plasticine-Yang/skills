@@ -40,11 +40,7 @@
       --pd-motion-base: 240ms;
       --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-      --stroke-offset: 0;
-      --detail-opacity: 1;
-      --detail-shift: 0px;
-      --spark-opacity: 1;
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
     }
 
     *, *::before, *::after {
@@ -67,13 +63,6 @@
       color: var(--pd-color-ink);
       overflow-x: hidden;
       min-height: 100vh;
-    }
-
-    body.capture-mode *,
-    body.capture-mode *::before,
-    body.capture-mode *::after {
-      transition: none !important;
-      animation: none !important;
     }
 
     button {
@@ -176,7 +165,7 @@
     }
 
     .pill-btn:active {
-      transform: translateY(1px);
+      transform: scale(0.97);
     }
 
     .pill-teal {
@@ -312,30 +301,53 @@
     }
 
     .filter-group {
-      display: flex;
+      position: relative;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+    }
+
+    /* Compositor-friendly sliding pill using clip-path round() for crisp pill caps at any width */
+    .chip-thumb {
+      position: absolute;
+      inset: 4px;
+      background-color: var(--pd-color-accent);
+      border-radius: var(--pd-radius-full);
+      pointer-events: none;
+      z-index: 0;
+      clip-path: inset(0 100% 0 0 round 9999px);
+      transition: clip-path 320ms var(--pd-motion-ease);
     }
 
     .chip {
+      position: relative;
+      z-index: 1;
       border-radius: var(--pd-radius-full);
-      border: 1px solid var(--pd-color-border);
-      background-color: var(--pd-color-surface);
+      border: 1px solid transparent;
+      background-color: transparent;
       color: var(--pd-color-charcoal-navy);
-      padding: 6px 14px;
+      padding: 5px 14px;
       font-size: 13px;
       font-weight: 500;
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), color var(--pd-motion-fast) var(--pd-motion-ease), border-color var(--pd-motion-fast) var(--pd-motion-ease);
+      white-space: nowrap;
+      transition: color 220ms var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
-    .chip:hover {
-      border-color: var(--pd-color-accent);
+    @media (hover: hover) and (pointer: fine) {
+      .chip:not(.is-active):hover {
+        color: var(--pd-color-accent);
+      }
+    }
+
+    .chip:active {
+      transform: scale(0.96);
     }
 
     .chip.is-active {
-      background-color: var(--pd-color-accent);
-      border-color: var(--pd-color-accent);
       color: var(--pd-color-accent-ink);
     }
 
@@ -374,9 +386,15 @@
       background-color: var(--pd-color-surface-recessed);
     }
 
-    .note-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--pd-color-border-strong);
+    @media (hover: hover) and (pointer: fine) {
+      .note-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--pd-color-border-strong);
+      }
+    }
+
+    .note-card:active {
+      transform: scale(0.98);
     }
 
     .note-card.is-selected {
@@ -469,12 +487,10 @@
     }
 
     .detail-inner {
-      opacity: var(--detail-opacity);
-      transform: translateY(var(--detail-shift));
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease), transform var(--pd-motion-base) var(--pd-motion-ease);
       display: flex;
       flex-direction: column;
       gap: 10px;
+      will-change: transform, opacity;
     }
 
     .sketch-window {
@@ -517,14 +533,18 @@
     }
 
     .underline-draw {
-      stroke-dasharray: 220;
-      stroke-dashoffset: var(--stroke-offset);
-      transition: stroke-dashoffset var(--pd-motion-base) var(--pd-motion-ease);
+      stroke-dasharray: 124;
+      stroke-dashoffset: 0;
+    }
+
+    .doodle-loop {
+      stroke-dasharray: 180;
+      stroke-dashoffset: 0;
     }
 
     .doodle-spark {
-      opacity: var(--spark-opacity);
-      transition: opacity var(--pd-motion-fast) var(--pd-motion-ease);
+      transform-box: fill-box;
+      transform-origin: center;
     }
 
     .detail-meta-row {
@@ -592,7 +612,7 @@
       position: fixed;
       bottom: 20px;
       left: 50%;
-      transform: translateX(-50%) translateY(12px);
+      transform: translateX(-50%) translateY(14px) scale(0.96);
       background-color: var(--pd-color-navy);
       color: var(--pd-color-accent-ink);
       padding: 8px 16px;
@@ -601,13 +621,13 @@
       font-weight: 500;
       opacity: 0;
       pointer-events: none;
-      transition: opacity var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: opacity 200ms var(--pd-motion-ease), transform 280ms var(--pd-motion-spring);
       z-index: 40;
     }
 
     .toast.is-visible {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) translateY(0) scale(1);
     }
 
     @media (max-width: 960px) {
@@ -685,11 +705,12 @@
       </section>
 
       <section class="filter-bar" aria-label="Cohort filters">
-        <div class="filter-group" role="tablist" aria-label="Participant cohorts">
-          <button type="button" class="chip is-active" data-filter="all">All Participants</button>
-          <button type="button" class="chip" data-filter="buyers">First-time Buyers</button>
-          <button type="button" class="chip" data-filter="admins">Team Admins</button>
-          <button type="button" class="chip" data-filter="readers">Daily Readers</button>
+        <div class="filter-group" id="filterGroup" role="tablist" aria-label="Participant cohorts">
+          <span class="chip-thumb" id="chipThumb" aria-hidden="true"></span>
+          <button type="button" id="chip-all" class="chip is-active" data-filter="all">All Participants</button>
+          <button type="button" id="chip-buyers" class="chip" data-filter="buyers">First-time Buyers</button>
+          <button type="button" id="chip-admins" class="chip" data-filter="admins">Team Admins</button>
+          <button type="button" id="chip-readers" class="chip" data-filter="readers">Daily Readers</button>
         </div>
         <button type="button" class="pill-btn pill-navy" id="compareBtn" style="height: 32px; font-size: 12.5px; padding: 0 15px;">Compare Themes</button>
       </section>
@@ -721,9 +742,10 @@
                 <path d="M142 54l-12 6 12 6" fill="var(--pd-color-surface-raised)" stroke="var(--pd-color-illus-ink)" stroke-width="1.6" stroke-linejoin="round"/>
                 <path d="M162 42h132M162 56h104M162 70h78" stroke="var(--pd-color-charcoal-navy)" stroke-width="1.6" stroke-linecap="round"/>
                 <path class="underline-draw" d="M160 61h116" stroke="var(--pd-color-rose)" stroke-width="7" stroke-linecap="round" opacity="0.82"/>
-                <!-- Sticky tab card -->
+                <!-- Sticky tab card + hand-drawn loop -->
                 <path d="M356 40h76M356 54h54" stroke="var(--pd-color-illus-ink)" stroke-width="1.6" stroke-linecap="round"/>
                 <rect x="352" y="13" width="44" height="12" rx="6" fill="var(--pd-color-rose)" stroke="var(--pd-color-illus-ink)" stroke-width="1.3"/>
+                <path class="doodle-loop" d="M348 39c16-6 66-7 88-1 8 2 6 19-6 21-24 4-68 4-84-2-9-3-7-15 2-18z" stroke="var(--pd-color-accent)" stroke-width="1.7" stroke-linecap="round" fill="none" opacity="0.72"/>
                 <!-- Floating doodle sparkles -->
                 <g class="doodle-spark" stroke="var(--pd-color-accent)" stroke-width="1.6" stroke-linecap="round">
                   <path d="M324 88v10M319 93h10"/>
@@ -834,11 +856,21 @@
         }
       ];
 
-      const isCapture = new URLSearchParams(location.search).get('capture') === '1';
-      const root = document.documentElement;
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const EASE_SPRING = 'cubic-bezier(0.34, 1.18, 0.64, 1)';
+      const prefersReduced = () =>
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
       const els = {
         notesGrid: document.getElementById('notesGrid'),
+        filterGroup: document.getElementById('filterGroup'),
+        chipThumb: document.getElementById('chipThumb'),
         chips: [...document.querySelectorAll('.chip')],
+        detailInner: document.getElementById('detailInner'),
+        underlineDraw: document.querySelector('.underline-draw'),
+        doodleLoop: document.querySelector('.doodle-loop'),
+        doodleSparks: [...document.querySelectorAll('.doodle-spark')],
         sketchTitle: document.getElementById('sketchTitle'),
         detailId: document.getElementById('detailId'),
         detailTag: document.getElementById('detailTag'),
@@ -859,6 +891,35 @@
       const pinnedIds = new Set(['P-04']);
       let toastTimer = null;
 
+      // Create persistent DOM card nodes so WAAPI FLIP reorder is seamless
+      const cardNodes = new Map();
+      notes.forEach((n, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `note-card-${n.id}`;
+        btn.className = `note-card ${n.surfaceClass}`;
+        btn.innerHTML = `
+          <div>
+            <div class="note-card-top">
+              <span class="note-id"><span class="note-dot ${n.dotClass}" aria-hidden="true"></span><span>${n.id}</span></span>
+              <span class="note-tag ${n.tagClass}">${n.tag}</span>
+            </div>
+            <p class="note-quote" style="margin-top: 12px;">${n.shortQuote}</p>
+          </div>
+          <div class="note-foot">
+            <span>${n.cohortLabel}</span>
+            <span class="card-status">${pinnedIds.has(n.id) ? 'Pinned' : n.time}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          activeIndex = idx;
+          updateCardsAndFlip(false);
+          renderDetail(true);
+        });
+        cardNodes.set(n.id, btn);
+        els.notesGrid.appendChild(btn);
+      });
+
       function showToast(msg) {
         els.toast.textContent = msg;
         els.toast.classList.add('is-visible');
@@ -866,35 +927,115 @@
         toastTimer = setTimeout(() => els.toast.classList.remove('is-visible'), 1800);
       }
 
-      function renderCards() {
-        els.notesGrid.innerHTML = '';
-        notes.forEach((n, idx) => {
-          const matches = activeFilter === 'all' || n.cohort === activeFilter;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `note-card ${n.surfaceClass}${idx === activeIndex ? ' is-selected' : ''}${!matches ? ' is-dimmed' : ''}`;
-          btn.innerHTML = `
-            <div>
-              <div class="note-card-top">
-                <span class="note-id"><span class="note-dot ${n.dotClass}" aria-hidden="true"></span><span>${n.id}</span></span>
-                <span class="note-tag ${n.tagClass}">${n.tag}</span>
-              </div>
-              <p class="note-quote" style="margin-top: 12px;">${n.shortQuote}</p>
-            </div>
-            <div class="note-foot">
-              <span>${n.cohortLabel}</span>
-              <span>${pinnedIds.has(n.id) ? 'Pinned' : n.time}</span>
-            </div>
-          `;
-          btn.addEventListener('click', () => {
-            activeIndex = idx;
-            renderAll();
+      function positionChipThumb() {
+        const activeChip = els.chips.find((c) => c.dataset.filter === activeFilter);
+        if (!activeChip) return;
+        const gRect = els.filterGroup.getBoundingClientRect();
+        const cRect = activeChip.getBoundingClientRect();
+        const left = Math.max(0, cRect.left - gRect.left - 4);
+        const right = Math.max(0, gRect.right - cRect.right - 4);
+        els.chipThumb.style.clipPath = `inset(0 ${right.toFixed(1)}px 0 ${left.toFixed(1)}px round 9999px)`;
+      }
+
+      function getOrderedNotes() {
+        return notes
+          .map((n, idx) => ({ n, idx }))
+          .sort((a, b) => {
+            const aMatch = activeFilter === 'all' || a.n.cohort === activeFilter ? 1 : 0;
+            const bMatch = activeFilter === 'all' || b.n.cohort === activeFilter ? 1 : 0;
+            if (aMatch !== bMatch) return bMatch - aMatch;
+            const aPin = pinnedIds.has(a.n.id) ? 1 : 0;
+            const bPin = pinnedIds.has(b.n.id) ? 1 : 0;
+            if (activeFilter === 'all' && aPin !== bPin) return bPin - aPin;
+            return a.idx - b.idx;
           });
-          els.notesGrid.appendChild(btn);
+      }
+
+      function updateCardsAndFlip(shouldFlip = true, popId = null) {
+        // First
+        const firstRects = new Map();
+        if (shouldFlip && !prefersReduced()) {
+          cardNodes.forEach((node, id) => {
+            node.getAnimations().forEach((a) => a.cancel());
+            firstRects.set(id, node.getBoundingClientRect());
+          });
+        }
+
+        // Mutate DOM order + state classes
+        const ordered = getOrderedNotes();
+        ordered.forEach(({ n, idx }) => {
+          const node = cardNodes.get(n.id);
+          const matches = activeFilter === 'all' || n.cohort === activeFilter;
+          node.classList.toggle('is-selected', idx === activeIndex);
+          node.classList.toggle('is-dimmed', !matches);
+          node.querySelector('.card-status').textContent = pinnedIds.has(n.id) ? 'Pinned' : n.time;
+          els.notesGrid.appendChild(node);
+        });
+
+        // Last → Invert → Play (WAAPI FLIP)
+        if (shouldFlip && !prefersReduced()) {
+          cardNodes.forEach((node, id) => {
+            const first = firstRects.get(id);
+            const last = node.getBoundingClientRect();
+            if (!first || !last.width) return;
+            const dx = first.left - last.left;
+            const dy = first.top - last.top;
+            if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
+              if (id === popId && typeof node.animate === 'function') {
+                node.animate(
+                  [{ transform: 'scale(1)' }, { transform: 'scale(1.035)', offset: 0.4 }, { transform: 'scale(1)' }],
+                  { duration: 320, easing: EASE_SPRING }
+                );
+              }
+              return;
+            }
+            if (typeof node.animate === 'function') {
+              const frames = id === popId
+                ? [
+                    { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.04)` },
+                    { transform: 'translate3d(0, 0, 0) scale(1)' }
+                  ]
+                : [
+                    { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)` },
+                    { transform: 'translate3d(0, 0, 0)' }
+                  ];
+              node.animate(frames, {
+                duration: 420,
+                easing: id === popId ? EASE_SPRING : EASE_OUT
+              });
+            }
+          });
+        }
+      }
+
+      function replayAnnotationStrokes() {
+        if (prefersReduced()) return;
+        const drawEl = (el, fallbackLen, delay) => {
+          if (!el || typeof el.animate !== 'function') return;
+          const len = typeof el.getTotalLength === 'function' ? Math.ceil(el.getTotalLength()) : fallbackLen;
+          el.style.strokeDasharray = `${len}`;
+          el.getAnimations().forEach((a) => a.cancel());
+          el.animate(
+            [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+            { duration: 520, delay, easing: EASE_OUT, fill: 'both' }
+          );
+        };
+        drawEl(els.underlineDraw, 124, 60);
+        drawEl(els.doodleLoop, 200, 170);
+        els.doodleSparks.forEach((sp, i) => {
+          if (typeof sp.animate !== 'function') return;
+          sp.getAnimations().forEach((a) => a.cancel());
+          sp.animate(
+            [
+              { opacity: 0, transform: 'scale(0.55) rotate(-18deg)' },
+              { opacity: 1, transform: 'scale(1) rotate(0deg)' }
+            ],
+            { duration: 360, delay: 180 + i * 70, easing: EASE_SPRING, fill: 'both' }
+          );
         });
       }
 
-      function renderDetail() {
+      function renderDetail(animate = false) {
         const n = notes[activeIndex];
         els.sketchTitle.textContent = n.sketchFile;
         els.detailId.innerHTML = `<span class="note-dot ${n.dotClass}" aria-hidden="true"></span><span>${n.id} &middot; ${n.cohortLabel}</span>`;
@@ -906,12 +1047,28 @@
         els.pinBtn.textContent = isPinned ? 'Pinned' : 'Pin Insight';
         els.statPinned.textContent = String(pinnedIds.size).padStart(2, '0');
         els.pinStatus.textContent = `${pinnedIds.size} insight${pinnedIds.size === 1 ? '' : 's'} pinned to brief`;
+
+        if (animate && !prefersReduced()) {
+          if (typeof els.detailInner.animate === 'function') {
+            els.detailInner.getAnimations().forEach((a) => a.cancel());
+            els.detailInner.animate(
+              [
+                { opacity: 0.25, transform: 'translate3d(0, 10px, 0)' },
+                { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+              ],
+              { duration: 300, easing: EASE_OUT }
+            );
+          }
+          replayAnnotationStrokes();
+        }
       }
 
-      function renderAll() {
+      function renderAll(options = {}) {
+        const { flip = false, animateDetail = false, popId = null } = options;
         els.chips.forEach((c) => c.classList.toggle('is-active', c.dataset.filter === activeFilter));
-        renderCards();
-        renderDetail();
+        positionChipThumb();
+        updateCardsAndFlip(flip, popId);
+        renderDetail(animateDetail);
       }
 
       els.chips.forEach((chip) => {
@@ -919,123 +1076,64 @@
           activeFilter = chip.dataset.filter;
           const firstMatch = notes.findIndex((n) => activeFilter === 'all' || n.cohort === activeFilter);
           if (firstMatch >= 0) activeIndex = firstMatch;
-          renderAll();
+          renderAll({ flip: true, animateDetail: true });
         });
       });
 
       els.pinBtn.addEventListener('click', () => {
         const id = notes[activeIndex].id;
-        if (pinnedIds.has(id)) {
-          pinnedIds.delete(id);
-          showToast(`Removed ${id} from brief`);
-        } else {
+        const pinning = !pinnedIds.has(id);
+        if (pinning) {
           pinnedIds.add(id);
           showToast(`Pinned ${id} to brief`);
+        } else {
+          pinnedIds.delete(id);
+          showToast(`Removed ${id} from brief`);
         }
-        renderAll();
+        renderAll({ flip: true, animateDetail: false, popId: id });
+        if (!prefersReduced()) {
+          els.pinBtn.animate(
+            [{ transform: 'scale(0.92)' }, { transform: 'scale(1.06)', offset: 0.5 }, { transform: 'scale(1)' }],
+            { duration: 280, easing: EASE_SPRING }
+          );
+          els.statPinned.animate(
+            [{ transform: 'scale(1)' }, { transform: 'scale(1.22)', offset: 0.4 }, { transform: 'scale(1)' }],
+            { duration: 280, easing: EASE_SPRING }
+          );
+        }
       });
 
       els.nextNoteBtn.addEventListener('click', () => {
         activeIndex = (activeIndex + 1) % notes.length;
-        renderAll();
+        updateCardsAndFlip(false);
+        renderDetail(true);
       });
 
       els.compareBtn.addEventListener('click', () => showToast('Comparing 4 cohort themes'));
       els.exportBtn.addEventListener('click', () => showToast('Study brief exported'));
       els.newStudyBtn.addEventListener('click', () => showToast('New study template ready'));
+      window.addEventListener('resize', positionChipThumb);
 
-      const clamp01 = (v) => Math.max(0, Math.min(1, v));
-      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
-      const easeInOutCubic = (t) => {
-        const x = clamp01(t);
-        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-      };
+      renderAll({ flip: false, animateDetail: false });
+      requestAnimationFrame(positionChipThumb);
 
-      function seek(ms) {
-        const t = ((ms % 7000) + 7000) % 7000;
-        let filter = 'all';
-        let idx = 0;
-        let strokeOffset = 0;
-        let opacity = 1;
-        let shift = 0;
-        let sparkOpacity = 1;
-        pinnedIds.clear();
-        pinnedIds.add('P-04');
-
-        if (t < 1300) {
-          filter = 'all';
-          idx = 0;
-          strokeOffset = 0;
-          sparkOpacity = 1;
-        } else if (t < 2900) {
-          const p = easeOutCubic((t - 1300) / 900);
-          filter = 'all';
-          idx = 0;
-          strokeOffset = 220 * (1 - p);
-          sparkOpacity = 0.4 + 0.6 * p;
-        } else if (t < 5200) {
-          const local = t - 2900;
-          filter = 'admins';
-          if (local < 260) {
-            const p = easeInOutCubic(local / 260);
-            idx = 0;
-            opacity = 1 - p;
-            shift = -10 * p;
-            strokeOffset = 0;
-          } else if (local < 680) {
-            const p = easeOutCubic((local - 260) / 420);
-            idx = 1;
-            opacity = p;
-            shift = 10 * (1 - p);
-            strokeOffset = 220 * (1 - p);
-          } else {
-            idx = 1;
-            opacity = 1;
-            shift = 0;
-            strokeOffset = 0;
-            if (local > 1100) pinnedIds.add('P-11');
-          }
-        } else {
-          const local = t - 5200;
-          if (local < 850) {
-            filter = 'admins';
-            idx = 1;
-            pinnedIds.add('P-11');
-          } else if (local < 1200) {
-            const p = easeInOutCubic((local - 850) / 350);
-            filter = 'admins';
-            idx = 1;
-            opacity = 1 - p;
-            shift = -8 * p;
-          } else {
-            const p = easeOutCubic((local - 1200) / 600);
-            filter = 'all';
-            idx = 0;
-            opacity = p;
-            shift = 8 * (1 - p);
-          }
-        }
-
-        activeFilter = filter;
-        activeIndex = idx;
-        renderAll();
-        root.style.setProperty('--stroke-offset', strokeOffset.toFixed(1));
-        root.style.setProperty('--detail-opacity', opacity.toFixed(4));
-        root.style.setProperty('--detail-shift', `${shift.toFixed(2)}px`);
-        root.style.setProperty('--spark-opacity', sparkOpacity.toFixed(3));
-      }
-
-      renderAll();
-
-      if (isCapture) {
-        document.body.classList.add('capture-mode');
-        seek(0);
-      }
-
-      window.__demoCapture = {
-        durationMs: 7000,
-        fps: 24,
-        seek
+      // 30fps live-interaction director script (first moveTo at 140ms)
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 7900,
+        cursorStart: { x: 260, y: 210 },
+        steps: [
+          { at: 140, moveTo: '#chip-admins', duration: 300 },
+          { at: 480, click: '#chip-admins', pressMs: 85 },
+          { at: 1920, moveTo: '#note-card-P-23', duration: 380 },
+          { at: 2340, click: '#note-card-P-23', pressMs: 85 },
+          { at: 3680, moveTo: '#pinBtn', duration: 380 },
+          { at: 4100, click: '#pinBtn', pressMs: 85 },
+          { at: 5400, moveTo: '#pinBtn', duration: 220 },
+          { at: 5660, click: '#pinBtn', pressMs: 80 },
+          { at: 6160, moveTo: '#chip-all', duration: 340 },
+          { at: 6540, click: '#chip-all', pressMs: 85 }
+        ]
       };
     })();
   </script>

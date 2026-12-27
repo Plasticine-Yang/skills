@@ -37,13 +37,12 @@
       --pd-motion-base: 240ms;
       --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
 
-      /* Runtime animated parameters driven by CSS transitions or capture seek(ms) */
+      /* Runtime animated parameters */
       --hl-progress: 0;
       --drawer-progress: 0;
-      --content-shift: 0px;
-      --content-opacity: 1;
-      --plate-shift: 0px;
+      --ch-idx: 0;
     }
 
     *, *::before, *::after {
@@ -67,13 +66,6 @@
       color: var(--pd-color-ink);
       overflow-x: hidden;
       min-height: 100vh;
-    }
-
-    body.capture-mode *,
-    body.capture-mode *::before,
-    body.capture-mode *::after {
-      transition: none !important;
-      animation: none !important;
     }
 
     a {
@@ -201,7 +193,7 @@
     }
 
     .btn:active {
-      transform: translateY(1px);
+      transform: scale(0.97);
     }
 
     .btn-primary {
@@ -302,10 +294,7 @@
     }
 
     .poster-stage {
-      opacity: var(--content-opacity);
-      transform: translate3d(0, var(--content-shift), 0);
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
-                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      will-change: transform, opacity;
     }
 
     .hero-title {
@@ -416,17 +405,47 @@
     }
 
     .index-list {
+      position: relative;
       list-style: none;
       margin: 0;
       padding: 0;
       flex: 1;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+    }
+
+    /* Shared sliding active background + yellow proof rail */
+    .index-active-bg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 25%;
+      background-color: var(--pd-color-surface-recessed);
+      pointer-events: none;
+      z-index: 0;
+      transform: translate3d(0, calc(var(--ch-idx) * 100%), 0);
+      transition: transform 360ms var(--pd-motion-ease);
+    }
+
+    .index-active-rail {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 25%;
+      background-color: var(--pd-color-highlight);
+      border-right: 1px solid var(--pd-color-ink);
+      pointer-events: none;
+      z-index: 2;
+      transform: translate3d(0, calc(var(--ch-idx) * 100%), 0);
+      transition: transform 380ms var(--pd-motion-spring);
     }
 
     .index-item {
+      position: relative;
+      z-index: 1;
       border-bottom: 1px solid var(--pd-color-border);
-      flex: 1;
       display: flex;
     }
 
@@ -438,22 +457,29 @@
       width: 100%;
       background-color: transparent;
       border: none;
-      padding: 10px 15px;
+      padding: 10px 15px 10px 18px;
       text-align: left;
       display: grid;
       grid-template-columns: 34px 1fr auto;
       gap: 10px;
       align-items: center;
       color: var(--pd-color-ink);
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
-    .index-btn:hover {
-      background-color: var(--pd-color-bg);
+    @media (hover: hover) and (pointer: fine) {
+      .index-btn:hover {
+        background-color: oklch(0.955 0.006 106.4 / 0.55);
+      }
+    }
+
+    .index-btn:active {
+      transform: scale(0.985);
     }
 
     .index-btn.is-active {
-      background-color: var(--pd-color-surface-recessed);
+      background-color: transparent;
     }
 
     .index-num {
@@ -612,7 +638,6 @@
       line-height: 1;
       color: var(--pd-color-ink);
       letter-spacing: -0.05em;
-      transform: translate3d(0, var(--plate-shift), 0);
     }
 
     .reg-line-h,
@@ -947,12 +972,14 @@
       transform: translate3d(calc((1 - var(--drawer-progress)) * 112%), 0, 0);
       opacity: calc(0.15 + 0.85 * var(--drawer-progress));
       pointer-events: none;
-      transition: transform var(--pd-motion-base) var(--pd-motion-ease),
-                  opacity var(--pd-motion-base) var(--pd-motion-ease);
+      transition: transform 220ms var(--pd-motion-ease),
+                  opacity 200ms var(--pd-motion-ease);
     }
 
     .note-drawer.is-open {
       pointer-events: auto;
+      transition: transform 340ms var(--pd-motion-ease),
+                  opacity 260ms var(--pd-motion-ease);
     }
 
     .drawer-head {
@@ -1177,8 +1204,10 @@
             <span id="indexCount">01 &mdash; 04</span>
           </div>
           <ul class="index-list" id="chapterList">
+            <li class="index-active-bg" aria-hidden="true"></li>
+            <li class="index-active-rail" aria-hidden="true"></li>
             <li class="index-item">
-              <button type="button" class="index-btn is-active" data-chapter="0">
+              <button type="button" id="btn-chapter-0" class="index-btn is-active" data-chapter="0">
                 <span class="index-num"><span class="index-indicator" aria-hidden="true"></span>01</span>
                 <span class="index-copy">
                   <span class="index-title">Quiet Grids</span>
@@ -1188,7 +1217,7 @@
               </button>
             </li>
             <li class="index-item">
-              <button type="button" class="index-btn" data-chapter="1">
+              <button type="button" id="btn-chapter-1" class="index-btn" data-chapter="1">
                 <span class="index-num"><span class="index-indicator" aria-hidden="true"></span>02</span>
                 <span class="index-copy">
                   <span class="index-title">Paper Luminance</span>
@@ -1198,7 +1227,7 @@
               </button>
             </li>
             <li class="index-item">
-              <button type="button" class="index-btn" data-chapter="2">
+              <button type="button" id="btn-chapter-2" class="index-btn" data-chapter="2">
                 <span class="index-num"><span class="index-indicator" aria-hidden="true"></span>03</span>
                 <span class="index-copy">
                   <span class="index-title">Mono Marginalia</span>
@@ -1208,7 +1237,7 @@
               </button>
             </li>
             <li class="index-item">
-              <button type="button" class="index-btn" data-chapter="3">
+              <button type="button" id="btn-chapter-3" class="index-btn" data-chapter="3">
                 <span class="index-num"><span class="index-indicator" aria-hidden="true"></span>04</span>
                 <span class="index-copy">
                   <span class="index-title">One Marker Rule</span>
@@ -1515,8 +1544,10 @@
       ];
 
       const root = document.documentElement;
-      const params = new URLSearchParams(window.location.search);
-      const isCapture = params.get('capture') === '1';
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const prefersReduced = () =>
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       const els = {
         eyebrow: document.getElementById('chapterEyebrow'),
@@ -1550,11 +1581,80 @@
       let highlightOn = false;
       let noteOpen = false;
 
-      function renderChapter(idx) {
+      function animatePosterStagger() {
+        if (prefersReduced()) return;
+        const accentBars = els.posterStage.querySelector('.accent-bars');
+        [els.title, accentBars, els.deck].forEach((el, i) => {
+          if (!el || typeof el.animate !== 'function') return;
+          el.getAnimations().forEach((a) => a.cancel());
+          el.animate(
+            [
+              { opacity: 0, transform: 'translate3d(0, 14px, 0)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+            ],
+            {
+              duration: 360,
+              delay: i * 48,
+              easing: EASE_OUT,
+              fill: 'both'
+            }
+          );
+        });
+      }
+
+      function animateActivePlate(plateIdx) {
+        if (prefersReduced()) return;
+        const card = els.plateCards[plateIdx];
+        if (!card) return;
+        const art = card.querySelector('.plate-art');
+        if (art && typeof art.animate === 'function') {
+          art.getAnimations().forEach((a) => a.cancel());
+          art.animate(
+            [
+              { opacity: 0.72, transform: 'translate3d(0, 6px, 0) scale(0.985)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+            ],
+            { duration: 340, delay: 75, easing: EASE_OUT }
+          );
+        }
+      }
+
+      function animateDrawerContent() {
+        if (prefersReduced()) return;
+        const parts = els.drawer.querySelectorAll('.drawer-chapter, .drawer-note-text, .drawer-spec-box');
+        parts.forEach((el, i) => {
+          if (typeof el.animate !== 'function') return;
+          el.getAnimations().forEach((a) => a.cancel());
+          el.animate(
+            [
+              { opacity: 0, transform: 'translate3d(12px, 0, 0)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+            ],
+            { duration: 300, delay: 80 + i * 45, easing: EASE_OUT, fill: 'both' }
+          );
+        });
+      }
+
+      function sweepMarkerForNewChapter() {
+        if (!highlightOn) return;
+        if (prefersReduced()) {
+          root.style.setProperty('--hl-progress', '1');
+          return;
+        }
+        root.style.setProperty('--hl-progress', '0');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (highlightOn) root.style.setProperty('--hl-progress', '1');
+          });
+        });
+      }
+
+      function renderChapter(idx, animate = false) {
         if (activeChapter === idx && els.title.dataset.rendered === String(idx)) return;
         activeChapter = idx;
         const ch = chapters[idx];
 
+        root.style.setProperty('--ch-idx', String(idx));
         els.eyebrow.textContent = ch.eyebrow;
         els.tag.textContent = ch.tag;
         els.title.innerHTML = ch.titleHtml;
@@ -1582,6 +1682,12 @@
         els.plateCards.forEach((card, i) => {
           card.classList.toggle('is-active', i === plateIdx);
         });
+
+        if (animate) {
+          animatePosterStagger();
+          animateActivePlate(plateIdx);
+          sweepMarkerForNewChapter();
+        }
       }
 
       function setHighlight(on) {
@@ -1592,41 +1698,32 @@
       }
 
       function setNoteOpen(open) {
+        const changed = noteOpen !== open;
         noteOpen = open;
         els.drawer.classList.toggle('is-open', open);
         els.scrim.classList.toggle('is-open', open);
         els.drawer.setAttribute('aria-hidden', String(!open));
         els.scrim.setAttribute('aria-hidden', String(!open));
         root.style.setProperty('--drawer-progress', open ? '1' : '0');
+        if (open && changed) animateDrawerContent();
       }
 
-      // Initial render (mark initial dataset key)
+      // Initial clean static cover state (Ch. 01, highlighter off until clicked)
       els.title.dataset.rendered = '0';
+      root.style.setProperty('--ch-idx', '0');
       setHighlight(false);
       setNoteOpen(false);
 
       // Interactive listeners
       els.chapterBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.chapter);
-          if (!isCapture) {
-            root.style.setProperty('--content-opacity', '0');
-            root.style.setProperty('--content-shift', '8px');
-            window.setTimeout(() => {
-              renderChapter(idx);
-              root.style.setProperty('--content-opacity', '1');
-              root.style.setProperty('--content-shift', '0px');
-            }, 110);
-          } else {
-            renderChapter(idx);
-          }
+          renderChapter(Number(btn.dataset.chapter), true);
         });
       });
 
       els.plateCards.forEach((card) => {
         card.addEventListener('click', () => {
-          const idx = Number(card.dataset.chapter);
-          renderChapter(idx);
+          renderChapter(Number(card.dataset.chapter), true);
         });
       });
 
@@ -1642,132 +1739,34 @@
       els.scrim.addEventListener('click', () => setNoteOpen(false));
 
       els.drawerNext.addEventListener('click', () => {
-        renderChapter((activeChapter + 1) % chapters.length);
+        renderChapter((activeChapter + 1) % chapters.length, true);
       });
 
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && noteOpen) setNoteOpen(false);
       });
 
-      // Easing utilities for deterministic capture choreography
-      const clamp01 = (v) => Math.max(0, Math.min(1, v));
-      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
-      const easeInOutCubic = (t) => {
-        const x = clamp01(t);
-        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-      };
-
-      // Deterministic 7-second capture choreography (?capture=1)
-      // 0-1200ms:    Clean static magazine cover (Ch. 01)
-      // 1200-2800ms: Bright yellow #fff347 highlighter sweep across headline keyword
-      // 2800-4500ms: Switch to Chapter 02 with smooth fade + vertical slide & plate focus
-      // 4500-6100ms: Open Editorial Note drawer with mono specs
-      // 6100-7000ms: Close drawer & smoothly return to Ch. 01 resting cover
-      function seek(ms) {
-        const t = ((ms % 7000) + 7000) % 7000;
-
-        let chapter = 0;
-        let hl = 0;
-        let drawer = 0;
-        let contentOpacity = 1;
-        let contentShift = 0;
-        let plateShift = 0;
-
-        if (t < 1200) {
-          // Static opening magazine cover frame
-          chapter = 0;
-          hl = 0;
-          drawer = 0;
-        } else if (t < 2800) {
-          // Smooth highlighter brush stroke from left to right
-          chapter = 0;
-          hl = easeOutCubic((t - 1200) / 1150);
-          drawer = 0;
-        } else if (t < 4500) {
-          // Smooth cross-fade & slide into Chapter 02
-          const local = t - 2800;
-          if (local < 260) {
-            const p = easeInOutCubic(local / 260);
-            chapter = 0;
-            hl = 1 - p;
-            contentOpacity = 1 - p;
-            contentShift = -10 * p;
-          } else if (local < 680) {
-            const p = easeOutCubic((local - 260) / 420);
-            chapter = 1;
-            hl = easeOutCubic((local - 380) / 620);
-            contentOpacity = p;
-            contentShift = 12 * (1 - p);
-            plateShift = -4 * p;
-          } else {
-            chapter = 1;
-            hl = easeOutCubic(Math.min(1, (local - 380) / 620));
-            contentOpacity = 1;
-            contentShift = 0;
-            plateShift = -4;
-          }
-          drawer = 0;
-        } else if (t < 6100) {
-          // Slide in Editorial Note drawer cleanly
-          chapter = 1;
-          hl = 1;
-          drawer = easeOutCubic((t - 4500) / 460);
-          plateShift = -4;
-        } else {
-          // Close drawer and seamlessly settle back to cover Ch. 01
-          const local = t - 6100;
-          drawer = 1 - easeInOutCubic(local / 380);
-          if (local < 440) {
-            chapter = 1;
-            hl = 1;
-            contentOpacity = 1;
-            contentShift = 0;
-          } else if (local < 660) {
-            const p = easeInOutCubic((local - 440) / 220);
-            chapter = 1;
-            hl = 1 - p;
-            contentOpacity = 1 - p;
-            contentShift = -8 * p;
-          } else {
-            const p = easeOutCubic((local - 660) / 240);
-            chapter = 0;
-            hl = 0;
-            contentOpacity = p;
-            contentShift = 8 * (1 - p);
-          }
-          plateShift = 0;
-        }
-
-        renderChapter(chapter);
-        root.style.setProperty('--hl-progress', hl.toFixed(4));
-        root.style.setProperty('--drawer-progress', drawer.toFixed(4));
-        root.style.setProperty('--content-opacity', contentOpacity.toFixed(4));
-        root.style.setProperty('--content-shift', `${contentShift.toFixed(2)}px`);
-        root.style.setProperty('--plate-shift', `${plateShift.toFixed(2)}px`);
-
-        const drawerVisible = drawer > 0.01;
-        els.drawer.classList.toggle('is-open', drawerVisible);
-        els.scrim.classList.toggle('is-open', drawerVisible);
-        els.drawer.setAttribute('aria-hidden', String(!drawerVisible));
-        els.scrim.setAttribute('aria-hidden', String(!drawerVisible));
-
-        const hlPressed = hl > 0.5;
-        els.navHighlightBtn.setAttribute('aria-pressed', String(hlPressed));
-        els.heroHighlightBtn.setAttribute('aria-pressed', String(hlPressed));
-      }
-
-      if (isCapture) {
-        document.body.classList.add('capture-mode');
-        seek(0);
-      } else {
-        // Live subtle default: highlight starts subtly ready on user toggle
-        setHighlight(true);
-      }
-
-      window.__demoCapture = {
-        durationMs: 7000,
-        fps: 24,
-        seek
+      // 30fps live-interaction director script (first moveTo at 120ms)
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 8000,
+        cursorStart: { x: 560, y: 120 },
+        steps: [
+          { at: 120, moveTo: '#navHighlightBtn', duration: 260 },
+          { at: 410, click: '#navHighlightBtn', pressMs: 80 },
+          { at: 1150, moveTo: '#btn-chapter-1', duration: 320 },
+          { at: 1510, click: '#btn-chapter-1', pressMs: 80 },
+          { at: 2500, moveTo: '#btn-chapter-2', duration: 260 },
+          { at: 2800, click: '#btn-chapter-2', pressMs: 80 },
+          { at: 3780, moveTo: '#heroNoteBtn', duration: 320 },
+          { at: 4140, click: '#heroNoteBtn', pressMs: 80 },
+          { at: 5340, moveTo: '#drawerCloseBtn', duration: 320 },
+          { at: 5700, click: '#drawerCloseBtn', pressMs: 80 },
+          { at: 6060, moveTo: '#btn-chapter-0', duration: 300 },
+          { at: 6400, click: '#btn-chapter-0', pressMs: 80 },
+          { at: 6960, moveTo: '#navHighlightBtn', duration: 300 },
+          { at: 7300, click: '#navHighlightBtn', pressMs: 80 }
+        ]
       };
     })();
   </script>

@@ -44,6 +44,7 @@ motion:
   base: "240ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: editorial-print
   theme: light
@@ -62,10 +63,10 @@ A sunlit qualitative-research language built on a warm off-white canvas (`#f2f8f
 
 ## Motion Thesis
 
-- **主角时刻**：手绘 SVG 线稿批注中的标记下划线与引线星芒在切换受访人群时沿纸面平滑落笔出现，像研究员用荧光笔圈出关键洞察。
-- **状态连续性**：受访人群筛选与田野笔记卡切换时，选中胶囊底色与右侧摘录面板通过轻度位移和透明度原地承接，保持阅读坐标稳定。
-- **即时触感**：胶囊筛选条、笔记卡片与主/次按钮只在 `150ms` 内响应色阶切换或细微 `translateY` 反馈，无浮夸弹性与阴影堆叠。
-- **预算**：仅使用 compositor 友好的 `transform`、`opacity` 与 `stroke-dashoffset`（批注描边），零持续循环背景动画；全页动效遵守 `prefers-reduced-motion: reduce`。
+- **主角时刻**：点击受访者笔记卡或切换队列后，右侧手绘 SVG 批注线稿（粉笔荧光划线与标记圈线）沿 `stroke-dashoffset` 平滑落笔描边，配星芒弹簧显影，宛如研究员现场圈注洞察。
+- **状态连续性**：筛选药丸配备以 `clip-path: inset(... round 9999px)` 驱动的共享高亮底平滑滑移；4 张田野笔记卡保持 DOM 节点复用，在筛选切换与置顶时执行真正的 **WAAPI FLIP 空间重排**。
+- **即时触感**：点击 `Pin Insight` 触发按钮与卡片 `spring` 微弹置顶（过冲 ≤ 25%）、计数跳变与底部轻量 Toast 滑入；所有控件按压响应 `150ms` 内 `scale(0.97)`。
+- **预算**：仅动画化 `transform`、`opacity`、`clip-path` 与 SVG `stroke-dashoffset`，零布局属性过渡、零持续循环动效；全页动效严格遵守 `@media (prefers-reduced-motion: reduce)` 降级。
 
 ## Colors
 

@@ -39,6 +39,7 @@ motion:
   base: "240ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: editorial-print
   theme: light
@@ -57,10 +58,10 @@ A warm-paper editorial interface: off-white parchment canvas (`#f8f8f6`) replace
 
 ## Motion Thesis
 
-- **主角时刻**：陶土橙 `#d97757` 星芒标记随思考大纲展开做轻缓的 `transform` 呼吸与旋转微定格，引导视线沿着推理节点自然向下落墨。
-- **状态连续性**：切换示例话题与展开思考步骤时，标题、论证摘要与笔记卡片通过轻度垂直位移与透明度原地承接，维持安静连贯的纸面阅读节奏。
-- **即时触感**：按钮、话题标签与折叠条目仅以 `150ms` 的底色明暗切换或轻微位移响应，无弹性过冲、无浮夸阴影抬升。
-- **预算**：仅使用 compositor 友好的 `transform` 与 `opacity`，零持续背景循环动画；全页动效严格遵守 `prefers-reduced-motion: reduce`。
+- **主角时刻**：点击 `New thought` 后输入栏点亮陶土橙 `#d97757` 焦点描边，示例提问与草稿回应通过 `rAF` 逐字平滑流式落墨，同时陶土橙星芒随章节切换做轻盈旋转微定格。
+- **状态连续性**：左侧笔记列表配备共享墨色激活条沿纵向滑动切换，右侧阅读纸张执行 `translateY` + `opacity` 交叉过渡；`Thinking outline` 展开/收起采用 `clip-path` + WAAPI FLIP 推动下方段落滑行归位，全程零 `height` 布局过渡。
+- **即时触感**：按钮、列表项与折叠触发器在 `150ms` 内响应色阶切换与微按压（`scale(0.97)`），草稿回复气泡与星芒落位辅以克制 `spring`（过冲 ≤ 25%）。
+- **预算**：仅动画化 `transform`、`opacity` 与 `clip-path`，流式文本仅在触发窗口运行并即时释放；全页动效严格遵守 `@media (prefers-reduced-motion: reduce)` 降级。
 
 ## Colors
 

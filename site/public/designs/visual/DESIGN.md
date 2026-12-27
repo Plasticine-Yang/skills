@@ -36,6 +36,7 @@ motion:
   base: "240ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: editorial-print
   theme: light
@@ -54,10 +55,10 @@ Visual speaks an editorial design dialect: a warm cream canvas (`#f6f6f4`) holds
 
 ## Motion Thesis
 
-- **主角时刻**：亮黄 `#fff347` 荧光笔划线沿水平方向从左至右平滑扫过衬线主标题关键词，像编辑校样时落下的唯一笔触。
-- **状态连续性**：章节索引切换与编辑旁注抽屉展开时，旧稿件与新稿件通过轻度位移与透明度在纸面轨道上原地承接，保持阅读焦点稳定。
-- **即时触感**：按钮、索引项与标签只响应 `140ms` 内的色彩反转或细微位移动反馈，无弹性过冲、无阴影抬升，保持印刷纸面的干脆物理感。
-- **预算**：仅使用 compositor 友好的 `transform`、`opacity` 与 `clip-path`，零持续循环背景动画；全页动效遵守 `prefers-reduced-motion: reduce`。
+- **主角时刻**：点击荧光笔按钮后，亮黄 `#fff347` 下划线遮罩沿水平方向平滑扫绘衬线主标题关键词（`transform: scaleX`），切换章节时随新稿件重新落笔校样。
+- **状态连续性**：章节索引配备共享高亮指示条沿纵向轨道平滑滑动（`transform: translate3d`），主标题、副标题与图版卡片按 40–50ms 错峰进行 `translateY` + `opacity` 交叉切换；旁注抽屉从右侧平稳滑入与利落退场。
+- **即时触感**：按钮、章节项与图版在 `140ms` 内完成干脆的色彩反转或微按压反馈（`scale(0.97)`），仅在指示条微落位使用克制的 `spring`（过冲 ≤ 25%），保持印刷纸面的清晰手感。
+- **预算**：仅动画化 `transform`、`opacity` 与 `clip-path`，零布局属性过渡、零持续背景循环；全页动效严格遵守 `@media (prefers-reduced-motion: reduce)` 降级。
 
 ## Colors
 

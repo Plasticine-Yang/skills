@@ -34,6 +34,7 @@ motion:
   base: "240ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: editorial-print
   theme: light
@@ -52,10 +53,10 @@ A vintage broadsheet portfolio rendered on warm parchment stock (`#e2dedb`). Nea
 
 ## Motion Thesis
 
-- **主角时刻**：切换期号时，余烬橙 `#c03f13` 邮戳印章以干脆的缩放与轻微旋角落印在报头旁，同时通栏黑底大字报头做细微横向压印落位。
-- **状态连续性**：头版稿件与三栏专栏切换时，旧稿与新稿在分栏细线网格内通过轻度位移与透明度原地衔接，保持大报版式骨架纹丝不动。
-- **即时触感**：期号按钮、头版条目标题与印章开关仅在 `140ms` 内完成反色切换或细微压印回弹，无软绵阴影与过度弹性。
-- **预算**：仅动画化 compositor 友好的 `transform` 与 `opacity`，零背景循环动效；全页严格遵守 `prefers-reduced-motion: reduce`。
+- **主角时刻**：点击 `STAMP` 触发实体余烬橙 `#c03f13` 邮戳物理压印落位，从 `scale(1.18) rotate(-8deg)` 干脆砸落并以 `spring` 过冲回弹至 `scale(1) rotate(-4deg)`，伴随细线压痕扩散环。
+- **状态连续性**：点击报头期号时，墨黑激活底块滑动切换，通栏大字报头执行 `clip-path` 横向裁切揭示，三栏细线头版稿件与雕版图版错峰滑入；右侧栏位切换时共享余烬橙游标沿条目纵轨平滑移动。
+- **即时触感**：期号选项卡、栏位标题与 `STAMP` 按钮在 `140ms` 内响应反色切换与微按压（`scale(0.96)`），保持铅印大报干脆利落的机械手感。
+- **预算**：仅动画化 `transform`、`opacity` 与 `clip-path`，零布局属性过渡、零持续循环动效；全页动效严格遵守 `@media (prefers-reduced-motion: reduce)` 降级。
 
 ## Colors
 
