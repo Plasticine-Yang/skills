@@ -4,7 +4,7 @@ name: "Plover"
 mode: operate
 dials:
   variance: 5
-  motion: 5
+  motion: 6
   density: 6
 colors:
   bg: "oklch(0.958 0.009 67.7)"
@@ -52,6 +52,7 @@ motion:
   base: "260ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: tactile-workspace
   theme: dual
@@ -119,10 +120,10 @@ gallery:
 
 ## Motion Thesis
 
-- **主角时刻**：`Wallet` 与 `Cards` 视图过渡、卡片 3D 翻转与冻结冰霜态、以及亮/暗主题整板平滑切换。
-- **状态连续性**：所有位移、翻转与曲线过渡均遵循 `cubic-bezier(0.22, 1, 0.36, 1)`，时长严格保持在 `140ms / 260ms / 140ms`。
-- **即时触感**：卡片悬停抬升、按钮微按与主题切换仅使用 `transform`、`opacity` 和颜色变量过渡，禁止 `transition: all` 与布局属性动画。
-- **频率预算与降级**：除交互触发与主题切换外页面保持静谧；全局声明 `@media (prefers-reduced-motion: reduce)` 禁用非必要位移。
+- **主角时刻**：`Wallet ↔ Cards` 共享元素 FLIP 叠卡飞行（3 张同一组 DOM 卡平滑解旋飞入三列网格，并携带冻结结霜态逆向飞回）、中卡 3D Y 轴翻面与由中心向外扩散的冰霜冻结（`clip-path: circle(0% -> 150%)`）。
+- **状态连续性**：通用过渡遵循 `cubic-bezier(0.22, 1, 0.36, 1)`（`140ms / 260ms / 140ms`），翻卡、冻结徽章落位与 Toast 滑入采用克制微回弹 `spring: cubic-bezier(0.34, 1.18, 0.64, 1)`（过冲 ≤ 18%）。
+- **数据与材质渐染**：`Quick send` 余额采用 `rAF` + `ease-out` 连续滚变（`400ms`），`Cost chart` 曲线/面积与浮标采用同点数顶点插值变形（`450ms`），亮/曜石暗主题在 `420ms` 内丝滑渐染。
+- **频率预算与降级**：所有动画仅由交互与视图切换触发，禁止 `transition: all` 与布局属性动画；仅在 `@media (prefers-reduced-motion: reduce)` 内降级非必要位移与形变。
 
 ## Do's & Don'ts
 

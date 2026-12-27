@@ -19,15 +19,38 @@
       --pd-color-ink-muted: oklch(0.455 0.024 285.0);
       --pd-color-accent: oklch(0.525 0.142 44.0);
       --pd-color-accent-ink: oklch(0.988 0.004 78.0);
+      --pd-color-danger: oklch(0.515 0.180 25.0);
+      --pd-color-success: oklch(0.485 0.135 157.0);
       --pd-color-peach: oklch(0.784 0.133 48.5);
       --pd-color-lavender: oklch(0.737 0.079 303.5);
       --pd-color-butter: oklch(0.839 0.149 86.9);
-      --pd-color-success: oklch(0.485 0.135 157.0);
-      --pd-color-glass-card: oklch(0.96 0.012 300 / 0.72);
-      --pd-color-glass-edge: oklch(1 0 0 / 0.82);
+
+      --pd-color-glass-card: oklch(0.968 0.012 298 / 0.78);
+      --pd-color-glass-sheen: oklch(0.78 0.08 302 / 0.24);
+      --pd-color-glass-sheen-2: oklch(0.99 0.01 70 / 0.20);
+      --pd-color-glass-edge: oklch(1 0 0 / 0.85);
       --pd-color-hairline: oklch(0.235 0.028 282.0 / 0.08);
       --pd-color-shadow: oklch(0.14 0.02 282 / 0.24);
-      --pd-color-panel-shadow: oklch(0.18 0.02 282 / 0.10);
+      --pd-color-panel-shadow: oklch(0.18 0.02 282 / 0.11);
+      --pd-color-card-shadow: oklch(0.18 0.03 285 / 0.15);
+      --pd-color-card-shadow-hover: oklch(0.18 0.03 285 / 0.22);
+      --pd-color-stripe: oklch(0.26 0.028 285);
+      --pd-color-chip-ink: oklch(0.20 0.025 282);
+      --pd-color-frost-a: oklch(0.99 0.016 245 / 0.56);
+      --pd-color-frost-b: oklch(0.84 0.048 272 / 0.44);
+      --pd-color-frost-stripe-a: oklch(0.99 0.01 240 / 0.36);
+      --pd-color-frost-stripe-b: oklch(0.80 0.04 268 / 0.20);
+      --pd-color-ambient-1: oklch(0.737 0.079 303.5 / 0.18);
+      --pd-color-ambient-2: oklch(0.784 0.133 48.5 / 0.12);
+
+      --pd-av-butter: oklch(0.845 0.144 85.0);
+      --pd-av-sky: oklch(0.865 0.032 238.0);
+      --pd-av-peach: oklch(0.784 0.133 48.5);
+      --pd-av-lilac: oklch(0.855 0.056 302.0);
+      --pd-av-mint: oklch(0.875 0.052 155.0);
+      --pd-av-sand: oklch(0.878 0.048 52.0);
+      --pd-av-slate: oklch(0.289 0.035 281.7);
+      --pd-av-ivory: oklch(0.986 0.005 78.3);
 
       --pd-font-display: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', sans-serif;
       --pd-font-body: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
@@ -39,7 +62,9 @@
       --pd-motion-fast: 140ms;
       --pd-motion-base: 260ms;
       --pd-motion-exit: 140ms;
+      --pd-motion-theme: 420ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
     }
 
     [data-theme="dark"] {
@@ -53,15 +78,28 @@
       --pd-color-ink-muted: oklch(0.735 0.018 292.0);
       --pd-color-accent: oklch(0.786 0.132 48.3);
       --pd-color-accent-ink: oklch(0.165 0.020 288.0);
+      --pd-color-danger: oklch(0.700 0.145 24.0);
+      --pd-color-success: oklch(0.725 0.150 156.0);
       --pd-color-peach: oklch(0.786 0.132 48.3);
       --pd-color-lavender: oklch(0.763 0.087 299.6);
       --pd-color-butter: oklch(0.845 0.144 85.0);
-      --pd-color-success: oklch(0.725 0.150 156.0);
-      --pd-color-glass-card: oklch(0.27 0.032 292 / 0.72);
+
+      --pd-color-glass-card: oklch(0.265 0.030 292 / 0.78);
+      --pd-color-glass-sheen: oklch(0.72 0.085 299 / 0.18);
+      --pd-color-glass-sheen-2: oklch(0.45 0.04 285 / 0.12);
       --pd-color-glass-edge: oklch(0.96 0.01 300 / 0.18);
       --pd-color-hairline: oklch(0.968 0.006 75.0 / 0.09);
-      --pd-color-shadow: oklch(0.05 0.01 285 / 0.55);
-      --pd-color-panel-shadow: oklch(0.08 0.01 285 / 0.35);
+      --pd-color-shadow: oklch(0.05 0.01 285 / 0.62);
+      --pd-color-panel-shadow: oklch(0.06 0.012 285 / 0.38);
+      --pd-color-card-shadow: oklch(0.05 0.014 285 / 0.48);
+      --pd-color-card-shadow-hover: oklch(0.05 0.014 285 / 0.60);
+      --pd-color-stripe: oklch(0.14 0.016 288);
+      --pd-color-frost-a: oklch(0.72 0.04 252 / 0.38);
+      --pd-color-frost-b: oklch(0.42 0.045 278 / 0.44);
+      --pd-color-frost-stripe-a: oklch(0.92 0.02 250 / 0.22);
+      --pd-color-frost-stripe-b: oklch(0.56 0.04 272 / 0.18);
+      --pd-color-ambient-1: oklch(0.763 0.087 299.6 / 0.13);
+      --pd-color-ambient-2: oklch(0.786 0.132 48.3 / 0.09);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -75,8 +113,8 @@
       background: var(--pd-color-frame);
       -webkit-font-smoothing: antialiased;
       overflow: hidden;
-      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
-                  color var(--pd-motion-base) var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     button, input {
@@ -106,7 +144,7 @@
       justify-content: center;
       padding: 18px;
       background: var(--pd-color-frame);
-      transition: background-color var(--pd-motion-base) var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease);
     }
 
     .shell {
@@ -116,9 +154,6 @@
       height: 676px;
       max-height: 100%;
       background: var(--pd-color-bg);
-      background-image:
-        radial-gradient(520px 280px at 56% 18%, oklch(0.737 0.079 303.5 / 0.16), transparent 68%),
-        radial-gradient(380px 240px at 24% 88%, oklch(0.784 0.133 48.5 / 0.12), transparent 66%);
       border-radius: var(--pd-radius-lg);
       border: 1px solid var(--pd-color-glass-edge);
       box-shadow: 0 32px 72px var(--pd-color-shadow);
@@ -127,12 +162,29 @@
       grid-template-rows: 46px minmax(0, 1fr);
       gap: 16px;
       overflow: hidden;
-      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
-                  border-color var(--pd-motion-base) var(--pd-motion-ease);
+      isolation: isolate;
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  box-shadow var(--pd-motion-theme) var(--pd-motion-ease);
     }
+
+    /* Ambient sheen layer so dark/light cross-fades silkily */
+    .shell-ambient {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(560px 300px at 56% 18%, var(--pd-color-ambient-1), transparent 68%),
+        radial-gradient(420px 260px at 22% 88%, var(--pd-color-ambient-2), transparent 66%);
+      transition: opacity var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    [data-theme="dark"] .shell-ambient { opacity: 0.9; }
 
     /* Topbar */
     .topbar {
+      position: relative;
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -145,29 +197,50 @@
       font-weight: 800;
       font-size: 20px;
       letter-spacing: -0.04em;
+      color: var(--pd-color-ink);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
     }
+    .brand-mark { fill: var(--pd-color-peach); }
+
     .nav-pills {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       padding: 4px;
       border-radius: var(--pd-radius-full);
       background: var(--pd-color-surface-recessed);
+      border: 1px solid var(--pd-color-hairline);
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .nav-indicator {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: 32px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface-raised);
+      box-shadow: 0 2px 8px var(--pd-color-panel-shadow);
+      pointer-events: none;
+      transition: transform 340ms var(--pd-motion-spring),
+                  width 300ms var(--pd-motion-ease),
+                  background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  box-shadow var(--pd-motion-theme) var(--pd-motion-ease);
     }
     .nav-tab {
+      position: relative;
+      z-index: 1;
       height: 32px;
-      padding: 0 16px;
+      padding: 0 18px;
       border-radius: var(--pd-radius-full);
       font-size: 13px;
       font-weight: 600;
       color: var(--pd-color-ink-muted);
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: color 240ms var(--pd-motion-ease);
     }
     .nav-tab.is-active {
-      background: var(--pd-color-surface-raised);
       color: var(--pd-color-ink);
-      box-shadow: 0 2px 8px var(--pd-color-panel-shadow);
     }
 
     .top-right {
@@ -183,10 +256,16 @@
       place-items: center;
       color: var(--pd-color-ink);
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease),
                   transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
     .icon-btn:hover { background: var(--pd-color-surface-recessed); }
-    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn:active { transform: scale(0.91); }
+    .theme-icon-svg {
+      transition: transform 380ms var(--pd-motion-spring);
+    }
+    [data-theme="dark"] .theme-icon-svg { transform: rotate(180deg); }
+
     .user-chip {
       display: flex;
       align-items: center;
@@ -198,22 +277,48 @@
       height: 34px;
       border-radius: var(--pd-radius-full);
       background: linear-gradient(135deg, var(--pd-color-peach), var(--pd-color-lavender));
-      color: oklch(0.20 0.025 282);
+      color: var(--pd-color-chip-ink);
       font-weight: 700;
       font-size: 12px;
       display: grid;
       place-items: center;
     }
     .user-name { font-size: 12.5px; font-weight: 700; line-height: 1.15; }
-    .user-id { font-family: var(--pd-font-mono); font-size: 10px; color: var(--pd-color-ink-muted); }
+    .user-id {
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
 
-    /* Views */
-    .view-panel {
-      display: none;
+    /* Workspace holds overlapping panels + shared card flight layer */
+    .workspace {
+      position: relative;
+      z-index: 10;
       min-height: 0;
     }
-    .view-panel.is-active {
+
+    .view-panel {
+      position: absolute;
+      inset: 0;
       display: grid;
+      min-height: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(10px) scale(0.985);
+      transition: opacity 280ms var(--pd-motion-ease),
+                  transform 340ms var(--pd-motion-ease),
+                  visibility 0ms linear 280ms;
+    }
+    .view-panel.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      transition: opacity 320ms var(--pd-motion-ease) 40ms,
+                  transform 380ms var(--pd-motion-ease) 40ms,
+                  visibility 0ms linear 0ms;
     }
 
     /* Wallet view */
@@ -227,7 +332,13 @@
       gap: 16px;
       align-items: center;
     }
-    .balance-label { font-size: 14px; font-weight: 500; color: var(--pd-color-ink-muted); margin-bottom: 6px; }
+    .balance-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      margin-bottom: 6px;
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
     .balance-amount {
       font-family: var(--pd-font-display);
       font-size: 56px;
@@ -235,6 +346,7 @@
       line-height: 1.02;
       letter-spacing: -0.04em;
       font-variant-numeric: tabular-nums;
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
     }
     .balance-meta {
       display: flex;
@@ -246,47 +358,25 @@
       align-items: center;
       gap: 9px;
     }
-    .mini-lbl { font-size: 11px; color: var(--pd-color-ink-muted); line-height: 1.2; }
+    .mini-ring-track {
+      stroke: var(--pd-color-surface-recessed);
+      transition: stroke var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .mini-lbl {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      line-height: 1.2;
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
     .mini-val { font-size: 13px; font-weight: 700; }
 
-    /* Floating card stack */
-    .card-stage {
+    /* Empty slot anchor for Wallet tilted card stack */
+    .stack-slot {
       position: relative;
       height: 224px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 100%;
+      pointer-events: none;
     }
-    .float-card {
-      position: absolute;
-      width: 214px;
-      height: 124px;
-      border-radius: 18px;
-      padding: 14px 16px;
-      background: var(--pd-color-glass-card);
-      background-image: linear-gradient(135deg, oklch(0.78 0.08 302 / 0.25), oklch(0.99 0.01 70 / 0.14));
-      border: 1px solid var(--pd-color-glass-edge);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 14px 28px var(--pd-color-panel-shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      text-align: left;
-      transition: transform var(--pd-motion-base) var(--pd-motion-ease),
-                  box-shadow var(--pd-motion-base) var(--pd-motion-ease);
-    }
-    .float-card:hover { box-shadow: 0 20px 38px var(--pd-color-panel-shadow); }
-    .float-card.c1 { transform: translate(-44px, 50px) rotate(-13deg); z-index: 3; }
-    .float-card.c1:hover { transform: translate(-44px, 42px) rotate(-10deg); }
-    .float-card.c2 { transform: translate(34px, 2px) rotate(1deg); z-index: 2; }
-    .float-card.c2:hover { transform: translate(34px, -6px) rotate(0deg); }
-    .float-card.c3 { transform: translate(64px, -60px) rotate(-14deg); z-index: 1; }
-    .float-card.c3:hover { transform: translate(64px, -68px) rotate(-10deg); }
-
-    .fc-top { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 13px; }
-    .fc-num { font-family: var(--pd-font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--pd-color-ink-muted); }
-    .fc-exp { font-family: var(--pd-font-mono); font-size: 9px; color: var(--pd-color-ink-muted); }
 
     /* Quick send tray */
     .quick-send {
@@ -297,10 +387,16 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease);
     }
     .qs-head { display: flex; justify-content: space-between; align-items: baseline; }
     .qs-title { font-family: var(--pd-font-display); font-weight: 700; font-size: 15px; }
-    .qs-from { font-size: 11px; color: var(--pd-color-ink-muted); }
+    .qs-from {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
     .contacts-row {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -313,9 +409,10 @@
       gap: 5px;
       padding: 4px 2px;
       border-radius: 14px;
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-spring);
     }
     .contact-btn:hover { transform: translateY(-2px); }
+    .contact-btn:active { transform: scale(0.94); }
     .c-av {
       width: 34px;
       height: 34px;
@@ -324,14 +421,21 @@
       place-items: center;
       font-weight: 700;
       font-size: 11px;
-      color: oklch(0.20 0.025 282);
+      color: var(--pd-color-chip-ink);
       border: 2px solid transparent;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  box-shadow var(--pd-motion-fast) var(--pd-motion-ease);
     }
     .contact-btn.is-active .c-av {
       border-color: var(--pd-color-peach);
       box-shadow: 0 0 0 2px var(--pd-color-surface-raised);
     }
-    .c-name { font-size: 10.5px; font-weight: 600; color: var(--pd-color-ink-muted); }
+    .c-name {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
     .contact-btn.is-active .c-name { color: var(--pd-color-ink); }
 
     .qs-input-row {
@@ -342,6 +446,8 @@
       padding: 4px 4px 4px 14px;
       border: 1px solid var(--pd-color-hairline);
       gap: 6px;
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease);
     }
     .qs-input-row input {
       width: 72px;
@@ -350,7 +456,13 @@
       font-size: 14px;
       outline: none;
     }
-    .qs-to { margin-left: auto; font-size: 11px; color: var(--pd-color-ink-muted); white-space: nowrap; }
+    .qs-to {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      white-space: nowrap;
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
     .send-go {
       width: 36px;
       height: 36px;
@@ -360,9 +472,12 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: transform 220ms var(--pd-motion-spring),
+                  background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease);
     }
-    .send-go:active { transform: scale(0.92); }
+    .send-go:hover { transform: scale(1.06); }
+    .send-go:active { transform: scale(0.9); }
 
     /* Bottom 3 columns */
     .wallet-bottom {
@@ -371,7 +486,13 @@
       gap: 20px;
       min-height: 0;
     }
-    .sec-title { font-family: var(--pd-font-display); font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+    .sec-title {
+      font-family: var(--pd-font-display);
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
 
     /* Spending split */
     .split-col { display: flex; flex-direction: column; justify-content: space-between; }
@@ -380,6 +501,16 @@
       width: 196px;
       height: 196px;
       margin: 0 auto;
+    }
+    .donut-seg {
+      cursor: pointer;
+      transition: stroke-width 280ms var(--pd-motion-spring), opacity 220ms var(--pd-motion-ease);
+    }
+    .donut-seg.is-active { stroke-width: 32; }
+    .donut-seg.is-dim { opacity: 0.45; }
+    .donut-track-bg {
+      stroke: var(--pd-color-surface-recessed);
+      transition: stroke var(--pd-motion-theme) var(--pd-motion-ease);
     }
     .donut-center {
       position: absolute;
@@ -392,7 +523,11 @@
       pointer-events: none;
     }
     .donut-pct { font-family: var(--pd-font-display); font-size: 28px; font-weight: 800; line-height: 1.05; }
-    .donut-sub { font-size: 11px; color: var(--pd-color-ink-muted); }
+    .donut-sub {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
     .split-chips {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -405,7 +540,8 @@
       background: var(--pd-color-surface);
       border: 1px solid var(--pd-color-hairline);
       text-align: center;
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+      transition: transform 240ms var(--pd-motion-spring),
+                  background-color var(--pd-motion-theme) var(--pd-motion-ease),
                   border-color var(--pd-motion-fast) var(--pd-motion-ease);
     }
     .split-chip.is-active {
@@ -413,11 +549,17 @@
       transform: translateY(-2px);
     }
     .split-chip strong { display: block; font-size: 11.5px; }
-    .split-chip span { font-family: var(--pd-font-mono); font-size: 10px; color: var(--pd-color-ink-muted); }
+    .split-chip span {
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
 
     /* Cost chart */
     .chart-col { display: flex; flex-direction: column; justify-content: space-between; }
     .period-seg {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       background: var(--pd-color-surface-raised);
@@ -425,33 +567,72 @@
       border-radius: var(--pd-radius-full);
       border: 1px solid var(--pd-color-hairline);
       margin-bottom: 10px;
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .period-indicator {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      height: 30px;
+      border-radius: var(--pd-radius-full);
+      background: linear-gradient(90deg, var(--pd-color-peach), var(--pd-color-lavender));
+      pointer-events: none;
+      transform: translateX(100%);
+      transition: transform 360ms var(--pd-motion-spring);
     }
     .period-btn {
+      position: relative;
+      z-index: 1;
       height: 30px;
       border-radius: var(--pd-radius-full);
       font-size: 12px;
       font-weight: 600;
       color: var(--pd-color-ink-muted);
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: color 240ms var(--pd-motion-ease);
     }
     .period-btn.is-active {
-      background: linear-gradient(90deg, var(--pd-color-peach), var(--pd-color-lavender));
-      color: oklch(0.18 0.025 282);
+      color: var(--pd-color-chip-ink);
     }
-    .cost-svg-wrap { position: relative; height: 150px; }
+    .cost-svg-wrap { position: relative; height: 152px; }
+    .cost-svg-wrap svg { display: block; overflow: visible; }
+    .cost-baseline {
+      stroke: var(--pd-color-hairline);
+      transition: stroke var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .cost-peak-dot {
+      fill: var(--pd-color-peach);
+      stroke: var(--pd-color-surface-raised);
+      transition: stroke var(--pd-motion-theme) var(--pd-motion-ease);
+    }
     .cost-tooltip {
       position: absolute;
-      top: 10px;
-      right: 46px;
+      top: 0;
+      left: 0;
+      transform: translate(-50%, -125%);
       background: var(--pd-color-ink);
       color: var(--pd-color-bg);
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 10px;
       font-family: var(--pd-font-mono);
       font-size: 11px;
       font-weight: 700;
-      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 8px 18px var(--pd-color-panel-shadow);
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .cost-axis {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 18px;
+      margin-top: -12px;
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
     }
     .cat-bars { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
     .cat-row {
@@ -466,19 +647,34 @@
       background: var(--pd-color-surface-recessed);
       overflow: hidden;
       position: relative;
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease);
     }
-    .cat-fill {
-      height: 100%;
+    .cat-fill-bar {
+      position: absolute;
+      inset: 0;
       border-radius: var(--pd-radius-full);
+      background: linear-gradient(90deg, var(--pd-color-peach), var(--pd-color-lavender));
+      transform-origin: left center;
+      transition: transform 450ms var(--pd-motion-ease);
+    }
+    .cat-fill-label {
+      position: relative;
+      z-index: 1;
+      height: 100%;
       display: flex;
       align-items: center;
       padding-left: 11px;
       font-size: 11px;
       font-weight: 700;
-      color: oklch(0.20 0.025 282);
-      background: linear-gradient(90deg, var(--pd-color-peach), var(--pd-color-lavender));
+      color: var(--pd-color-chip-ink);
     }
-    .cat-amt { font-family: var(--pd-font-mono); font-size: 12px; font-weight: 700; text-align: right; }
+    .cat-amt {
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
 
     /* Transactions */
     .tx-col { display: flex; flex-direction: column; min-height: 0; }
@@ -487,6 +683,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      transform-origin: top center;
     }
     .tx-ico {
       width: 32px;
@@ -497,17 +694,34 @@
       font-weight: 700;
       font-size: 12px;
       flex-shrink: 0;
+      color: var(--pd-color-chip-ink);
     }
     .tx-meta { min-width: 0; flex: 1; }
     .tx-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-time { font-size: 10px; color: var(--pd-color-ink-muted); }
+    .tx-time {
+      font-size: 10px;
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
     .tx-amt { font-family: var(--pd-font-mono); font-size: 12px; font-weight: 700; }
     .tx-amt.is-in { color: var(--pd-color-success); }
 
     /* Cards Management View */
     #cardsView {
       grid-template-rows: auto minmax(0, 1fr);
-      gap: 20px;
+      gap: 18px;
+      align-content: start;
+    }
+    .cards-eyebrow {
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+      margin-bottom: 2px;
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .cards-title {
+      font-size: 28px;
+      font-weight: 700;
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
     }
     .cards-grid {
       display: grid;
@@ -520,81 +734,45 @@
       flex-direction: column;
       gap: 14px;
     }
-    .flip-scene {
-      perspective: 1100px;
-      height: 190px;
-      cursor: pointer;
-    }
-    .flip-inner {
-      position: relative;
+    .card-slot {
+      height: 204px;
       width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transition: transform 420ms var(--pd-motion-ease);
+      pointer-events: none;
     }
-    .flip-scene.is-flipped .flip-inner { transform: rotateY(180deg); }
-    .flip-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      border-radius: 22px;
-      padding: 20px;
-      border: 1px solid var(--pd-color-glass-edge);
-      background: var(--pd-color-glass-card);
-      background-image: linear-gradient(135deg, oklch(0.76 0.08 302 / 0.28), oklch(0.99 0.01 70 / 0.14));
-      box-shadow: 0 18px 36px var(--pd-color-panel-shadow);
+    .card-meta-panel {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-    .flip-face.is-back { transform: rotateY(180deg); }
-    .frost-overlay {
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        -45deg,
-        oklch(0.96 0.01 260 / 0.25) 0 10px,
-        oklch(0.78 0.04 280 / 0.18) 10px 20px
-      );
-      display: grid;
-      place-items: center;
+      gap: 12px;
       opacity: 0;
-      pointer-events: none;
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease);
+      transform: translateY(18px);
+      transition: opacity 320ms var(--pd-motion-ease),
+                  transform 440ms var(--pd-motion-ease);
     }
-    .card-tile.is-frozen .frost-overlay { opacity: 1; }
-    .frost-badge {
-      padding: 7px 14px;
-      border-radius: var(--pd-radius-full);
-      background: var(--pd-color-ink);
-      color: var(--pd-color-bg);
-      font-size: 12px;
-      font-weight: 700;
+    #cardsView.is-active .card-meta-panel {
+      opacity: 1;
+      transform: translateY(0);
     }
-    .stripe-bar {
-      height: 36px;
-      margin: -20px -20px 10px;
-      background: oklch(0.28 0.025 285);
-    }
-    .cvv-strip {
-      height: 34px;
-      border-radius: 8px;
-      background: var(--pd-color-surface-raised);
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding: 0 12px;
-      font-family: var(--pd-font-mono);
-      font-weight: 700;
-    }
+    #cardsView.is-active .card-tile:nth-child(1) .card-meta-panel { transition-delay: 140ms; }
+    #cardsView.is-active .card-tile:nth-child(2) .card-meta-panel { transition-delay: 210ms; }
+    #cardsView.is-active .card-tile:nth-child(3) .card-meta-panel { transition-delay: 280ms; }
 
     .card-balance-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
-    .cb-num { font-family: var(--pd-font-display); font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+    .cb-num {
+      font-family: var(--pd-font-display);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .cb-limit {
+      font-size: 10.5px;
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
     .freeze-btn {
       height: 32px;
       padding: 0 14px;
@@ -603,9 +781,16 @@
       border: 1px solid var(--pd-color-hairline);
       font-size: 12px;
       font-weight: 700;
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  color var(--pd-motion-fast) var(--pd-motion-ease);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 260ms var(--pd-motion-ease),
+                  color 260ms var(--pd-motion-ease),
+                  border-color 260ms var(--pd-motion-ease),
+                  transform 220ms var(--pd-motion-spring);
     }
+    .freeze-btn:hover { transform: translateY(-1px); }
+    .freeze-btn:active { transform: scale(0.94); }
     .card-tile.is-frozen .freeze-btn {
       background: var(--pd-color-ink);
       color: var(--pd-color-bg);
@@ -619,7 +804,11 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  opacity 300ms var(--pd-motion-ease);
     }
+    .card-tile.is-frozen .perm-card { opacity: 0.56; }
     .perm-row {
       display: flex;
       align-items: center;
@@ -636,19 +825,218 @@
       padding: 2px;
       display: flex;
       align-items: center;
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: background-color 220ms var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease);
     }
-    .switch.is-on { background: var(--pd-color-peach); }
+    .switch.is-on { background: var(--pd-color-peach); border-color: transparent; }
     .switch-knob {
       width: 16px;
       height: 16px;
       border-radius: 50%;
       background: var(--pd-color-surface-raised);
-      box-shadow: 0 1px 3px oklch(0 0 0 / 0.2);
+      box-shadow: 0 1px 3px var(--pd-color-panel-shadow);
       transform: translateX(0);
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: transform 280ms var(--pd-motion-spring),
+                  background-color var(--pd-motion-theme) var(--pd-motion-ease);
     }
     .switch.is-on .switch-knob { transform: translateX(16px); }
+
+    /* Shared-element FLIP cards layer */
+    .shared-cards-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .shared-card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 378px;
+      height: 204px;
+      transform-origin: center center;
+      perspective: 1100px;
+      pointer-events: auto;
+      cursor: pointer;
+      border-radius: 22px;
+      will-change: transform;
+    }
+    .card-hover-wrap {
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 260ms var(--pd-motion-spring);
+    }
+    .shared-cards-layer.is-wallet .shared-card:not(.is-flying):hover .card-hover-wrap {
+      transform: translateY(-10px) rotate(1.5deg);
+    }
+    .shared-cards-layer.is-cards .shared-card:not(.is-flying):hover .card-hover-wrap {
+      transform: translateY(-3px);
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 520ms var(--pd-motion-spring);
+    }
+    .shared-card.is-flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      padding: 20px 22px;
+      border: 1px solid var(--pd-color-glass-edge);
+      background: var(--pd-color-glass-card);
+      background-image: linear-gradient(135deg, var(--pd-color-glass-sheen), var(--pd-color-glass-sheen-2));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 38px var(--pd-color-card-shadow);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      overflow: hidden;
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  box-shadow 280ms var(--pd-motion-ease);
+    }
+    .shared-card:hover .flip-face {
+      box-shadow: 0 24px 46px var(--pd-color-card-shadow-hover);
+    }
+    .flip-face.is-back {
+      transform: rotateY(180deg);
+    }
+    .card-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-brand-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--pd-font-display);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .card-brand-gem {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      border-radius: 4px;
+      background: linear-gradient(135deg, var(--pd-color-lavender), var(--pd-color-peach));
+      transform: rotate(45deg);
+    }
+    .card-tier {
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      opacity: 0.65;
+    }
+    .card-number {
+      font-family: var(--pd-font-mono);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--pd-color-ink);
+      opacity: 0.82;
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .card-exp {
+      font-family: var(--pd-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: var(--pd-color-ink-muted);
+      margin-top: 6px;
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .stripe-bar {
+      height: 38px;
+      margin: -20px -22px 10px;
+      background: var(--pd-color-stripe);
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .cvv-strip {
+      height: 36px;
+      border-radius: 9px;
+      background: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 14px;
+      font-family: var(--pd-font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      transition: background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .card-issuer {
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+
+    /* Radial crystalline frost overlay (front & back synchronized) */
+    .frost-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        radial-gradient(circle at 50% 48%, var(--pd-color-frost-a), var(--pd-color-frost-b) 70%),
+        repeating-linear-gradient(
+          -45deg,
+          var(--pd-color-frost-stripe-a) 0 10px,
+          var(--pd-color-frost-stripe-b) 10px 20px
+        );
+      backdrop-filter: blur(5px) saturate(0.7);
+      -webkit-backdrop-filter: blur(5px) saturate(0.7);
+      display: grid;
+      place-items: center;
+      clip-path: circle(0% at 50% 50%);
+      opacity: 0;
+      pointer-events: none;
+      transition: clip-path 420ms var(--pd-motion-ease),
+                  opacity 380ms var(--pd-motion-ease),
+                  background-color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .shared-card.is-frozen .frost-overlay {
+      clip-path: circle(150% at 50% 50%);
+      opacity: 1;
+    }
+    .frost-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-ink);
+      color: var(--pd-color-bg);
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px var(--pd-color-panel-shadow);
+      transform: scale(0.72) translateY(6px);
+      opacity: 0;
+      transition: transform 440ms var(--pd-motion-spring) 90ms,
+                  opacity 260ms var(--pd-motion-ease) 60ms,
+                  background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
+    .shared-card.is-frozen .frost-badge {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
 
     /* Toast */
     .toast {
@@ -665,18 +1053,38 @@
       gap: 10px;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(12px);
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
-                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      transform: translateY(20px) scale(0.94);
+      transition: opacity 280ms var(--pd-motion-ease),
+                  transform 420ms var(--pd-motion-spring),
+                  background-color var(--pd-motion-theme) var(--pd-motion-ease),
+                  border-color var(--pd-motion-theme) var(--pd-motion-ease);
       z-index: 40;
     }
-    .toast.is-open { opacity: 1; transform: translateY(0); }
-    .toast-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pd-color-peach); }
+    .toast.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .toast-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pd-color-peach);
+      flex-shrink: 0;
+    }
+    .toast-title { display: block; font-size: 12px; }
+    .toast-sub {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-theme) var(--pd-motion-ease);
+    }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 1ms !important;
         transition-duration: 1ms !important;
+      }
+      .frost-overlay {
+        transition: none !important;
       }
     }
   </style>
@@ -684,18 +1092,21 @@
 <body>
   <main class="stage">
     <div class="shell" id="shell">
+      <div class="shell-ambient" aria-hidden="true"></div>
+
       <header class="topbar">
         <div class="brand">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M3 13 21 4l-7 17-3-7-8-1Z" fill="#fd9d69"/>
+            <path class="brand-mark" d="M3 13 21 4l-7 17-3-7-8-1Z"/>
           </svg>
           plover
         </div>
 
-        <nav class="nav-pills" aria-label="Primary">
-          <button class="nav-tab is-active" data-view="wallet">Wallet</button>
-          <button class="nav-tab" data-view="cards">Cards</button>
-          <button class="nav-tab" data-view="insights">Insights</button>
+        <nav class="nav-pills" id="navPills" aria-label="Primary">
+          <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+          <button class="nav-tab is-active" id="nav-wallet" data-view="wallet">Wallet</button>
+          <button class="nav-tab" id="nav-cards" data-view="cards">Cards</button>
+          <button class="nav-tab" id="nav-insights" data-view="insights">Insights</button>
         </nav>
 
         <div class="top-right">
@@ -705,8 +1116,8 @@
           <button class="icon-btn" id="bellBtn" aria-label="Alerts">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
           </button>
-          <button class="icon-btn" id="themeBtn" aria-label="Toggle light and dark theme">
-            <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <button class="icon-btn" id="btn-theme-toggle" aria-label="Toggle light and dark theme">
+            <svg class="theme-icon-svg" id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
           <div class="user-chip">
             <div class="user-avatar">TN</div>
@@ -718,133 +1129,123 @@
         </div>
       </header>
 
-      <!-- Wallet View -->
-      <section class="view-panel is-active" id="walletView">
-        <div class="wallet-top">
+      <div class="workspace" id="workspace">
+        <!-- Wallet View -->
+        <section class="view-panel is-active" id="walletView">
+          <div class="wallet-top">
+            <div>
+              <div class="balance-label">Available balance</div>
+              <div class="balance-amount" id="balanceVal">$1,284,560</div>
+              <div class="balance-meta">
+                <div class="mini-ring-row">
+                  <svg width="24" height="24" viewBox="0 0 24 24"><circle class="mini-ring-track" cx="12" cy="12" r="9" fill="none" stroke-width="3.5"/><circle cx="12" cy="12" r="9" fill="none" stroke="var(--pd-color-peach)" stroke-width="3.5" stroke-dasharray="42 20" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
+                  <div><div class="mini-lbl">On cards</div><div class="mini-val tabular" id="onCardsVal">$1,236,480</div></div>
+                </div>
+                <div class="mini-ring-row">
+                  <svg width="24" height="24" viewBox="0 0 24 24"><circle class="mini-ring-track" cx="12" cy="12" r="9" fill="none" stroke-width="3.5"/><circle cx="12" cy="12" r="9" fill="none" stroke="var(--pd-color-lavender)" stroke-width="3.5" stroke-dasharray="26 36" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
+                  <div><div class="mini-lbl">Credit line</div><div class="mini-val tabular">$48,000</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack-slot" id="stackSlot" aria-hidden="true"></div>
+
+            <div class="quick-send">
+              <div class="qs-head">
+                <span class="qs-title">Quick send</span>
+                <span class="qs-from">from Cirrus</span>
+              </div>
+              <div class="contacts-row" id="contactsRow"></div>
+              <div class="qs-input-row">
+                <span>$</span>
+                <input type="text" id="sendAmount" value="120" aria-label="Send amount" />
+                <span class="qs-to" id="sendToLabel">to Kira</span>
+                <button class="send-go" id="btn-quick-send" aria-label="Send transfer">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wallet-bottom">
+            <!-- Spending split -->
+            <div class="split-col">
+              <div class="sec-title">Spending split</div>
+              <div class="donut-wrap">
+                <svg viewBox="0 0 200 200" width="196" height="196" aria-label="Spending distribution donut">
+                  <circle class="donut-seg is-active" data-split="groceries" cx="100" cy="100" r="72" fill="none" stroke="var(--pd-color-peach)" stroke-width="28" stroke-dasharray="198 256" stroke-linecap="butt" transform="rotate(-86 100 100)"/>
+                  <circle class="donut-seg" data-split="dining" cx="100" cy="100" r="72" fill="none" stroke="var(--pd-color-lavender)" stroke-width="28" stroke-dasharray="122 332" stroke-linecap="butt" transform="rotate(74 100 100)"/>
+                  <circle class="donut-seg" data-split="health" cx="100" cy="100" r="72" fill="none" stroke="var(--pd-color-butter)" stroke-width="28" stroke-dasharray="60 394" stroke-linecap="butt" transform="rotate(174 100 100)"/>
+                  <circle class="donut-track-bg" cx="100" cy="100" r="72" fill="none" stroke-width="28" stroke-dasharray="50 404" stroke-linecap="butt" transform="rotate(225 100 100)"/>
+                </svg>
+                <div class="donut-center">
+                  <div class="donut-pct tabular" id="donutPct">46%</div>
+                  <div class="donut-sub" id="donutName">Groceries</div>
+                  <div class="donut-sub mono" id="donutAmt">$2,217 this mo</div>
+                </div>
+              </div>
+              <div class="split-chips" id="splitChips"></div>
+            </div>
+
+            <!-- Cost chart -->
+            <div class="chart-col">
+              <div class="sec-title">Cost chart</div>
+              <div class="period-seg" role="group" aria-label="Cost timeframe">
+                <span class="period-indicator" id="periodIndicator" aria-hidden="true"></span>
+                <button class="period-btn" id="period-weekly" data-period="weekly">Weekly</button>
+                <button class="period-btn is-active" id="period-monthly" data-period="monthly">Monthly</button>
+                <button class="period-btn" id="period-annually" data-period="annually">Annually</button>
+              </div>
+              <div class="cost-svg-wrap" id="costSvgWrap">
+                <div class="cost-tooltip" id="costTooltip">W4 · $4,100</div>
+                <svg viewBox="0 0 420 140" width="100%" height="140" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="ploverLine" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" style="stop-color: var(--pd-color-lavender)"/>
+                      <stop offset="55%" style="stop-color: var(--pd-color-peach)"/>
+                      <stop offset="100%" style="stop-color: var(--pd-color-lavender)"/>
+                    </linearGradient>
+                    <linearGradient id="ploverArea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" style="stop-color: var(--pd-color-peach); stop-opacity: 0.24"/>
+                      <stop offset="100%" style="stop-color: var(--pd-color-lavender); stop-opacity: 0.0"/>
+                    </linearGradient>
+                  </defs>
+                  <line class="cost-baseline" x1="20" y1="118" x2="400" y2="118" stroke-width="1"/>
+                  <path id="costArea" d="" fill="url(#ploverArea)"/>
+                  <path id="costLine" d="" fill="none" stroke="url(#ploverLine)" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle class="cost-peak-dot" id="costPeak" cx="336" cy="28" r="5.5" stroke-width="2.5"/>
+                </svg>
+                <div class="cost-axis" id="costAxis"></div>
+              </div>
+              <div class="cat-bars" id="catBars"></div>
+            </div>
+
+            <!-- Transactions -->
+            <div class="tx-col">
+              <div class="sec-title">Transactions</div>
+              <div class="tx-list" id="txList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Cards View -->
+        <section class="view-panel" id="cardsView">
           <div>
-            <div class="balance-label">Available balance</div>
-            <div class="balance-amount" id="balanceVal">$1,284,560</div>
-            <div class="balance-meta">
-              <div class="mini-ring-row">
-                <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="var(--pd-color-surface-recessed)" stroke-width="3.5"/><circle cx="12" cy="12" r="9" fill="none" stroke="var(--pd-color-peach)" stroke-width="3.5" stroke-dasharray="42 20" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
-                <div><div class="mini-lbl">On cards</div><div class="mini-val tabular" id="onCardsVal">$1,236,480</div></div>
-              </div>
-              <div class="mini-ring-row">
-                <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="var(--pd-color-surface-recessed)" stroke-width="3.5"/><circle cx="12" cy="12" r="9" fill="none" stroke="var(--pd-color-lavender)" stroke-width="3.5" stroke-dasharray="26 36" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>
-                <div><div class="mini-lbl">Credit line</div><div class="mini-val tabular">$48,000</div></div>
-              </div>
-            </div>
+            <div class="cards-eyebrow">Your cards · 3</div>
+            <h2 class="display cards-title">Tap to flip, freeze to lock.</h2>
           </div>
+          <div class="cards-grid" id="cardsGrid"></div>
+        </section>
 
-          <div class="card-stage" aria-label="Stacked cards">
-            <button class="float-card c3" data-goto-cards>
-              <div class="fc-top"><span>Cirrus</span><span style="font-size:10px;opacity:0.6">NFC</span></div>
-              <div>
-                <div class="fc-num">4417 2208 6630 1954</div>
-                <div class="fc-exp">EXP 09/29</div>
-              </div>
-            </button>
-            <button class="float-card c2" data-goto-cards>
-              <div class="fc-top"><span>Meridian</span><span style="font-size:10px;opacity:0.6">NFC</span></div>
-              <div>
-                <div class="fc-num">5320 7741 0098 3326</div>
-                <div class="fc-exp">EXP 03/28</div>
-              </div>
-            </button>
-            <button class="float-card c1" data-goto-cards>
-              <div class="fc-top"><span>Loom</span><span style="font-size:10px;opacity:0.6">NFC</span></div>
-              <div>
-                <div class="fc-num">6011 4562 9087 7410</div>
-                <div class="fc-exp">EXP 11/27</div>
-              </div>
-            </button>
-          </div>
-
-          <div class="quick-send">
-            <div class="qs-head">
-              <span class="qs-title">Quick send</span>
-              <span class="qs-from">from Cirrus</span>
-            </div>
-            <div class="contacts-row" id="contactsRow"></div>
-            <div class="qs-input-row">
-              <span>$</span>
-              <input type="text" id="sendAmount" value="120" aria-label="Send amount" />
-              <span class="qs-to" id="sendToLabel">to Kira</span>
-              <button class="send-go" id="sendGoBtn" aria-label="Send transfer">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="wallet-bottom">
-          <!-- Spending split -->
-          <div class="split-col">
-            <div class="sec-title">Spending split</div>
-            <div class="donut-wrap">
-              <svg viewBox="0 0 200 200" width="196" height="196" aria-label="Spending distribution donut">
-                <circle cx="100" cy="100" r="72" fill="none" stroke="var(--pd-color-peach)" stroke-width="28" stroke-dasharray="198 256" stroke-linecap="butt" transform="rotate(-86 100 100)" id="segGroceries"/>
-                <circle cx="100" cy="100" r="72" fill="none" stroke="var(--pd-color-lavender)" stroke-width="28" stroke-dasharray="122 332" stroke-linecap="butt" transform="rotate(74 100 100)" id="segDining"/>
-                <circle cx="100" cy="100" r="72" fill="none" stroke="var(--pd-color-butter)" stroke-width="28" stroke-dasharray="60 394" stroke-linecap="butt" transform="rotate(174 100 100)" id="segHealth"/>
-                <circle cx="100" cy="100" r="72" fill="none" stroke="var(--pd-color-surface-recessed)" stroke-width="28" stroke-dasharray="50 404" stroke-linecap="butt" transform="rotate(225 100 100)"/>
-              </svg>
-              <div class="donut-center">
-                <div class="donut-pct tabular" id="donutPct">46%</div>
-                <div class="donut-sub" id="donutName">Groceries</div>
-                <div class="donut-sub mono" id="donutAmt">$2,217 this mo</div>
-              </div>
-            </div>
-            <div class="split-chips" id="splitChips"></div>
-          </div>
-
-          <!-- Cost chart -->
-          <div class="chart-col">
-            <div class="sec-title">Cost chart</div>
-            <div class="period-seg" role="group" aria-label="Cost timeframe">
-              <button class="period-btn" data-period="weekly">Weekly</button>
-              <button class="period-btn is-active" data-period="monthly">Monthly</button>
-              <button class="period-btn" data-period="annually">Annually</button>
-            </div>
-            <div class="cost-svg-wrap">
-              <div class="cost-tooltip" id="costTooltip">W4 · $4,100</div>
-              <svg viewBox="0 0 420 140" width="100%" height="140" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="ploverLine" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#b49ed3"/>
-                    <stop offset="55%" stop-color="#fd9d69"/>
-                    <stop offset="100%" stop-color="#b49ed3"/>
-                  </linearGradient>
-                </defs>
-                <line x1="20" y1="118" x2="400" y2="118" stroke="var(--pd-color-hairline)" stroke-width="1"/>
-                <path id="costLine" d="M20 94 C78 60, 128 112, 186 78 C244 44, 294 58, 336 28 C362 10, 386 62, 400 72" fill="none" stroke="url(#ploverLine)" stroke-width="3.2" stroke-linecap="round"/>
-                <circle id="costPeak" cx="336" cy="28" r="5" fill="var(--pd-color-peach)" stroke="var(--pd-color-surface-raised)" stroke-width="2.5"/>
-              </svg>
-            </div>
-            <div class="cat-bars" id="catBars"></div>
-          </div>
-
-          <!-- Transactions -->
-          <div class="tx-col">
-            <div class="sec-title">Transactions</div>
-            <div class="tx-list" id="txList"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Cards View -->
-      <section class="view-panel" id="cardsView">
-        <div>
-          <div style="font-size:12px;color:var(--pd-color-ink-muted);margin-bottom:2px">Your cards · 3</div>
-          <h2 class="display" style="font-size:28px;font-weight:700">Tap to flip, freeze to lock.</h2>
-        </div>
-        <div class="cards-grid" id="cardsGrid"></div>
-      </section>
+        <!-- Shared-Element FLIP Card Layer (always the same 3 DOM nodes) -->
+        <div class="shared-cards-layer is-wallet" id="sharedCardsLayer" aria-label="Payment cards"></div>
+      </div>
 
       <div class="toast" id="toast" role="status" aria-live="polite">
         <span class="toast-dot"></span>
         <div>
-          <strong style="display:block;font-size:12px" id="toastTitle">Done</strong>
-          <span style="font-size:11px;color:var(--pd-color-ink-muted)" id="toastSub">Updated</span>
+          <strong class="toast-title" id="toastTitle">Done</strong>
+          <span class="toast-sub" id="toastSub">Updated</span>
         </div>
       </div>
     </div>
@@ -854,13 +1255,16 @@
     (() => {
       const $ = (id) => document.getElementById(id);
 
+      const CARD_W = 378;
+      const CARD_H = 204;
+
       const CONTACTS = [
-        { name: 'Sora', init: 'SR', bg: '#f4c344' },
-        { name: 'Bram', init: 'BR', bg: '#c8d9e8' },
-        { name: 'Kira', init: 'KR', bg: '#fd9d69' },
-        { name: 'Oren', init: 'OR', bg: '#d8c9ee' },
-        { name: 'Lina', init: 'LN', bg: '#b8e0c9' },
-        { name: 'Mateo', init: 'MT', bg: '#f2d0be' }
+        { name: 'Sora', init: 'SR', bg: 'var(--pd-av-butter)' },
+        { name: 'Bram', init: 'BR', bg: 'var(--pd-av-sky)' },
+        { name: 'Kira', init: 'KR', bg: 'var(--pd-av-peach)' },
+        { name: 'Oren', init: 'OR', bg: 'var(--pd-av-lilac)' },
+        { name: 'Lina', init: 'LN', bg: 'var(--pd-av-mint)' },
+        { name: 'Mateo', init: 'MT', bg: 'var(--pd-av-sand)' }
       ];
 
       const SPLIT = [
@@ -869,62 +1273,114 @@
         { id: 'health', name: 'Health', pct: '14%', amt: '$674 this mo' }
       ];
 
+      // All 3 periods share exactly 13 (x,y) knots = 26 numbers (M + 4 cubic Beziers)
+      // Evenly spaced axis ticks across viewBox [20..400]: 20, 115, 210, 305, 400
       const PERIODS = {
         weekly: {
+          idx: 0,
           tip: 'Thu · $980',
-          peakX: 280, peakY: 42,
-          d: 'M20 88 C74 102, 122 52, 182 70 C236 86, 256 48, 280 42 C328 30, 366 78, 400 60',
+          peakKnot: 6,
+          axis: ['Mon', 'Tue', 'Thu', 'Sat', 'Sun'],
+          pts: [20, 90,  52, 102, 82, 62, 115, 70,  150, 78, 178, 40, 210, 40,  244, 40, 274, 70, 305, 62,  340, 52, 372, 74, 400, 62],
           bars: [{ l: 'Groceries', w: 62, v: '$1,840' }, { l: 'Dining', w: 41, v: '$1,020' }, { l: 'Health', w: 24, v: '$490' }]
         },
         monthly: {
+          idx: 1,
           tip: 'W4 · $4,100',
-          peakX: 336, peakY: 28,
-          d: 'M20 94 C78 60, 128 112, 186 78 C244 44, 294 58, 336 28 C362 10, 386 62, 400 72',
+          peakKnot: 9,
+          axis: ['W1', 'W2', 'W3', 'W4', 'W5'],
+          pts: [20, 94,  52, 68, 84, 102, 115, 84,  150, 62, 178, 72, 210, 58,  244, 44, 274, 28, 305, 28,  338, 28, 370, 60, 400, 72],
           bars: [{ l: 'Groceries', w: 78, v: '$8,240' }, { l: 'Dining', w: 54, v: '$5,010' }, { l: 'Health', w: 32, v: '$2,280' }]
         },
         annually: {
-          tip: 'Oct · $14,600',
-          peakX: 224, peakY: 22,
-          d: 'M20 100 C80 86, 146 38, 224 22 C286 10, 344 52, 400 40',
+          idx: 2,
+          tip: 'Jul · $14,600',
+          peakKnot: 6,
+          axis: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
+          pts: [20, 102, 52, 92, 84, 78, 115, 64,   150, 48, 178, 22, 210, 22,  246, 22, 274, 52, 305, 48,  340, 44, 372, 34, 400, 38],
           bars: [{ l: 'Groceries', w: 92, v: '$38,400' }, { l: 'Dining', w: 66, v: '$21,850' }, { l: 'Health', w: 40, v: '$11,200' }]
         }
       };
 
       const INITIAL_TX = [
-        { name: 'Alder Market', time: '19 Dec 2026, 08:20', amt: '-$42.80', init: 'A', bg: '#cce8d6', in: false },
-        { name: 'Harbor Transit', time: '19 Dec 2026, 07:52', amt: '-$3.20', init: 'H', bg: '#28293c', fg: '#fcfaf7', in: false },
-        { name: 'From Kira', time: '18 Dec 2026, 21:30', amt: '+$120.00', init: 'K', bg: '#fd9d69', in: true },
-        { name: 'Cedar & Co', time: '18 Dec 2026, 16:05', amt: '-$9.40', init: 'C', bg: '#f4c344', in: false },
-        { name: 'Rowan Books', time: '17 Dec 2026, 18:12', amt: '-$27.00', init: 'R', bg: '#d8c9ee', in: false },
-        { name: 'Wren Pharmacy', time: '17 Dec 2026, 10:44', amt: '-$18.60', init: 'W', bg: '#f5d2b8', in: false }
+        { name: 'Alder Market', time: '19 Dec 2026, 08:20', amt: '-$42.80', init: 'A', bg: 'var(--pd-av-mint)', isIn: false },
+        { name: 'Harbor Transit', time: '19 Dec 2026, 07:52', amt: '-$3.20', init: 'H', bg: 'var(--pd-av-slate)', fg: 'var(--pd-av-ivory)', isIn: false },
+        { name: 'From Kira', time: '18 Dec 2026, 21:30', amt: '+$120.00', init: 'K', bg: 'var(--pd-av-peach)', isIn: true },
+        { name: 'Cedar & Co', time: '18 Dec 2026, 16:05', amt: '-$9.40', init: 'C', bg: 'var(--pd-av-butter)', isIn: false },
+        { name: 'Rowan Books', time: '17 Dec 2026, 18:12', amt: '-$27.00', init: 'R', bg: 'var(--pd-av-lilac)', isIn: false },
+        { name: 'Wren Pharmacy', time: '17 Dec 2026, 10:44', amt: '-$18.60', init: 'W', bg: 'var(--pd-av-sand)', isIn: false }
       ];
 
       const CARDS = [
-        { id: 'cirrus', name: 'Cirrus', num: '4417 2208 6630 1954', exp: '09/29', cvv: '814', bal: '$812,400', limit: '$3,720 / $12,000', frozen: false, flipped: false, perms: [true, true, false] },
-        { id: 'meridian', name: 'Meridian', num: '5320 7741 0098 3326', exp: '03/28', cvv: '482', bal: '$356,080', limit: '$2,140 / $8,000', frozen: false, flipped: false, perms: [true, true, true] },
-        { id: 'loom', name: 'Loom', num: '6011 4562 9087 7410', exp: '11/27', cvv: '209', bal: '$68,000', limit: '$610 / $5,000', frozen: false, flipped: false, perms: [false, true, false] }
+        {
+          id: 'cirrus', name: 'Cirrus', num: '4417 2208 6630 1954', exp: '09/29', cvv: '814',
+          bal: '$812,400', limit: '$3,720 / $12,000', frozen: false, flipped: false, perms: [true, true, false],
+          stack: { dx: 48, dy: -46, rot: -13, scale: 0.56, z: 1 }, cardsZ: 1
+        },
+        {
+          id: 'meridian', name: 'Meridian', num: '5320 7741 0098 3326', exp: '03/28', cvv: '482',
+          bal: '$356,080', limit: '$2,140 / $8,000', frozen: false, flipped: false, perms: [true, true, true],
+          stack: { dx: 26, dy: 4, rot: 1.5, scale: 0.56, z: 2 }, cardsZ: 2
+        },
+        {
+          id: 'loom', name: 'Loom', num: '6011 4562 9087 7410', exp: '11/27', cvv: '209',
+          bal: '$68,000', limit: '$610 / $5,000', frozen: false, flipped: false, perms: [false, true, false],
+          stack: { dx: -52, dy: 52, rot: -11, scale: 0.56, z: 3 }, cardsZ: 3
+        }
       ];
 
       const state = {
         theme: 'light',
         view: 'wallet',
         balance: 1284560,
+        displayBalance: 1284560,
         onCards: 1236480,
+        displayOnCards: 1236480,
         contact: 'Kira',
         split: 'groceries',
         period: 'monthly',
         tx: INITIAL_TX.slice(),
-        toastTimer: null
+        toastTimer: null,
+        chartPts: PERIODS.monthly.pts.slice(),
+        chartPeakX: PERIODS.monthly.pts[PERIODS.monthly.peakKnot * 2],
+        chartPeakY: PERIODS.monthly.pts[PERIODS.monthly.peakKnot * 2 + 1],
+        chartRaf: 0,
+        balanceRaf: 0
       };
 
-      const fmt = (n) => '$' + n.toLocaleString('en-US');
+      const cardEls = new Map();
+      const cardPoses = new Map();
+      const permLabels = ['Online payments', 'Contactless', 'Spend abroad'];
+
+      const fmt = (n) => '$' + Math.round(n).toLocaleString('en-US');
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+      const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function buildCurvePath(pts) {
+        return `M${pts[0].toFixed(1)} ${pts[1].toFixed(1)} ` +
+          `C${pts[2].toFixed(1)} ${pts[3].toFixed(1)}, ${pts[4].toFixed(1)} ${pts[5].toFixed(1)}, ${pts[6].toFixed(1)} ${pts[7].toFixed(1)} ` +
+          `C${pts[8].toFixed(1)} ${pts[9].toFixed(1)}, ${pts[10].toFixed(1)} ${pts[11].toFixed(1)}, ${pts[12].toFixed(1)} ${pts[13].toFixed(1)} ` +
+          `C${pts[14].toFixed(1)} ${pts[15].toFixed(1)}, ${pts[16].toFixed(1)} ${pts[17].toFixed(1)}, ${pts[18].toFixed(1)} ${pts[19].toFixed(1)} ` +
+          `C${pts[20].toFixed(1)} ${pts[21].toFixed(1)}, ${pts[22].toFixed(1)} ${pts[23].toFixed(1)}, ${pts[24].toFixed(1)} ${pts[25].toFixed(1)}`;
+      }
+
+      function buildAreaPath(pts) {
+        return `${buildCurvePath(pts)} L${pts[24].toFixed(1)} 118 L${pts[0].toFixed(1)} 118 Z`;
+      }
 
       function showToast(title, sub) {
         $('toastTitle').textContent = title;
         $('toastSub').textContent = sub;
         $('toast').classList.add('is-open');
         clearTimeout(state.toastTimer);
-        state.toastTimer = setTimeout(() => $('toast').classList.remove('is-open'), 2400);
+        state.toastTimer = setTimeout(() => $('toast').classList.remove('is-open'), 2300);
+      }
+
+      function updateNavIndicator() {
+        const active = document.querySelector(`.nav-tab[data-view="${state.view}"]`) || $('nav-wallet');
+        const ind = $('navIndicator');
+        ind.style.width = `${active.offsetWidth}px`;
+        ind.style.transform = `translateX(${active.offsetLeft - 4}px)`;
       }
 
       function renderTheme() {
@@ -932,15 +1388,6 @@
         $('themeIcon').innerHTML = state.theme === 'dark'
           ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/>'
           : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-      }
-
-      function renderView() {
-        document.querySelectorAll('.nav-tab').forEach((t) => {
-          const match = t.dataset.view === state.view || (state.view === 'insights' && t.dataset.view === 'wallet');
-          t.classList.toggle('is-active', t.dataset.view === state.view);
-        });
-        $('walletView').classList.toggle('is-active', state.view !== 'cards');
-        $('cardsView').classList.toggle('is-active', state.view === 'cards');
       }
 
       function renderContacts() {
@@ -964,6 +1411,11 @@
         $('donutPct').textContent = item.pct;
         $('donutName').textContent = item.name;
         $('donutAmt').textContent = item.amt;
+        document.querySelectorAll('.donut-seg').forEach((seg) => {
+          const active = seg.dataset.split === state.split;
+          seg.classList.toggle('is-active', active);
+          seg.classList.toggle('is-dim', !active);
+        });
         const wrap = $('splitChips');
         wrap.innerHTML = '';
         SPLIT.forEach((s) => {
@@ -975,184 +1427,483 @@
         });
       }
 
-      function renderPeriod() {
-        const p = PERIODS[state.period];
-        document.querySelectorAll('.period-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.period === state.period));
-        $('costTooltip').textContent = p.tip;
-        $('costLine').setAttribute('d', p.d);
-        $('costPeak').setAttribute('cx', p.peakX);
-        $('costPeak').setAttribute('cy', p.peakY);
+      function initCatBars() {
         const bars = $('catBars');
         bars.innerHTML = '';
-        p.bars.forEach((row) => {
+        PERIODS.monthly.bars.forEach((row) => {
           const div = document.createElement('div');
           div.className = 'cat-row';
-          div.innerHTML = `<div class="cat-track"><div class="cat-fill" style="width:${row.w}%">${row.l}</div></div><span class="cat-amt">${row.v}</span>`;
+          div.innerHTML = `<div class="cat-track"><span class="cat-fill-bar" style="transform:scaleX(${row.w / 100})"></span><span class="cat-fill-label">${row.l}</span></div><span class="cat-amt tabular">${row.v}</span>`;
           bars.appendChild(div);
         });
       }
 
-      function renderTx() {
-        const list = $('txList');
-        list.innerHTML = '';
-        state.tx.slice(0, 6).forEach((t) => {
-          const row = document.createElement('div');
-          row.className = 'tx-row';
-          row.innerHTML = `<span class="tx-ico" style="background:${t.bg};color:${t.fg || '#1f2030'}">${t.init}</span><div class="tx-meta"><div class="tx-name">${t.name}</div><div class="tx-time">${t.time}</div></div><span class="tx-amt ${t.in ? 'is-in' : ''}">${t.amt}</span>`;
-          list.appendChild(row);
-        });
+      function placeCostTooltip(px, py) {
+        const tip = $('costTooltip');
+        tip.style.left = `${(px / 420) * 100}%`;
+        tip.style.top = `${(py / 140) * 140}px`;
       }
 
-      function renderCards() {
+      function applyChartState(pts, px, py) {
+        $('costLine').setAttribute('d', buildCurvePath(pts));
+        $('costArea').setAttribute('d', buildAreaPath(pts));
+        $('costPeak').setAttribute('cx', px.toFixed(1));
+        $('costPeak').setAttribute('cy', py.toFixed(1));
+        placeCostTooltip(px, py);
+      }
+
+      function renderPeriod(animate = true) {
+        const p = PERIODS[state.period];
+        document.querySelectorAll('.period-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.period === state.period));
+        $('periodIndicator').style.transform = `translateX(${p.idx * 100}%)`;
+        $('costTooltip').textContent = p.tip;
+
+        const axis = $('costAxis');
+        axis.innerHTML = p.axis.map((lbl) => `<span>${lbl}</span>`).join('');
+
+        const barEls = $('catBars').querySelectorAll('.cat-fill-bar');
+        const labelEls = $('catBars').querySelectorAll('.cat-fill-label');
+        const amts = $('catBars').querySelectorAll('.cat-amt');
+        p.bars.forEach((row, i) => {
+          if (barEls[i]) barEls[i].style.transform = `scaleX(${row.w / 100})`;
+          if (labelEls[i]) labelEls[i].textContent = row.l;
+          if (amts[i]) amts[i].textContent = row.v;
+        });
+
+        const toPts = p.pts;
+        const toPeakX = toPts[p.peakKnot * 2];
+        const toPeakY = toPts[p.peakKnot * 2 + 1];
+
+        cancelAnimationFrame(state.chartRaf);
+        if (!animate || prefersReducedMotion()) {
+          state.chartPts = toPts.slice();
+          state.chartPeakX = toPeakX;
+          state.chartPeakY = toPeakY;
+          applyChartState(toPts, toPeakX, toPeakY);
+          return;
+        }
+
+        const fromPts = state.chartPts.slice();
+        const fromPeakX = state.chartPeakX;
+        const fromPeakY = state.chartPeakY;
+        const start = performance.now();
+        const dur = 450;
+
+        function tick(now) {
+          const raw = Math.min(1, (now - start) / dur);
+          const t = easeOutCubic(raw);
+          const cur = fromPts.map((v, i) => v + (toPts[i] - v) * t);
+          const cx = fromPeakX + (toPeakX - fromPeakX) * t;
+          const cy = fromPeakY + (toPeakY - fromPeakY) * t;
+          state.chartPts = cur;
+          state.chartPeakX = cx;
+          state.chartPeakY = cy;
+          applyChartState(cur, cx, cy);
+          if (raw < 1) {
+            state.chartRaf = requestAnimationFrame(tick);
+          }
+        }
+        state.chartRaf = requestAnimationFrame(tick);
+      }
+
+      function animateBalanceTo(targetBal, targetOnCards) {
+        cancelAnimationFrame(state.balanceRaf);
+        if (prefersReducedMotion()) {
+          state.displayBalance = targetBal;
+          state.displayOnCards = targetOnCards;
+          $('balanceVal').textContent = fmt(targetBal);
+          $('onCardsVal').textContent = fmt(targetOnCards);
+          return;
+        }
+        const fromBal = state.displayBalance;
+        const fromOn = state.displayOnCards;
+        const start = performance.now();
+        const dur = 400;
+
+        function tick(now) {
+          const raw = Math.min(1, (now - start) / dur);
+          const t = easeOutCubic(raw);
+          state.displayBalance = fromBal + (targetBal - fromBal) * t;
+          state.displayOnCards = fromOn + (targetOnCards - fromOn) * t;
+          $('balanceVal').textContent = fmt(state.displayBalance);
+          $('onCardsVal').textContent = fmt(state.displayOnCards);
+          if (raw < 1) {
+            state.balanceRaf = requestAnimationFrame(tick);
+          }
+        }
+        state.balanceRaf = requestAnimationFrame(tick);
+      }
+
+      function createTxNode(t) {
+        const row = document.createElement('div');
+        row.className = 'tx-row';
+        row.innerHTML = `<span class="tx-ico" style="background:${t.bg};color:${t.fg || 'var(--pd-color-chip-ink)'}">${t.init}</span><div class="tx-meta"><div class="tx-name">${t.name}</div><div class="tx-time">${t.time}</div></div><span class="tx-amt ${t.isIn ? 'is-in' : ''}">${t.amt}</span>`;
+        return row;
+      }
+
+      function renderTx(animateInsert = false) {
+        const list = $('txList');
+        if (animateInsert && list.firstElementChild && !prefersReducedMotion()) {
+          const newNode = createTxNode(state.tx[0]);
+          const existing = Array.from(list.children);
+          const firstTops = existing.map((el) => el.getBoundingClientRect().top);
+          list.insertBefore(newNode, list.firstElementChild);
+          while (list.children.length > 6) list.removeChild(list.lastElementChild);
+
+          newNode.animate([
+            { opacity: 0, transform: 'translateY(-14px) scale(0.96)' },
+            { opacity: 1, transform: 'none' }
+          ], { duration: 380, easing: 'cubic-bezier(0.34, 1.18, 0.64, 1)' });
+
+          existing.forEach((el, idx) => {
+            if (!el.isConnected) return;
+            const dy = firstTops[idx] - el.getBoundingClientRect().top;
+            if (Math.abs(dy) > 0.5) {
+              el.animate([
+                { transform: `translateY(${dy}px)` },
+                { transform: 'none' }
+              ], { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+            }
+          });
+          return;
+        }
+        list.innerHTML = '';
+        state.tx.slice(0, 6).forEach((t) => list.appendChild(createTxNode(t)));
+      }
+
+      function frostBadgeSvg() {
+        return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>';
+      }
+
+      function initCardsGrid() {
         const grid = $('cardsGrid');
         grid.innerHTML = '';
-        const permLabels = ['Online payments', 'Contactless', 'Spend abroad'];
         CARDS.forEach((c) => {
           const tile = document.createElement('div');
           tile.className = 'card-tile' + (c.frozen ? ' is-frozen' : '');
+          tile.id = `tile-${c.id}`;
           tile.innerHTML = `
-            <div class="flip-scene ${c.flipped ? 'is-flipped' : ''}" data-flip="${c.id}">
-              <div class="flip-inner">
-                <div class="flip-face">
-                  <div class="fc-top"><span>${c.name}</span><span class="mono" style="font-size:10px;opacity:0.65">VIRTUAL</span></div>
-                  <div>
-                    <div class="fc-num" style="font-size:14px">${c.num}</div>
-                    <div class="fc-exp" style="font-size:10.5px;margin-top:4px">EXP ${c.exp}</div>
+            <div class="card-slot" data-slot="${c.id}" aria-hidden="true"></div>
+            <div class="card-meta-panel">
+              <div class="card-balance-row">
+                <div>
+                  <div class="cb-num tabular">${c.bal}</div>
+                  <div class="cb-limit mono">Limit ${c.limit}</div>
+                </div>
+                <button class="freeze-btn" id="btn-freeze-${c.id}" data-freeze="${c.id}">
+                  <span class="freeze-label">${c.frozen ? 'Unfreeze' : 'Freeze'}</span>
+                </button>
+              </div>
+              <div class="perm-card">
+                ${permLabels.map((lbl, idx) => `
+                  <div class="perm-row">
+                    <span>${lbl}</span>
+                    <button class="switch ${c.perms[idx] ? 'is-on' : ''}" id="perm-${c.id}-${idx}" data-perm="${c.id}:${idx}" aria-label="Toggle ${lbl}"><span class="switch-knob"></span></button>
                   </div>
-                  <div class="frost-overlay"><span class="frost-badge">Frozen</span></div>
-                </div>
-                <div class="flip-face is-back">
-                  <div class="stripe-bar"></div>
-                  <div class="cvv-strip">${c.cvv}</div>
-                  <div class="fc-exp" style="letter-spacing:0.12em">PLOVER · ISSUED BY MERIDIAN</div>
-                  <div class="frost-overlay"><span class="frost-badge">Frozen</span></div>
-                </div>
+                `).join('')}
               </div>
-            </div>
-            <div class="card-balance-row">
-              <div>
-                <div class="cb-num tabular">${c.bal}</div>
-                <div class="mono" style="font-size:10.5px;color:var(--pd-color-ink-muted)">Limit ${c.limit}</div>
-              </div>
-              <button class="freeze-btn" data-freeze="${c.id}">${c.frozen ? 'Unfreeze' : 'Freeze'}</button>
-            </div>
-            <div class="perm-card">
-              ${permLabels.map((lbl, idx) => `
-                <div class="perm-row">
-                  <span>${lbl}</span>
-                  <button class="switch ${c.perms[idx] ? 'is-on' : ''}" data-perm="${c.id}:${idx}" aria-label="Toggle ${lbl}"><span class="switch-knob"></span></button>
-                </div>
-              `).join('')}
             </div>
           `;
           grid.appendChild(tile);
         });
 
-        grid.querySelectorAll('[data-flip]').forEach((el) => el.addEventListener('click', () => {
-          const card = CARDS.find((x) => x.id === el.dataset.flip);
-          card.flipped = !card.flipped;
-          renderCards();
-        }));
-        grid.querySelectorAll('[data-freeze]').forEach((el) => el.addEventListener('click', () => {
-          const card = CARDS.find((x) => x.id === el.dataset.freeze);
-          card.frozen = !card.frozen;
-          renderCards();
-          showToast(card.frozen ? `${card.name} frozen` : `${card.name} active`, card.frozen ? 'New payments are declined until unfrozen' : 'Ready for spending');
-        }));
-        grid.querySelectorAll('[data-perm]').forEach((el) => el.addEventListener('click', () => {
-          const [cid, idx] = el.dataset.perm.split(':');
-          const card = CARDS.find((x) => x.id === cid);
-          card.perms[Number(idx)] = !card.perms[Number(idx)];
-          renderCards();
-        }));
+        grid.querySelectorAll('[data-freeze]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const card = CARDS.find((x) => x.id === btn.dataset.freeze);
+            card.frozen = !card.frozen;
+            syncCardVisualState(card);
+            showToast(
+              card.frozen ? `${card.name} frozen` : `${card.name} active`,
+              card.frozen ? 'New payments are declined until unfrozen' : 'Ready for spending'
+            );
+          });
+        });
+
+        grid.querySelectorAll('[data-perm]').forEach((sw) => {
+          sw.addEventListener('click', () => {
+            const [cid, idx] = sw.dataset.perm.split(':');
+            const card = CARDS.find((x) => x.id === cid);
+            card.perms[Number(idx)] = !card.perms[Number(idx)];
+            sw.classList.toggle('is-on', card.perms[Number(idx)]);
+          });
+        });
       }
 
-      document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => {
-        state.view = b.dataset.view;
-        renderView();
-      }));
-      document.querySelectorAll('[data-goto-cards]').forEach((b) => b.addEventListener('click', () => {
-        state.view = 'cards';
-        renderView();
-      }));
-      document.querySelectorAll('.period-btn').forEach((b) => b.addEventListener('click', () => {
-        state.period = b.dataset.period;
-        renderPeriod();
-      }));
-      $('themeBtn').addEventListener('click', () => {
+      function initSharedCards() {
+        const layer = $('sharedCardsLayer');
+        layer.innerHTML = '';
+        CARDS.forEach((c) => {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'shared-card';
+          el.id = `card-${c.id}`;
+          el.setAttribute('aria-label', `${c.name} card`);
+          el.innerHTML = `
+            <div class="card-hover-wrap">
+              <div class="flip-inner">
+                <div class="flip-face is-front">
+                  <div class="card-brand-row">
+                    <span class="card-brand-name"><span class="card-brand-gem"></span>${c.name}</span>
+                    <span class="card-tier">VIRTUAL</span>
+                  </div>
+                  <div>
+                    <div class="card-number">${c.num}</div>
+                    <div class="card-exp">EXP ${c.exp}</div>
+                  </div>
+                  <div class="frost-overlay">
+                    <span class="frost-badge">${frostBadgeSvg()}Frozen</span>
+                  </div>
+                </div>
+                <div class="flip-face is-back">
+                  <div class="stripe-bar"></div>
+                  <div class="cvv-strip">${c.cvv}</div>
+                  <div class="card-issuer">PLOVER · ISSUED BY MERIDIAN</div>
+                  <div class="frost-overlay">
+                    <span class="frost-badge">${frostBadgeSvg()}Frozen</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          el.addEventListener('click', () => {
+            if (state.view !== 'cards') {
+              switchView('cards');
+              return;
+            }
+            c.flipped = !c.flipped;
+            syncCardVisualState(c);
+          });
+          layer.appendChild(el);
+          cardEls.set(c.id, el);
+        });
+      }
+
+      function syncCardVisualState(card) {
+        const el = cardEls.get(card.id);
+        if (el) {
+          el.classList.toggle('is-flipped', card.flipped);
+          el.classList.toggle('is-frozen', card.frozen);
+        }
+        const tile = $(`tile-${card.id}`);
+        if (tile) tile.classList.toggle('is-frozen', card.frozen);
+        const btn = $(`btn-freeze-${card.id}`);
+        if (btn) {
+          const lbl = btn.querySelector('.freeze-label');
+          if (lbl) lbl.textContent = card.frozen ? 'Unfreeze' : 'Freeze';
+        }
+      }
+
+      function computePose(view, card) {
+        const layerRect = $('sharedCardsLayer').getBoundingClientRect();
+        if (view === 'cards') {
+          const slot = document.querySelector(`.card-slot[data-slot="${card.id}"]`);
+          const r = slot.getBoundingClientRect();
+          return {
+            left: r.left - layerRect.left + (r.width - CARD_W) / 2,
+            top: r.top - layerRect.top + (r.height - CARD_H) / 2,
+            rot: 0,
+            scale: 1,
+            z: card.cardsZ
+          };
+        }
+        const stackRect = $('stackSlot').getBoundingClientRect();
+        const cx = stackRect.left - layerRect.left + stackRect.width / 2 + card.stack.dx;
+        const cy = stackRect.top - layerRect.top + stackRect.height / 2 + card.stack.dy;
+        return {
+          left: cx - CARD_W / 2,
+          top: cy - CARD_H / 2,
+          rot: card.stack.rot,
+          scale: card.stack.scale,
+          z: card.stack.z
+        };
+      }
+
+      function poseTransform(pose) {
+        if (pose.rot === 0 && pose.scale === 1) return 'none';
+        return `rotate(${pose.rot}deg) scale(${pose.scale})`;
+      }
+
+      function placeCardsImmediate() {
+        const isCards = state.view === 'cards';
+        $('sharedCardsLayer').classList.toggle('is-cards', isCards);
+        $('sharedCardsLayer').classList.toggle('is-wallet', !isCards);
+        CARDS.forEach((c) => {
+          const el = cardEls.get(c.id);
+          const pose = computePose(state.view, c);
+          el.style.left = `${pose.left.toFixed(1)}px`;
+          el.style.top = `${pose.top.toFixed(1)}px`;
+          el.style.zIndex = String(pose.z);
+          el.style.transform = poseTransform(pose);
+          cardPoses.set(c.id, pose);
+        });
+      }
+
+      function switchView(nextView) {
+        const normalized = nextView === 'insights' ? 'insights' : nextView;
+        const prevIsCards = state.view === 'cards';
+        const nextIsCards = normalized === 'cards';
+        state.view = normalized;
+
+        document.querySelectorAll('.nav-tab').forEach((t) => {
+          t.classList.toggle('is-active', t.dataset.view === state.view);
+        });
+        updateNavIndicator();
+
+        if (prevIsCards === nextIsCards) {
+          $('walletView').classList.toggle('is-active', !nextIsCards);
+          $('cardsView').classList.toggle('is-active', nextIsCards);
+          return;
+        }
+
+        // 1. FIRST: measure live bounding rects and visual angle/scale of the 3 shared cards
+        const firstMap = new Map();
+        CARDS.forEach((c) => {
+          const el = cardEls.get(c.id);
+          const rect = el.getBoundingClientRect();
+          const prevPose = cardPoses.get(c.id) || computePose(prevIsCards ? 'cards' : 'wallet', c);
+          el.getAnimations().forEach((a) => a.cancel());
+          firstMap.set(c.id, {
+            cx: rect.left + rect.width / 2,
+            cy: rect.top + rect.height / 2,
+            rot: prevPose.rot,
+            scale: prevPose.scale
+          });
+        });
+
+        // 2. Toggle active panel classes (cards view switches to 3-col grid layout)
+        $('walletView').classList.toggle('is-active', !nextIsCards);
+        $('cardsView').classList.toggle('is-active', nextIsCards);
+        $('sharedCardsLayer').classList.toggle('is-cards', nextIsCards);
+        $('sharedCardsLayer').classList.toggle('is-wallet', !nextIsCards);
+
+        // 3. LAST: commit resting coordinates in target view, measure actual rects, INVERT & PLAY via WAAPI
+        const layerRect = $('sharedCardsLayer').getBoundingClientRect();
+        CARDS.forEach((c, idx) => {
+          const el = cardEls.get(c.id);
+          const lastPose = computePose(nextIsCards ? 'cards' : 'wallet', c);
+          const endTransform = poseTransform(lastPose);
+          el.style.left = `${lastPose.left.toFixed(1)}px`;
+          el.style.top = `${lastPose.top.toFixed(1)}px`;
+          el.style.zIndex = String(lastPose.z);
+          el.style.transform = endTransform;
+          cardPoses.set(c.id, lastPose);
+
+          if (prefersReducedMotion()) return;
+
+          const first = firstMap.get(c.id);
+          const lastCx = layerRect.left + lastPose.left + CARD_W / 2;
+          const lastCy = layerRect.top + lastPose.top + CARD_H / 2;
+          const dx = first.cx - lastCx;
+          const dy = first.cy - lastCy;
+          const invertTransform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${first.rot}deg) scale(${first.scale})`;
+
+          el.classList.add('is-flying');
+          const anim = el.animate(
+            [
+              { transform: invertTransform },
+              { transform: endTransform }
+            ],
+            {
+              duration: 540,
+              delay: idx * 24,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'both'
+            }
+          );
+          anim.onfinish = () => {
+            el.classList.remove('is-flying');
+            anim.cancel();
+          };
+          anim.oncancel = () => {
+            el.classList.remove('is-flying');
+          };
+        });
+      }
+
+      // Wire controls
+      document.querySelectorAll('.nav-tab').forEach((b) => {
+        b.addEventListener('click', () => switchView(b.dataset.view));
+      });
+      document.querySelectorAll('.period-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (state.period === b.dataset.period) return;
+          state.period = b.dataset.period;
+          renderPeriod(true);
+        });
+      });
+      document.querySelectorAll('.donut-seg').forEach((seg) => {
+        seg.addEventListener('click', () => {
+          state.split = seg.dataset.split;
+          renderSplit();
+        });
+      });
+      $('btn-theme-toggle').addEventListener('click', () => {
         state.theme = state.theme === 'light' ? 'dark' : 'light';
         renderTheme();
       });
-      $('sendGoBtn').addEventListener('click', () => {
+      $('btn-quick-send').addEventListener('click', () => {
         const amt = Math.max(1, parseInt($('sendAmount').value.replace(/\D/g, ''), 10) || 120);
         state.balance -= amt;
         state.onCards -= amt;
-        $('balanceVal').textContent = fmt(state.balance);
-        $('onCardsVal').textContent = fmt(state.onCards);
-        state.tx.unshift({ name: `To ${state.contact}`, time: 'Just now', amt: `-$${amt.toFixed(2)}`, init: state.contact[0], bg: '#fd9d69', in: false });
-        renderTx();
+        animateBalanceTo(state.balance, state.onCards);
+        state.tx.unshift({
+          name: `To ${state.contact}`,
+          time: 'Just now',
+          amt: `-$${amt.toFixed(2)}`,
+          init: state.contact[0],
+          bg: 'var(--pd-av-peach)',
+          isIn: false
+        });
+        renderTx(true);
         showToast(`$${amt} sent to ${state.contact}`, 'From Cirrus · 1954 · arrives instantly');
       });
 
+      window.addEventListener('resize', () => {
+        updateNavIndicator();
+        placeCardsImmediate();
+      });
+
+      // Boot
       renderTheme();
-      renderView();
       renderContacts();
       renderSplit();
-      renderPeriod();
-      renderTx();
-      renderCards();
+      initCatBars();
+      renderPeriod(false);
+      renderTx(false);
+      initCardsGrid();
+      initSharedCards();
+      requestAnimationFrame(() => {
+        updateNavIndicator();
+        placeCardsImmediate();
+      });
+      // Synchronously place once right away for instant first frame
+      updateNavIndicator();
+      placeCardsImmediate();
 
-      // Deterministic capture hook
-      if (new URLSearchParams(window.location.search).get('capture') === '1') {
-        window.__demoCapture = {
-          durationMs: 7500,
-          fps: 24,
-          seek(ms) {
-            const t = Math.max(0, Math.min(7500, ms));
-            state.theme = 'light';
-            state.view = 'wallet';
-            state.period = 'monthly';
-            state.balance = 1284560;
-            state.onCards = 1236480;
-            state.tx = INITIAL_TX.slice();
-            CARDS.forEach((c) => { c.frozen = false; c.flipped = false; });
-            $('toast').classList.remove('is-open');
-
-            if (t >= 1400 && t < 2500) {
-              state.balance = 1284440;
-              state.onCards = 1236360;
-              state.tx = [{ name: 'To Kira', time: 'Just now', amt: '-$120.00', init: 'K', bg: '#fd9d69', in: false }, ...INITIAL_TX];
-              $('toastTitle').textContent = '$120 sent to Kira';
-              $('toastSub').textContent = 'From Cirrus · 1954 · arrives instantly';
-              $('toast').classList.add('is-open');
-            }
-            if (t >= 2500 && t < 4800) {
-              state.view = 'cards';
-              if (t >= 3100) CARDS[1].flipped = true;
-              if (t >= 3900) {
-                CARDS[1].frozen = true;
-                $('toastTitle').textContent = 'Meridian frozen';
-                $('toastSub').textContent = 'New payments are declined until unfrozen';
-                $('toast').classList.add('is-open');
-              }
-            }
-            if (t >= 4800 && t < 7100) {
-              state.view = 'wallet';
-              state.theme = 'dark';
-              state.period = 'annually';
-            }
-
-            $('balanceVal').textContent = fmt(state.balance);
-            $('onCardsVal').textContent = fmt(state.onCards);
-            renderTheme();
-            renderView();
-            renderPeriod();
-            renderTx();
-            renderCards();
-          }
-        };
-        window.__demoCapture.seek(0);
-      }
+      // 30fps real-interaction director protocol
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 9200,
+        cursorStart: { x: 860, y: 420 },
+        steps: [
+          { at: 180, moveTo: '#btn-quick-send', duration: 360 },
+          { at: 580, click: '#btn-quick-send', pressMs: 90 },
+          { at: 1600, moveTo: '#nav-cards', duration: 400 },
+          { at: 2040, click: '#nav-cards', pressMs: 90 },
+          { at: 2980, moveTo: '#card-meridian', duration: 380 },
+          { at: 3400, click: '#card-meridian', pressMs: 90 },
+          { at: 4180, moveTo: '#btn-freeze-meridian', duration: 340 },
+          { at: 4560, click: '#btn-freeze-meridian', pressMs: 90 },
+          { at: 5500, moveTo: '#nav-wallet', duration: 400 },
+          { at: 5940, click: '#nav-wallet', pressMs: 90 },
+          { at: 6880, moveTo: '#btn-theme-toggle', duration: 360 },
+          { at: 7280, click: '#btn-theme-toggle', pressMs: 90 },
+          { at: 7680, moveTo: '#period-annually', duration: 340 },
+          { at: 8060, click: '#period-annually', pressMs: 90 },
+          { at: 8560, moveTo: '#btn-theme-toggle', duration: 300 },
+          { at: 8880, click: '#btn-theme-toggle', pressMs: 80 }
+        ]
+      };
     })();
   </script>
 </body>
