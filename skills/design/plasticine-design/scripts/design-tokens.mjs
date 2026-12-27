@@ -407,8 +407,8 @@ export function validateDesign(data, body = '') {
       }
     }
     if (data.mode === 'operate') {
-      if (Number.isInteger(dials.motion) && dials.motion > 5) {
-        warnings.push(`operate mode usually keeps dials.motion <= 5 (got ${dials.motion})`);
+      if (Number.isInteger(dials.motion) && dials.motion > 6) {
+        warnings.push(`operate mode usually keeps dials.motion <= 6 (got ${dials.motion})`);
       }
       if (Number.isInteger(dials.density) && dials.density < 5) {
         warnings.push(`operate mode usually keeps dials.density >= 5 (got ${dials.density})`);

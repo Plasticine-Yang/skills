@@ -32,5 +32,5 @@
 - 执行前必读 [动效编排](motion-choreography.md)，保持既有布局与业务文案不变。
 - 先写 4 行 **Motion Thesis**（主角时刻 / 状态连续性 / 即时触感 / 频率预算）。
 - **第一层（必做触感）**：补齐按钮 `:active scale(0.97)`、弹层从 `scale(0.95)` 绑定触发原点展开、可打断状态过渡与 `@media (hover: hover)` 悬停隔离。
-- **第二层（`motion >= 4`）**：补 1 处单次首屏错峰入场与至少 1 处状态连续性过渡（Tab 共享指示条、弹层或滚动揭示）；若当前为 `operate` / `read`（`1–3`）且用户希望更强表现，先确认后再上调 `DESIGN.md` 或单页覆写的 `dials.motion`。
-- **同步清理**：修复 `ease-in` 曲线、重排属性过渡与缺失的 `prefers-reduced-motion` 降级。
+- **第二层（`motion >= 4`）**：补齐 FLIP 空间连续性过渡（视图/卡片/布局形变）、数值与 SVG 图形插值及操作因果链（悬停→按压→落地→伴随反馈），`persuade` 可加 1 处单次首屏错峰入场；高交互 `operate` 界面确认后可平滑提升至 `4–6`（仍禁无故首屏入场）。
+- **同步清理**：修复 `ease-in` 曲线、重排属性过渡、块外 `transition/animation: none !important` 与缺失的 `prefers-reduced-motion` 降级。

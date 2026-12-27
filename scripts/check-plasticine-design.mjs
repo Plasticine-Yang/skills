@@ -89,6 +89,23 @@ export async function checkPlasticineDesign(skillDir) {
     assert(lowContrastReport.errors.some((e) => e.includes('colors.ink on colors.bg')), `Expected ink/bg contrast error: ${lowContrastReport.errors}`);
     assert(lowContrastReport.errors.some((e) => e.includes('colors.accent-ink on colors.accent')), `Expected accent-ink/accent contrast error: ${lowContrastReport.errors}`);
 
+    // 1b. design-tokens.mjs: operate mode allows dials.motion up to 6 without warning; 7 warns
+    const opMotionBase = (await readFile(opDesign, 'utf8')).replace('mode: read', 'mode: operate').replace(/density: \d+/, 'density: 7');
+    const opMotion6 = join(sandbox, 'operate-motion6-DESIGN.md');
+    await writeFile(opMotion6, opMotionBase.replace(/motion: \d+/, 'motion: 6'));
+    const opMotion6Val = JSON.parse(runScript('scripts/design-tokens.mjs', ['validate', opMotion6, '--json']).stdout);
+    assert.equal(opMotion6Val.valid, true);
+    assert.deepEqual(opMotion6Val.warnings, [], `operate with motion: 6 must not warn: ${opMotion6Val.warnings.join('; ')}`);
+
+    const opMotion7 = join(sandbox, 'operate-motion7-DESIGN.md');
+    await writeFile(opMotion7, opMotionBase.replace(/motion: \d+/, 'motion: 7'));
+    const opMotion7Val = JSON.parse(runScript('scripts/design-tokens.mjs', ['validate', opMotion7, '--json']).stdout);
+    assert.equal(opMotion7Val.valid, true);
+    assert(
+      opMotion7Val.warnings.some((w) => w.includes('operate mode usually keeps dials.motion <= 6 (got 7)')),
+      `operate with motion: 7 should warn: ${opMotion7Val.warnings.join('; ')}`,
+    );
+
     // 2. Page override merge + CSS & DTCG export
     const masterDesign = join(sandbox, 'master-DESIGN.md');
     await tokensMod.initDesignMd({ mode: 'operate', name: 'Console', outPath: masterDesign });
@@ -215,14 +232,17 @@ export async function checkPlasticineDesign(skillDir) {
     await writeFile(join(cleanDir, 'app.css'), [
       '.btn { transition: transform 160ms ease, opacity 160ms ease; }',
       '.fade-both { transition: opacity 160ms ease-in-out; }',
+      '.micro-spring { transition: transform 240ms cubic-bezier(0.34, 1.18, 0.64, 1); }',
       '@keyframes fade { from { opacity: 0; } to { opacity: 1; } }',
-      '@media (prefers-reduced-motion: reduce) { .btn { animation: none; transition: none; } }',
+      '@media (prefers-reduced-motion: reduce) { .btn { animation: none !important; transition: none !important; } }',
     ].join('\n'));
 
     const cleanLint = JSON.parse(runScript('scripts/lint-ui.mjs', [cleanDir, '--design', masterDesign, '--json']).stdout);
     assert.equal(cleanLint.errors, 0, JSON.stringify(cleanLint.findings));
     assert.equal(cleanLint.warnings, 0, JSON.stringify(cleanLint.findings));
     assert(!cleanLint.findings.some((f) => f.rule === 'no-ease-in-ui'), 'ease-in-out must not trigger no-ease-in-ui');
+    assert(!cleanLint.findings.some((f) => f.rule === 'no-bounce-easing'), 'subtle overshoot cubic-bezier(0.34, 1.18, 0.64, 1) must not trigger no-bounce-easing');
+    assert(!cleanLint.findings.some((f) => f.rule === 'no-global-transition-kill'), 'transition/animation: none !important inside prefers-reduced-motion must be allowed');
 
     // 5. lint-ui.mjs: defective fixture detects all mechanical rules
     const badDir = join(sandbox, 'bad-app');
@@ -257,6 +277,7 @@ export async function checkPlasticineDesign(skillDir) {
       '.x:focus { outline: none; }',
       '.glow { box-shadow: 0 0 24px #3b82f6; font-family: "Comic Sans MS", sans-serif; border-radius: 17px; }',
       '.bouncy { transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }',
+      '.kill-motion { transition: none !important; }',
       '.layout-shift { transition: width 200ms ease-out; }',
       '.sluggish { transition: opacity 200ms ease-in; }',
       '@keyframes spin { to { transform: rotate(360deg); } }',
@@ -284,6 +305,7 @@ export async function checkPlasticineDesign(skillDir) {
       'no-pulsing-dot',
       'no-marquee',
       'no-bounce-easing',
+      'no-global-transition-kill',
       'no-layout-prop-transition',
       'no-ease-in-ui',
       'no-kicker-above-heading',

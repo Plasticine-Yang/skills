@@ -263,6 +263,57 @@ function isInsideLayerBase(text, index) {
   return layerBaseDepths.length > 0;
 }
 
+function isInsideReducedMotion(text, index) {
+  let i = 0;
+  let depth = 0;
+  const reducedDepths = [];
+  let pendingReduced = false;
+
+  while (i < index && i < text.length) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (ch === '/' && next === '*') {
+      const end = text.indexOf('*/', i + 2);
+      i = end === -1 ? index : end + 2;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      i++;
+      while (i < index && i < text.length) {
+        if (text[i] === '\\') { i += 2; continue; }
+        if (text[i] === ch) { i++; break; }
+        i++;
+      }
+      continue;
+    }
+    if (ch === '@' && /^@media\b/i.test(text.slice(i, i + 7))) {
+      const braceIdx = text.indexOf('{', i);
+      const semiIdx = text.indexOf(';', i);
+      const endIdx = braceIdx === -1 ? semiIdx : (semiIdx === -1 ? braceIdx : Math.min(braceIdx, semiIdx));
+      const header = text.slice(i, endIdx === -1 ? index : endIdx);
+      if (/\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/i.test(header)) {
+        pendingReduced = true;
+      }
+    }
+    if (ch === ';') {
+      pendingReduced = false;
+    } else if (ch === '{') {
+      depth++;
+      if (pendingReduced) {
+        reducedDepths.push(depth);
+        pendingReduced = false;
+      }
+    } else if (ch === '}') {
+      if (reducedDepths.length > 0 && reducedDepths[reducedDepths.length - 1] === depth) {
+        reducedDepths.pop();
+      }
+      depth = Math.max(0, depth - 1);
+    }
+    i++;
+  }
+  return reducedDepths.length > 0;
+}
+
 export function lintSource(content, filePath, options = {}) {
   const allow = new Set(options.allow ?? []);
   const mode = options.mode ?? null;
@@ -498,6 +549,18 @@ export function lintSource(content, filePath, options = {}) {
         });
       }
     }
+    for (const match of css.matchAll(/\b(?:transition|animation)\s*:\s*none\s*!important\b/gi)) {
+      if (isInsideReducedMotion(css, match.index)) continue;
+      const line = lineNumberAt(text, offset + match.index);
+      addFinding({
+        rule: 'no-global-transition-kill',
+        severity: 'warn',
+        file: filePath,
+        line,
+        message: `Forced "${match[0]}" outside @media (prefers-reduced-motion: reduce) kills transitions globally.`,
+        snippet: snippetAt(text, line),
+      });
+    }
   }
 
   let markupHasTwMotion = false;
@@ -632,7 +695,7 @@ export function lintSource(content, filePath, options = {}) {
   for (const match of text.matchAll(/cubic-bezier\(\s*[^,]+,\s*(-?[\d.]+)\s*,\s*[^,]+,\s*(-?[\d.]+)\s*\)/gi)) {
     const y1 = Number(match[1]);
     const y2 = Number(match[2]);
-    if (y1 < 0 || y1 > 1.05 || y2 < 0 || y2 > 1.05) {
+    if (y1 < -0.1 || y1 > 1.25 || y2 < -0.1 || y2 > 1.25) {
       const line = lineNumberAt(text, match.index);
       addFinding({
         rule: 'no-bounce-easing',
