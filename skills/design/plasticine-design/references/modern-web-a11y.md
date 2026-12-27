@@ -28,12 +28,13 @@
 - **浏览器默认表面（Browser Surfaces）**：从 `DESIGN.md` 色板统一定制 `::selection`、`caret-color`、`text-underline-offset`、`scrollbar-color` 与表格 `tabular-nums`，消除默认浏览器控件带来的拼装感。
 - **原生过渡与滚动驱动**：路由或列表状态切换优先考察 View Transitions API（`document.startViewTransition`）；渐进增强的滚动显隐可用 CSS `animation-timeline: view()` 并做好不支持时的静态兜底。
 
-## 4. 动效物理手感（Motion Discipline）
+## 4. 动效无障碍与性能底线（Motion Floor）
 
-- **合成层属性优先**：仅对 `transform`、`opacity`、`clip-path` 做动画，禁止频繁动画化 `width`、`height`、`top`、`left`、`margin` 引发回流抖动。
-- **进出节奏不对称**：入场使用先快后缓的减速曲线（如 `cubic-bezier(0.22, 1, 0.36, 1)`，`180–260ms`）；退场比入场更快（`120–160ms`），不拖泥带水。
-- **弹簧阻尼用于真实交互**：抽屉、开关、分段指示条等直接响应手指/指针的交互采用适度阻尼弹簧（过冲克制或临界阻尼），普通数据刷新不做弹跳。
-- **强制减弱动效回退**：任何含 `@keyframes` 或长过渡的样式表必须附带 `@media (prefers-reduced-motion: reduce)`，将位移与循环动画降级为即时切换或极短淡变。
+Motion Thesis、拨盘兑现矩阵与微交互配方见 [动效编排](motion-choreography.md)；本节仅守住无障碍与性能红线：
+
+- **合成层优先与退场更快**：仅动画化 `transform`、`opacity`、`clip-path`，避免触发回流的几何属性过渡；退场比入场更快（消费 `--pd-motion-exit`）。
+- **减弱动效回退（必配）**：任何含 `@keyframes` 或位移过渡的样式表必配 `@media (prefers-reduced-motion: reduce)`，移除位移、缩放与循环，保留极短透明度与颜色状态切换以维持语义。
+- **长循环可暂停**：持续超过 5 秒的自动循环动效必须提供暂停或停止控件。
 
 ## 5. 性能与稳定渲染（HIGH）
 

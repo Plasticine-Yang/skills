@@ -41,6 +41,7 @@ radius:
 motion:
   fast: 140ms
   base: 220ms
+  exit: 100ms
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
 ---
 
@@ -55,6 +56,7 @@ motion:
 
 - 遵循 4px 基础栅格；紧凑型工具界面优先表头对齐与单行信息扫描，避免把每条记录包成独立卡片。
 - **控件解剖**：明确主/次按钮几何圆角与按压反馈、输入凹槽（`surface-recessed`）与 `:focus-visible` 焦点环样式，以及无旋转圈的加载态隐喻（如骨架屏或分段进度条）。语义结构用原生 HTML，下拉框/日期/复选框/滑块禁裸原生外观。
+- **动效命题（Motion Thesis）**：写清主角时刻（`operate` / `read` 留空）、状态连续性、即时触感与频率预算；消费 `--pd-motion-fast / base / exit / ease`，兑现当前 `mode` 与 `dials.motion` 基线。
 - 图标全站统一使用单套线性 SVG 图标库（默认 2px 线宽），不混用风格，不以 Emoji 充当 UI 图标。
 - 交互控件覆盖 `default` / `hover` / `focus-visible` / `active` / `disabled` 五态，表单校验错误紧贴字段展示。
 

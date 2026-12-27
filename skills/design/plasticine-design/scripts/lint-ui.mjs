@@ -41,6 +41,17 @@ function stripCssCommentsPreserveLines(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\n]/g, ' '));
 }
 
+function extractCssChunks(text, isStyle, isMarkup) {
+  if (isStyle) return [{ css: stripCssCommentsPreserveLines(text), offset: 0 }];
+  if (!isMarkup) return [];
+  const chunks = [];
+  for (const m of text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+    const openEnd = m[0].indexOf('>') + 1;
+    chunks.push({ css: stripCssCommentsPreserveLines(m[1]), offset: m.index + openEnd });
+  }
+  return chunks;
+}
+
 function scanContainerTags(text) {
   const tags = [];
   const tagNameRe = /^<\/?(div|section|article)(?=[\s/>])/i;
@@ -449,10 +460,64 @@ export function lintSource(content, filePath, options = {}) {
     }
   }
 
+  const cssChunks = extractCssChunks(text, isStyle, isMarkup);
+  const layoutPropRe = /(?<![-\w])(width|height|min-width|max-width|min-height|max-height|top|right|bottom|left|margin(?:-(?:top|right|bottom|left|inline|block))?|padding(?:-(?:top|right|bottom|left|inline|block))?|font-size)(?![-\w])/i;
+  for (const { css, offset } of cssChunks) {
+    for (const match of css.matchAll(/\btransition(?:-property)?\s*:\s*([^;}\n]+)/gi)) {
+      const value = match[1];
+      let matchedProp = null;
+      for (const part of value.split(',')) {
+        const propMatch = part.match(layoutPropRe);
+        if (propMatch) {
+          matchedProp = propMatch[1];
+          break;
+        }
+      }
+      if (matchedProp) {
+        const line = lineNumberAt(text, offset + match.index);
+        addFinding({
+          rule: 'no-layout-prop-transition',
+          severity: 'warn',
+          file: filePath,
+          line,
+          message: `Transition animates layout property "${matchedProp}"; animate compositor properties (transform, opacity, clip-path) instead.`,
+          snippet: snippetAt(text, line),
+        });
+      }
+    }
+    for (const match of css.matchAll(/\b(?:transition(?:-timing-function)?|animation(?:-timing-function)?)\s*:\s*([^;}\n]+)/gi)) {
+      if (/\bease-in\b(?!-out)/i.test(match[1])) {
+        const line = lineNumberAt(text, offset + match.index);
+        addFinding({
+          rule: 'no-ease-in-ui',
+          severity: 'advisory',
+          file: filePath,
+          line,
+          message: 'UI transition/animation uses ease-in easing, which feels sluggish at start; prefer ease-out deceleration.',
+          snippet: snippetAt(text, line),
+        });
+      }
+    }
+  }
+
+  let markupHasTwMotion = false;
   if (isMarkup) {
     for (const match of text.matchAll(/class(?:Name)?\s*=\s*(["'`])([\s\S]*?)\1/g)) {
       const classes = match[2];
       const line = lineNumberAt(text, match.index);
+      if (/\b(?:transition(?!-none\b)(?:-(?:colors|opacity|shadow|transform|all|\[[^\]]+\]))?|animate-(?!none\b)[a-z0-9-]+|duration-(?!0\b)\d+)\b/.test(classes)) {
+        markupHasTwMotion = true;
+      }
+      if (/\bease-in\b(?!-out)/.test(classes)) {
+        addFinding({
+          rule: 'no-ease-in-ui',
+          severity: 'advisory',
+          file: filePath,
+          line,
+          message: 'Class uses ease-in easing, which feels sluggish at start; prefer ease-out deceleration.',
+          snippet: snippetAt(text, line),
+        });
+      }
       if (/\b(?:focus:)?outline-none\b/.test(classes) && !/\bfocus-visible:(?:outline|ring)\b/.test(classes)) {
         addFinding({
           rule: 'no-focus-outline-removal',
@@ -889,9 +954,14 @@ export function lintSource(content, filePath, options = {}) {
     }));
 
   const hasMotion = /@keyframes\b|\banimation\s*:|\banimate-(?!none\b)/.test(text);
+  const cssHasMotionSignal = cssChunks.some(({ css }) => (
+    /@keyframes\b|\banimation(?:-name)?\s*:(?!\s*none\b)|\btransition(?:-property)?\s*:(?!\s*none\b)/i.test(css)
+  ));
+  const jsHasMotionSignal = /from\s+['"](?:motion\/react|framer-motion|gsap|@formkit\/auto-animate)['"]|\bAnimatePresence\b|\buseMotionValue\b|\bstartViewTransition\s*\(|\.animate\s*\(/.test(text);
+  const hasMotionSignal = cssHasMotionSignal || markupHasTwMotion || jsHasMotionSignal;
   const hasReducedMotion = /prefers-reduced-motion|\bmotion-reduce:/.test(text);
 
-  return { findings, unusedIgnores, hasMotion, hasReducedMotion };
+  return { findings, unusedIgnores, hasMotion, hasMotionSignal, isUiFile: isMarkup || isStyle, hasReducedMotion };
 }
 
 async function collectFiles(targetPath) {
@@ -945,6 +1015,8 @@ export async function lintTargets(targets, options = {}) {
   const findings = [];
   const unusedIgnores = [];
   let anyMotion = false;
+  let anyMotionSignal = false;
+  let anyUiFile = false;
   let anyReducedMotion = false;
   const cwd = options.cwd ?? process.cwd();
 
@@ -980,11 +1052,24 @@ export async function lintTargets(targets, options = {}) {
     findings.push(...result.findings);
     unusedIgnores.push(...result.unusedIgnores);
     if (result.hasMotion) anyMotion = true;
+    if (result.hasMotionSignal) anyMotionSignal = true;
+    if (result.isUiFile) anyUiFile = true;
     if (result.hasReducedMotion) anyReducedMotion = true;
   }
 
   if (reportUnusedIgnores) {
     findings.push(...unusedIgnores);
+  }
+
+  if (tier === 'all' && anyUiFile && designData?.dials?.motion >= 4 && !anyMotionSignal && !allow.has('motion-claimed-motion-shown')) {
+    findings.push({
+      rule: 'motion-claimed-motion-shown',
+      severity: 'warn',
+      file: '(project)',
+      line: 0,
+      message: `DESIGN.md declares dials.motion=${designData.dials.motion} (>= 4), but no transitions, keyframes, or motion primitives were detected. Add intentional motion or lower dials.motion.`,
+      snippet: '',
+    });
   }
 
   if (tier === 'all' && anyMotion && !anyReducedMotion && !allow.has('respect-reduced-motion')) {

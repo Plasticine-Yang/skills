@@ -107,8 +107,13 @@ export async function checkPlasticineDesign(skillDir) {
     const css = runScript('scripts/design-tokens.mjs', ['export', masterDesign, '--page', pageOverride, '--format', 'css']).stdout;
     assert(css.includes('--pd-color-accent: oklch(0.49 0.14 160);'));
     assert(css.includes('--pd-space-1: 8px;'), 'Spacious density=2 should export 8px base unit');
+    assert(css.includes('--pd-motion-exit: 100ms;'), 'Operate master design should export --pd-motion-exit: 100ms');
     assert(css.includes('[data-theme="dark"]'));
     assert(css.includes('@media (prefers-color-scheme: dark)'));
+
+    const persuadeDesign = join(sandbox, 'persuade-DESIGN.md');
+    const persuadeCss = runScript('scripts/design-tokens.mjs', ['export', persuadeDesign, '--format', 'css']).stdout;
+    assert(persuadeCss.includes('--pd-motion-exit: 140ms;'), 'Persuade preset should export --pd-motion-exit: 140ms');
 
     const dtcgPath = join(sandbox, 'out/tokens.json');
     runScript('scripts/design-tokens.mjs', ['export', masterDesign, '--format', 'dtcg', '--out', dtcgPath]);
@@ -116,6 +121,8 @@ export async function checkPlasticineDesign(skillDir) {
     assert.equal(dtcg.color.bg.$type, 'color');
     assert.equal(dtcg.dials.density.$value, 8);
     assert.equal(dtcg.spacing['1'].$value, '4px', 'Dense operate mode should export 4px base unit');
+    assert.equal(dtcg.motion.exit.$value, '100ms', 'Operate mode DTCG should export motion.exit');
+    assert.equal(dtcg.motion.exit.$type, 'duration', 'motion.exit should have duration type');
 
     // 2a. Multi-theme export (--themes-dir, --theme-attr) & validation
     const themesDir = join(sandbox, 'themes');
@@ -207,6 +214,7 @@ export async function checkPlasticineDesign(skillDir) {
     ].join('\n'));
     await writeFile(join(cleanDir, 'app.css'), [
       '.btn { transition: transform 160ms ease, opacity 160ms ease; }',
+      '.fade-both { transition: opacity 160ms ease-in-out; }',
       '@keyframes fade { from { opacity: 0; } to { opacity: 1; } }',
       '@media (prefers-reduced-motion: reduce) { .btn { animation: none; transition: none; } }',
     ].join('\n'));
@@ -214,6 +222,7 @@ export async function checkPlasticineDesign(skillDir) {
     const cleanLint = JSON.parse(runScript('scripts/lint-ui.mjs', [cleanDir, '--design', masterDesign, '--json']).stdout);
     assert.equal(cleanLint.errors, 0, JSON.stringify(cleanLint.findings));
     assert.equal(cleanLint.warnings, 0, JSON.stringify(cleanLint.findings));
+    assert(!cleanLint.findings.some((f) => f.rule === 'no-ease-in-ui'), 'ease-in-out must not trigger no-ease-in-ui');
 
     // 5. lint-ui.mjs: defective fixture detects all mechanical rules
     const badDir = join(sandbox, 'bad-app');
@@ -225,7 +234,7 @@ export async function checkPlasticineDesign(skillDir) {
       '    <div>',
       '      <meta name="viewport" content="width=device-width, user-scalable=no" />',
       '      <img src="/a.png" />',
-      '      <button className="outline-none from-purple-500 to-pink-500 transition-all"><svg /></button>',
+      '      <button className="outline-none from-purple-500 to-pink-500 transition-all ease-in"><svg /></button>',
       '      <span className="uppercase tracking-widest text-xs">EYEBROW</span>',
       '      <h2 className="bg-clip-text text-transparent font-[\'Comic_Sans\'] rounded-[17px]">🚀 Launch</h2>',
       '      <span className="inline-block w-2 h-2 rounded-full animate-pulse" />',
@@ -248,6 +257,8 @@ export async function checkPlasticineDesign(skillDir) {
       '.x:focus { outline: none; }',
       '.glow { box-shadow: 0 0 24px #3b82f6; font-family: "Comic Sans MS", sans-serif; border-radius: 17px; }',
       '.bouncy { transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }',
+      '.layout-shift { transition: width 200ms ease-out; }',
+      '.sluggish { transition: opacity 200ms ease-in; }',
       '@keyframes spin { to { transform: rotate(360deg); } }',
       '',
     ].join('\n'));
@@ -273,6 +284,8 @@ export async function checkPlasticineDesign(skillDir) {
       'no-pulsing-dot',
       'no-marquee',
       'no-bounce-easing',
+      'no-layout-prop-transition',
+      'no-ease-in-ui',
       'no-kicker-above-heading',
       'design-system-font',
       'design-system-radius',
@@ -360,6 +373,32 @@ export async function checkPlasticineDesign(skillDir) {
     assert(!exemptRules.has('no-ai-purple-slop'));
     assert(!exemptRules.has('no-heavy-shader-in-operate'));
 
+    // 6a. lint-ui.mjs: motion-claimed-motion-shown for dials.motion >= 4
+    const staticPersuadeDir = join(sandbox, 'static-persuade');
+    await mkdir(staticPersuadeDir, { recursive: true });
+    await writeFile(join(staticPersuadeDir, 'index.html'), '<!doctype html><html lang="en"><body><main><h1>Static Hero</h1></main></body></html>\n');
+    await writeFile(join(staticPersuadeDir, 'style.css'), 'body { margin: 0; }\n');
+    const staticPersuadeLint = JSON.parse(
+      runScript('scripts/lint-ui.mjs', [staticPersuadeDir, '--design', persuadeDesign, '--json']).stdout,
+    );
+    assert(
+      staticPersuadeLint.findings.some((f) => f.rule === 'motion-claimed-motion-shown' && f.severity === 'warn'),
+      `Expected motion-claimed-motion-shown warning for static persuade page; got: ${JSON.stringify(staticPersuadeLint.findings)}`,
+    );
+
+    const exemptMotionDesign = join(sandbox, 'exempt-motion-DESIGN.md');
+    await writeFile(exemptMotionDesign, (await readFile(persuadeDesign, 'utf8')).replace('mode: persuade', 'mode: persuade\nallow: [motion-claimed-motion-shown]'));
+    const exemptMotionLint = JSON.parse(
+      runScript('scripts/lint-ui.mjs', [staticPersuadeDir, '--design', exemptMotionDesign, '--json']).stdout,
+    );
+    assert(!exemptMotionLint.findings.some((f) => f.rule === 'motion-claimed-motion-shown'));
+
+    await writeFile(join(staticPersuadeDir, 'style.css'), 'body { margin: 0; }\n.cta { transition: transform 160ms ease-out; }\n');
+    const movingPersuadeLint = JSON.parse(
+      runScript('scripts/lint-ui.mjs', [staticPersuadeDir, '--design', persuadeDesign, '--json']).stdout,
+    );
+    assert(!movingPersuadeLint.findings.some((f) => f.rule === 'motion-claimed-motion-shown'));
+
     // 7. shoot.mjs: size parsing, dry-run plan, and live CDP capture when local Chromium is available
     const parsedSizes = shootMod.parseSizes('desktop,mobile,1280x800');
     assert.equal(parsedSizes.length, 3);
@@ -376,6 +415,8 @@ export async function checkPlasticineDesign(skillDir) {
       'body{margin:0;font-family:sans-serif;background:#ffffff;color:#111827}',
       '@media (prefers-color-scheme: dark) { body { background:#0f172a; color:#f8fafc; } }',
       '.wide{width:600px;height:40px;background:#334155;color:#ffffff}',
+      '#open{transition:transform 160ms ease-out}',
+      '@media (prefers-reduced-motion: reduce) { #open { transition: none; } }',
       '#name:focus{outline:2px solid #3291ff}',
       '.low-c{color:#cccccc;background:#ffffff}',
       '.tiny{font-size:9px}',
@@ -433,6 +474,9 @@ export async function checkPlasticineDesign(skillDir) {
       assert.equal(desktopCap.metrics.activeFocus?.hasRawRectOutline, true);
       assert(desktopCap.metrics.contrast.lowContrastCount >= 1, 'Expected lowContrastCount >= 1');
       assert.equal(desktopCap.metrics.hiddenAtRest.suspicious, true, 'Expected hiddenAtRest.suspicious = true');
+      assert.equal(desktopCap.metrics.motionSignals.hasMotion, true, 'Expected motionSignals.hasMotion = true');
+      assert(desktopCap.metrics.motionSignals.transitionElements >= 1, 'Expected motionSignals.transitionElements >= 1');
+      assert.equal(desktopCap.metrics.motionSignals.hasReducedMotionRule, true, 'Expected motionSignals.hasReducedMotionRule = true');
       assert(desktopCap.metrics.typography.undersizedTextCount >= 1, 'Expected undersizedTextCount >= 1');
       assert(desktopCap.metrics.typography.longLineCount >= 1, 'Expected longLineCount >= 1');
       assert(desktopCap.metrics.typography.tightLeadingCount >= 1, 'Expected tightLeadingCount >= 1');

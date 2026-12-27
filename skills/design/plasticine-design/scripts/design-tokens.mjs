@@ -58,7 +58,7 @@ const MODE_PRESETS = {
       'line-height': 1.6,
     },
     radius: { sm: '8px', md: '14px', lg: '20px' },
-    motion: { fast: '160ms', base: '260ms', ease: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    motion: { fast: '160ms', base: '260ms', exit: '140ms', ease: 'cubic-bezier(0.22, 1, 0.36, 1)' },
   },
   operate: {
     dials: { variance: 3, motion: 2, density: 8 },
@@ -94,7 +94,7 @@ const MODE_PRESETS = {
       'line-height': 1.5,
     },
     radius: { sm: '6px', md: '10px', lg: '14px' },
-    motion: { fast: '120ms', base: '180ms', ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    motion: { fast: '120ms', base: '180ms', exit: '100ms', ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
   },
   read: {
     dials: { variance: 4, motion: 1, density: 5 },
@@ -130,7 +130,7 @@ const MODE_PRESETS = {
       'line-height': 1.7,
     },
     radius: { sm: '4px', md: '8px', lg: '12px' },
-    motion: { fast: '140ms', base: '200ms', ease: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    motion: { fast: '140ms', base: '200ms', exit: '120ms', ease: 'cubic-bezier(0.22, 1, 0.36, 1)' },
   },
 };
 
