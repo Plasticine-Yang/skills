@@ -41,6 +41,7 @@
       --pd-motion-base: 240ms;
       --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -128,8 +129,16 @@
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
                   transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
-    .icon-circle:hover { background: var(--pd-color-surface-raised); }
-    .icon-circle:active { transform: scale(0.95); }
+    @media (hover: hover) and (pointer: fine) {
+      .icon-circle:hover { background: var(--pd-color-surface-raised); }
+      .primary-cta:hover { transform: translateY(-1px); }
+      .mic-btn:hover { background: var(--pd-color-surface-raised); }
+      .task-row:hover { background: var(--pd-color-surface-raised); }
+      .acct-dot-btn:hover:not(.is-active) { opacity: 0.92; transform: scale(1.06); }
+      .mood-btn:hover:not(.is-active) { background: var(--pd-color-surface-raised); color: var(--pd-color-ink); }
+      .guard-btn:hover { filter: brightness(0.97); }
+    }
+    .icon-circle:active { transform: scale(0.94); }
 
     .brand-badge {
       width: 34px;
@@ -292,8 +301,7 @@
       transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
                   opacity var(--pd-motion-fast) var(--pd-motion-ease);
     }
-    .primary-cta:hover { transform: translateY(-1px); }
-    .primary-cta:active { transform: translateY(0) scale(0.98); }
+    .primary-cta:active { transform: scale(0.97); }
     .cta-arrow {
       width: 24px;
       height: 24px;
@@ -330,7 +338,14 @@
     .spark-mark {
       color: var(--pd-color-vermilion);
       display: inline-flex;
-      transition: transform var(--pd-motion-base) var(--pd-motion-ease);
+      transform-origin: center;
+      transition: transform 360ms var(--pd-motion-spring);
+    }
+    .prompt-area.is-listening .spark-mark {
+      transform: rotate(45deg) scale(1.08);
+    }
+    .prompt-area.is-typing .spark-mark {
+      transform: rotate(90deg) scale(1.04);
     }
     .prompt-input-line {
       display: flex;
@@ -349,41 +364,54 @@
       outline: none;
     }
     .prompt-input::placeholder { color: oklch(0.58 0.004 80); }
+    .prompt-area.is-typing .prompt-input {
+      caret-color: var(--pd-color-vermilion);
+    }
 
     .waveform {
-      display: none;
+      display: flex;
       align-items: center;
-      gap: 3px;
-      height: 18px;
+      gap: 8px;
+      height: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px) scale(0.96);
+      transform-origin: left center;
+      transition: opacity var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-spring);
     }
-    .prompt-area.is-listening .waveform { display: flex; }
-    .prompt-area.is-listening .prompt-input { display: none; }
+    .prompt-area.is-listening .waveform {
+      opacity: 1;
+      transform: none;
+    }
+    .prompt-area.is-listening .prompt-input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .prompt-area:not(.is-listening) .waveform {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .wave-svg {
+      display: block;
+      width: 98px;
+      height: 22px;
+      overflow: visible;
+    }
     .wave-bar {
-      width: 3px;
-      height: 8px;
-      border-radius: 99px;
-      background: var(--pd-color-vermilion);
+      fill: var(--pd-color-vermilion);
+      transform-box: fill-box;
       transform-origin: center;
-      transition: transform 160ms var(--pd-motion-ease);
     }
-    .prompt-area.is-listening .wave-bar {
-      animation: wavePulse 900ms var(--pd-motion-ease) infinite alternate;
-    }
-    .wave-bar:nth-child(2) { animation-delay: 120ms; }
-    .wave-bar:nth-child(3) { animation-delay: 240ms; }
-    .wave-bar:nth-child(4) { animation-delay: 80ms; }
-    .wave-bar:nth-child(5) { animation-delay: 200ms; }
     .listening-label {
       font-family: var(--pd-font-display);
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 500;
       color: var(--pd-color-ink-muted);
-      margin-left: 6px;
-    }
-
-    @keyframes wavePulse {
-      from { transform: scaleY(0.45); opacity: 0.65; }
-      to { transform: scaleY(1.85); opacity: 1; }
+      letter-spacing: -0.015em;
+      white-space: nowrap;
     }
 
     .mic-btn {
@@ -398,14 +426,17 @@
       flex-shrink: 0;
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
                   color var(--pd-motion-fast) var(--pd-motion-ease),
-                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  box-shadow var(--pd-motion-base) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-spring);
     }
-    .mic-btn:hover { background: var(--pd-color-surface-raised); }
+    .mic-btn:active { transform: scale(0.93); }
     .mic-btn.is-listening {
       background: var(--pd-color-accent);
       color: var(--pd-color-accent-ink);
       border-color: transparent;
-      transform: scale(1.04);
+      transform: scale(1.06);
+      box-shadow: 0 8px 20px oklch(0.545 0.195 34.5 / 0.28);
     }
 
     /* AI Runway Drawer */
@@ -417,19 +448,63 @@
       background: var(--pd-color-surface);
       border: 1px solid var(--pd-color-border);
       border-radius: var(--pd-radius-md);
-      box-shadow: 0 20px 44px oklch(0.180 0.010 50 / 0.14);
+      box-shadow: 0 22px 48px oklch(0.180 0.010 50 / 0.16);
       padding: 14px 16px;
       z-index: 40;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(-8px) scale(0.985);
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
-                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      transform-origin: top right;
+      transform: translateY(10px) scale(0.96);
+      transition: opacity var(--pd-motion-exit) var(--pd-motion-ease),
+                  transform var(--pd-motion-exit) var(--pd-motion-ease);
     }
     .ai-drawer.is-open {
       opacity: 1;
       pointer-events: auto;
-      transform: translateY(0) scale(1);
+      transform: none;
+      transition: opacity 280ms var(--pd-motion-ease),
+                  transform 320ms var(--pd-motion-spring);
+    }
+    .ai-chart-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      height: 44px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+      border-radius: var(--pd-radius-sm);
+      background: var(--pd-color-surface-raised);
+    }
+    .ai-bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    .ai-bar-fill {
+      width: 100%;
+      max-width: 28px;
+      border-radius: 4px 4px 2px 2px;
+      background: var(--pd-color-obsidian);
+      transform-origin: bottom center;
+      transform: scaleY(0);
+      transition: transform 340ms var(--pd-motion-spring);
+    }
+    .ai-bar-fill.is-accent { background: var(--pd-color-vermilion); }
+    .ai-bar-fill.is-soft { background: var(--pd-color-vermilion-mid); }
+    .ai-drawer.is-open .ai-bar-fill {
+      transform: scaleY(1);
+    }
+    .ai-bar-fill:nth-child(1) { transition-delay: 40ms; }
+    .ai-bar-lbl {
+      font-family: var(--pd-font-mono);
+      font-size: 8.5px;
+      color: var(--pd-color-ink-muted);
+      line-height: 1;
     }
     .ai-head {
       display: flex;
@@ -549,12 +624,14 @@
       display: grid;
       place-items: center;
       opacity: 0.72;
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
-                  opacity var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: transform var(--pd-motion-base) var(--pd-motion-spring),
+                  opacity var(--pd-motion-fast) var(--pd-motion-ease),
+                  box-shadow var(--pd-motion-fast) var(--pd-motion-ease);
     }
+    .acct-dot-btn:active { transform: scale(0.92); }
     .acct-dot-btn.is-active {
       opacity: 1;
-      transform: scale(1.1);
+      transform: scale(1.12);
       box-shadow: 0 0 0 2px var(--pd-color-surface), 0 0 0 3.5px var(--pd-color-ink);
     }
     .acct-dot-btn[data-acct="O"] { background: var(--pd-color-accent); }
@@ -941,6 +1018,24 @@
       place-items: center;
     }
 
+    .acct-swap {
+      transition: opacity 180ms var(--pd-motion-ease), transform 220ms var(--pd-motion-ease);
+    }
+    .acct-swap.is-updating {
+      opacity: 0.35;
+      transform: translateY(-2px);
+    }
+    .funnel-ring {
+      transform-origin: 110px 186px;
+      transition: transform 420ms var(--pd-motion-spring);
+    }
+    .guard-icon {
+      transform-origin: center;
+      transition: transform 420ms var(--pd-motion-spring), stroke 220ms var(--pd-motion-ease);
+    }
+    .payout-guard.is-enabled .guard-icon {
+      transform: rotate(90deg) scale(1.12);
+    }
     .payout-guard {
       background: var(--pd-color-surface);
       border: 1px solid var(--pd-color-hairline);
@@ -951,6 +1046,12 @@
       align-items: center;
       justify-content: space-between;
       text-align: center;
+      transition: border-color var(--pd-motion-base) var(--pd-motion-ease),
+                  background-color var(--pd-motion-base) var(--pd-motion-ease);
+    }
+    .payout-guard.is-enabled {
+      border-color: oklch(0.545 0.195 34.5 / 0.35);
+      background: oklch(0.985 0.012 36);
     }
     .guard-title { font-size: 12px; font-weight: 700; }
     .guard-sub { font-size: 10px; color: var(--pd-color-ink-muted); line-height: 1.35; }
@@ -964,13 +1065,13 @@
       font-weight: 700;
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
                   color var(--pd-motion-fast) var(--pd-motion-ease),
-                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+                  transform var(--pd-motion-base) var(--pd-motion-spring);
     }
     .guard-btn.is-enabled {
       background: var(--pd-color-accent);
       color: var(--pd-color-accent-ink);
     }
-    .guard-btn:active { transform: scale(0.97); }
+    .guard-btn:active { transform: scale(0.94); }
 
     /* Pulse check */
     .pulse-card {
@@ -983,6 +1084,10 @@
     .p-step.is-on { width: 18px; background: var(--pd-color-obsidian); }
     .pulse-q { font-family: var(--pd-font-display); font-size: 13.5px; font-weight: 600; line-height: 1.25; margin-top: 6px; }
     .pulse-face-wrap { display: grid; place-items: center; flex: 1; }
+    #mainMoodSvg {
+      transform-origin: center;
+      transition: transform 300ms var(--pd-motion-spring);
+    }
     .pulse-picker {
       display: flex;
       align-items: center;
@@ -999,12 +1104,13 @@
       color: var(--pd-color-ink-muted);
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
                   color var(--pd-motion-fast) var(--pd-motion-ease),
-                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+                  transform var(--pd-motion-base) var(--pd-motion-spring);
     }
+    .mood-btn:active { transform: scale(0.9); }
     .mood-btn.is-active {
-      background: var(--pd-color-surface-raised);
+      background: var(--pd-color-vermilion-soft);
       color: var(--pd-color-accent);
-      transform: scale(1.08);
+      transform: scale(1.12);
     }
 
     /* Tasks popover */
@@ -1021,11 +1127,18 @@
       z-index: 45;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(-6px);
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
-                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      transform-origin: top left;
+      transform: translateY(-6px) scale(0.96);
+      transition: opacity var(--pd-motion-exit) var(--pd-motion-ease),
+                  transform var(--pd-motion-exit) var(--pd-motion-ease);
     }
-    .tasks-sheet.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .tasks-sheet.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+                  transform 280ms var(--pd-motion-spring);
+    }
     .task-row {
       display: flex;
       align-items: center;
@@ -1034,8 +1147,8 @@
       border-radius: var(--pd-radius-sm);
       width: 100%;
       text-align: left;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
     }
-    .task-row:hover { background: var(--pd-color-surface-raised); }
     .task-check {
       width: 18px;
       height: 18px;
@@ -1072,12 +1185,17 @@
       box-shadow: 0 12px 28px oklch(0.1 0 0 / 0.25);
       opacity: 0;
       pointer-events: none;
-      transform: translateY(10px);
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
-                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      transform: translateY(14px) scale(0.95);
+      transition: opacity var(--pd-motion-exit) var(--pd-motion-ease),
+                  transform var(--pd-motion-exit) var(--pd-motion-ease);
       z-index: 50;
     }
-    .toast.is-open { opacity: 1; transform: translateY(0); }
+    .toast.is-open {
+      opacity: 1;
+      transform: none;
+      transition: opacity 220ms var(--pd-motion-ease),
+                  transform 320ms var(--pd-motion-spring);
+    }
     .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pd-color-vermilion); }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1167,11 +1285,7 @@
             <div class="prompt-input-line">
               <input class="prompt-input" id="promptInput" type="text" placeholder="Ask about runway, cash or payroll..." aria-label="Ask a finance question" />
               <div class="waveform" aria-hidden="true">
-                <span class="wave-bar"></span>
-                <span class="wave-bar"></span>
-                <span class="wave-bar"></span>
-                <span class="wave-bar"></span>
-                <span class="wave-bar"></span>
+                <svg class="wave-svg" id="waveSvg" viewBox="0 0 98 22" fill="none" aria-hidden="true"></svg>
                 <span class="listening-label">Listening...</span>
               </div>
             </div>
@@ -1192,10 +1306,11 @@
               <strong style="display:block;margin-bottom:4px;font-size:13px">"How much runway do we have?"</strong>
               At November's burn of <span class="mono">$47.2k/month</span> you have <strong>14.6 months</strong> of runway, into mid-February 2028. Payroll is 62% of burn, so the January raise moves it by roughly three weeks.
             </div>
+            <div class="ai-chart-row" id="aiRunwayBars" aria-label="Projected monthly cash buffer"></div>
             <div class="ai-foot">
               <div>
                 <div class="ai-metric-label">Current runway</div>
-                <div class="ai-metric-val tabular">14.6 mo</div>
+                <div class="ai-metric-val tabular" id="aiRunwayVal">14.6 mo</div>
               </div>
               <div class="ai-actions">
                 <button class="btn-dark" id="pinAiBtn">Pin to board</button>
@@ -1222,9 +1337,9 @@
           <aside class="acct-rail" aria-label="Accounts">
             <span class="acct-label">ACCOUNTS</span>
             <div class="acct-dots">
-              <button class="acct-dot-btn is-active" data-acct="O" aria-label="Operating account">O</button>
-              <button class="acct-dot-btn" data-acct="T" aria-label="Tax account">T</button>
-              <button class="acct-dot-btn" data-acct="R" aria-label="Reserve account">R</button>
+              <button class="acct-dot-btn is-active" id="acct-O" data-acct="O" aria-label="Operating account">O</button>
+              <button class="acct-dot-btn" id="acct-T" data-acct="T" aria-label="Tax account">T</button>
+              <button class="acct-dot-btn" id="acct-R" data-acct="R" aria-label="Reserve account">R</button>
             </div>
             <button class="icon-circle" style="width:26px;height:26px" id="addAcctBtn" aria-label="Add account">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -1241,8 +1356,8 @@
                 </span>
                 <span class="mint-pill" id="acctModeTag">Direct debits</span>
               </div>
-              <div class="mint-acct-sub" id="acctSubLabel">Linked to Operating</div>
-              <div class="mint-last4" id="acctLast4">•••• 2719</div>
+              <div class="mint-acct-sub acct-swap" id="acctSubLabel">Linked to Operating</div>
+              <div class="mint-last4 acct-swap" id="acctLast4">•••• 2719</div>
               <div class="seg-row" role="group" aria-label="Transfer direction">
                 <button class="seg-btn is-active" data-dir="receive">Receive</button>
                 <button class="seg-btn" data-dir="send">Send</button>
@@ -1376,10 +1491,10 @@
             </div>
             <div class="funnel-wrap">
               <svg viewBox="0 0 220 200" width="198" height="180" aria-label="Profit funnel concentric chart">
-                <circle cx="110" cy="96" r="90" fill="oklch(0.955 0.025 36)"/>
-                <circle cx="110" cy="112" r="74" fill="oklch(0.885 0.068 35)"/>
-                <circle cx="110" cy="128" r="57" fill="oklch(0.775 0.132 34.8)"/>
-                <circle cx="110" cy="143" r="41" fill="#f2532c"/>
+                <circle class="funnel-ring" id="fnC0" cx="110" cy="96" r="90" fill="oklch(0.955 0.025 36)"/>
+                <circle class="funnel-ring" id="fnC1" cx="110" cy="112" r="74" fill="oklch(0.885 0.068 35)"/>
+                <circle class="funnel-ring" id="fnC2" cx="110" cy="128" r="57" fill="oklch(0.775 0.132 34.8)"/>
+                <circle class="funnel-ring" id="fnC3" cx="110" cy="143" r="41" fill="#f2532c"/>
                 <text x="110" y="27" text-anchor="middle" fill="#161616" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" id="fnTop">$ 148.2K</text>
                 <text x="110" y="58" text-anchor="middle" fill="#161616" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" id="fnMid1">$ 96.4K</text>
                 <text x="110" y="89" text-anchor="middle" fill="#161616" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" id="fnMid2">$ 61.2K</text>
@@ -1429,8 +1544,8 @@
                   <span class="mono" style="font-size:11px;color:var(--pd-color-ink-muted)">Dec 31</span>
                 </div>
               </div>
-              <div class="payout-guard">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f2532c" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+              <div class="payout-guard" id="payoutGuard">
+                <svg class="guard-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f2532c" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
                 <div>
                   <div class="guard-title">Two-step payouts</div>
                   <div class="guard-sub">Approve payouts over $5k from a second device.</div>
@@ -1479,25 +1594,56 @@
   <script>
     (() => {
       const $ = (id) => document.getElementById(id);
+      const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const easeOutCubic = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
 
       const ACCOUNTS = {
-        O: { sub: 'Linked to Operating', last4: '•••• 2719', fee: '$ 25.00', mode: 'Direct debits', income: '23,194.80', paid: '8,145.20', growth: 36 },
-        T: { sub: 'Linked to Tax vault', last4: '•••• 8842', fee: '$ 0.00', mode: 'Quarterly hold', income: '11,480.00', paid: '4,210.50', growth: 24 },
-        R: { sub: 'Linked to Reserve', last4: '•••• 5016', fee: '$ 12.00', mode: 'Yield sweep', income: '6,825.40', paid: '1,120.00', growth: 48 }
+        O: {
+          sub: 'Linked to Operating', last4: '•••• 2719', fee: 25.00, mode: 'Direct debits',
+          income: 23194.80, paid: 8145.20, growth: 36,
+          funnel: { margin: 26.2, top: 148.2, mid1: 96.4, mid2: 61.2, net: 38.9, scales: [1, 1, 1, 1] }
+        },
+        T: {
+          sub: 'Linked to Tax vault', last4: '•••• 8842', fee: 0.00, mode: 'Quarterly hold',
+          income: 11480.00, paid: 4210.50, growth: 24,
+          funnel: { margin: 21.6, top: 108.4, mid1: 72.1, mid2: 44.8, net: 23.4, scales: [0.94, 0.90, 0.87, 0.84] }
+        },
+        R: {
+          sub: 'Linked to Reserve', last4: '•••• 5016', fee: 12.00, mode: 'Yield sweep',
+          income: 6825.40, paid: 1120.00, growth: 48,
+          funnel: { margin: 31.4, top: 164.8, mid1: 112.0, mid2: 76.5, net: 51.7, scales: [1.03, 1.06, 1.09, 1.13] }
+        }
+      };
+
+      const FUNNEL_YEARS = {
+        '2026': { margin: 26.2, top: 148.2, mid1: 96.4, mid2: 61.2, net: 38.9, scales: [1, 1, 1, 1] },
+        '2025': { margin: 22.8, top: 121.6, mid1: 79.0, mid2: 48.3, net: 27.7, scales: [0.95, 0.92, 0.89, 0.86] }
       };
 
       const MOODS = [
-        { id: 0, label: 'Tight', path: 'M27 55 Q40 43 53 55', mini: 'M7 16 Q12 12 17 16' },
-        { id: 1, label: 'Uneasy', path: 'M28 53 Q40 47 52 53', mini: 'M7 15.5 Q12 13.5 17 15.5' },
-        { id: 2, label: 'Neutral', path: 'M27 51 Q40 51 53 51', mini: 'M7 15 Q12 15 17 15' },
-        { id: 3, label: 'Steady', path: 'M27 49 Q40 56 53 49', mini: 'M7 14 Q12 16.5 17 14' },
-        { id: 4, label: 'Strong', path: 'M26 47 Q40 60 54 47', mini: 'M7 13.5 Q12 18 17 13.5' }
+        { id: 0, label: 'Tight', y: 55, cy: 43, mini: 'M7 16 Q12 12 17 16' },
+        { id: 1, label: 'Uneasy', y: 53, cy: 47, mini: 'M7 15.5 Q12 13.5 17 15.5' },
+        { id: 2, label: 'Neutral', y: 51, cy: 51, mini: 'M7 15 Q12 15 17 15' },
+        { id: 3, label: 'Steady', y: 49, cy: 56, mini: 'M7 14 Q12 16.5 17 14' },
+        { id: 4, label: 'Strong', y: 47, cy: 60, mini: 'M7 13.5 Q12 18 17 13.5' }
       ];
+
+      const RUNWAY_BARS = [
+        { m: 'Oct', h: 100, cls: '' },
+        { m: 'Nov', h: 92, cls: '' },
+        { m: 'Dec', h: 86, cls: 'is-soft' },
+        { m: 'Jan', h: 78, cls: 'is-soft' },
+        { m: 'Feb', h: 71, cls: 'is-accent' },
+        { m: 'Mar', h: 65, cls: 'is-accent' }
+      ];
+
+      const QUERY_TEXT = 'How much runway do we have?';
 
       const state = {
         acct: 'O',
         dir: 'receive',
         listening: false,
+        typing: false,
         aiOpen: false,
         tasksOpen: false,
         locked: false,
@@ -1505,12 +1651,68 @@
         year: '2026',
         mood: 2,
         toastTimer: null,
+        displayed: {
+          income: 23194.80,
+          paid: 8145.20,
+          fee: 25.00,
+          growth: 36,
+          margin: 26.2,
+          fnTop: 148.2,
+          fnMid1: 96.4,
+          fnMid2: 61.2,
+          fnNet: 38.9,
+          moodY: 51,
+          moodCy: 51
+        },
+        rafIds: {
+          wave: null,
+          typing: null,
+          runway: null,
+          acct: null,
+          funnel: null,
+          mood: null
+        },
         tasks: [
           { id: 1, label: 'Approve December contractor batch', done: true },
           { id: 2, label: 'Confirm two-step payout threshold', done: false },
           { id: 3, label: 'Review Q1 runway memo with Nadia', done: false }
         ]
       };
+
+      const fmtMoney = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Init 14-bar SVG waveform
+      const waveSvg = $('waveSvg');
+      const waveBars = [];
+      for (let i = 0; i < 14; i++) {
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', String(i * 7 + 1));
+        rect.setAttribute('y', '4');
+        rect.setAttribute('width', '3.6');
+        rect.setAttribute('height', '14');
+        rect.setAttribute('rx', '1.8');
+        rect.setAttribute('class', 'wave-bar');
+        rect.style.transform = 'scaleY(0.32)';
+        waveSvg.appendChild(rect);
+        waveBars.push(rect);
+      }
+
+      // Init runway mini bar chart inside AI drawer
+      const aiRunwayBars = $('aiRunwayBars');
+      RUNWAY_BARS.forEach((b, idx) => {
+        const col = document.createElement('div');
+        col.className = 'ai-bar-col';
+        const fill = document.createElement('div');
+        fill.className = 'ai-bar-fill' + (b.cls ? ' ' + b.cls : '');
+        fill.style.height = Math.round(b.h * 0.22) + 'px';
+        fill.style.transitionDelay = (idx * 32) + 'ms';
+        const lbl = document.createElement('span');
+        lbl.className = 'ai-bar-lbl';
+        lbl.textContent = b.m;
+        col.appendChild(fill);
+        col.appendChild(lbl);
+        aiRunwayBars.appendChild(col);
+      });
 
       // Init payroll dots (30 dots, 20 filled vermilion, 1 dark today)
       const dotsEl = $('payrollDots');
@@ -1530,17 +1732,18 @@
         tickEl.appendChild(b);
       });
 
-      // Init mood picker
+      // Init mood picker with unique IDs
       const moodPicker = $('moodPicker');
       MOODS.forEach((m) => {
         const btn = document.createElement('button');
+        btn.id = `mood-${m.id}`;
         btn.className = 'mood-btn' + (m.id === state.mood ? ' is-active' : '');
         btn.setAttribute('aria-label', m.label);
         btn.dataset.mood = String(m.id);
         btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="${m.mini}"/></svg>`;
         btn.addEventListener('click', () => {
           state.mood = m.id;
-          renderMood();
+          renderMood(true);
           showToast('Pulse logged', `Marked cash flow as ${m.label}`);
         });
         moodPicker.appendChild(btn);
@@ -1551,21 +1754,232 @@
         $('toastSub').textContent = sub;
         $('toast').classList.add('is-open');
         clearTimeout(state.toastTimer);
-        state.toastTimer = setTimeout(() => $('toast').classList.remove('is-open'), 2400);
+        state.toastTimer = setTimeout(() => $('toast').classList.remove('is-open'), 1700);
       }
 
-      function renderAccount() {
+      function animateWaveform(active) {
+        if (state.rafIds.wave) {
+          cancelAnimationFrame(state.rafIds.wave);
+          state.rafIds.wave = null;
+        }
+        if (!active) {
+          waveBars.forEach((bar) => {
+            bar.style.transform = 'scaleY(0.32)';
+            bar.style.opacity = '0.55';
+          });
+          return;
+        }
+        if (reducedMotion()) {
+          waveBars.forEach((bar, i) => {
+            const amp = 0.45 + 0.5 * Math.abs(Math.sin(i * 0.7));
+            bar.style.transform = `scaleY(${amp.toFixed(3)})`;
+            bar.style.opacity = '0.95';
+          });
+          return;
+        }
+        const start = performance.now();
+        const tick = (now) => {
+          if (!state.listening) return;
+          const t = (now - start) * 0.0068;
+          waveBars.forEach((bar, i) => {
+            const centerBoost = 1 - Math.abs(i - 6.5) / 8.5;
+            const wave = 0.5 + 0.5 * Math.sin(t * 1.4 + i * 0.62) * Math.cos(t * 0.45 + i * 0.25);
+            const scale = 0.28 + wave * (0.55 + centerBoost * 0.85);
+            bar.style.transform = `scaleY(${scale.toFixed(3)})`;
+            bar.style.opacity = (0.58 + 0.42 * wave).toFixed(2);
+          });
+          state.rafIds.wave = requestAnimationFrame(tick);
+        };
+        state.rafIds.wave = requestAnimationFrame(tick);
+      }
+
+      function animateRunwayRoll() {
+        if (state.rafIds.runway) cancelAnimationFrame(state.rafIds.runway);
+        const el = $('aiRunwayVal');
+        if (reducedMotion()) {
+          el.textContent = '14.6 mo';
+          return;
+        }
+        const target = 14.6;
+        const duration = 420;
+        const start = performance.now();
+        const tick = (now) => {
+          const p = easeOutCubic((now - start) / duration);
+          el.textContent = `${(target * p).toFixed(1)} mo`;
+          if (p < 1) {
+            state.rafIds.runway = requestAnimationFrame(tick);
+          } else {
+            state.rafIds.runway = null;
+          }
+        };
+        el.textContent = '0.0 mo';
+        state.rafIds.runway = requestAnimationFrame(tick);
+      }
+
+      function startTypewriterAndOpen() {
+        if (state.rafIds.typing) cancelAnimationFrame(state.rafIds.typing);
+        const input = $('promptInput');
+        state.listening = false;
+        state.typing = true;
+        state.aiOpen = false;
+        renderPrompt();
+
+        if (reducedMotion()) {
+          input.value = QUERY_TEXT;
+          state.typing = false;
+          state.aiOpen = true;
+          renderPrompt();
+          animateRunwayRoll();
+          return;
+        }
+
+        input.value = '';
+        const duration = 640;
+        const start = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / duration);
+          const count = Math.floor(p * QUERY_TEXT.length);
+          input.value = QUERY_TEXT.slice(0, count);
+          if (p < 1) {
+            state.rafIds.typing = requestAnimationFrame(tick);
+          } else {
+            state.rafIds.typing = null;
+            state.typing = false;
+            input.value = QUERY_TEXT;
+            state.aiOpen = true;
+            renderPrompt();
+            animateRunwayRoll();
+          }
+        };
+        state.rafIds.typing = requestAnimationFrame(tick);
+      }
+
+      function applyFunnelInstant(f) {
+        $('marginLabel').textContent = `${f.margin.toFixed(1)}%`;
+        $('fnTop').textContent = `$ ${f.top.toFixed(1)}K`;
+        $('fnMid1').textContent = `$ ${f.mid1.toFixed(1)}K`;
+        $('fnMid2').textContent = `$ ${f.mid2.toFixed(1)}K`;
+        $('fnNet').textContent = `$ ${f.net.toFixed(1)}K`;
+        f.scales.forEach((s, i) => {
+          const ring = $(`fnC${i}`);
+          if (ring) ring.style.transform = `scale(${s.toFixed(3)})`;
+        });
+        state.displayed.margin = f.margin;
+        state.displayed.fnTop = f.top;
+        state.displayed.fnMid1 = f.mid1;
+        state.displayed.fnMid2 = f.mid2;
+        state.displayed.fnNet = f.net;
+      }
+
+      function animateFunnel(f) {
+        if (state.rafIds.funnel) cancelAnimationFrame(state.rafIds.funnel);
+        f.scales.forEach((s, i) => {
+          const ring = $(`fnC${i}`);
+          if (ring) ring.style.transform = `scale(${s.toFixed(3)})`;
+        });
+        if (reducedMotion()) {
+          applyFunnelInstant(f);
+          return;
+        }
+        const from = {
+          margin: state.displayed.margin,
+          top: state.displayed.fnTop,
+          mid1: state.displayed.fnMid1,
+          mid2: state.displayed.fnMid2,
+          net: state.displayed.fnNet
+        };
+        const duration = 380;
+        const start = performance.now();
+        const tick = (now) => {
+          const p = easeOutCubic((now - start) / duration);
+          const curMargin = from.margin + (f.margin - from.margin) * p;
+          const curTop = from.top + (f.top - from.top) * p;
+          const curMid1 = from.mid1 + (f.mid1 - from.mid1) * p;
+          const curMid2 = from.mid2 + (f.mid2 - from.mid2) * p;
+          const curNet = from.net + (f.net - from.net) * p;
+          $('marginLabel').textContent = `${curMargin.toFixed(1)}%`;
+          $('fnTop').textContent = `$ ${curTop.toFixed(1)}K`;
+          $('fnMid1').textContent = `$ ${curMid1.toFixed(1)}K`;
+          $('fnMid2').textContent = `$ ${curMid2.toFixed(1)}K`;
+          $('fnNet').textContent = `$ ${curNet.toFixed(1)}K`;
+          state.displayed.margin = curMargin;
+          state.displayed.fnTop = curTop;
+          state.displayed.fnMid1 = curMid1;
+          state.displayed.fnMid2 = curMid2;
+          state.displayed.fnNet = curNet;
+          if (p < 1) {
+            state.rafIds.funnel = requestAnimationFrame(tick);
+          } else {
+            state.rafIds.funnel = null;
+          }
+        };
+        state.rafIds.funnel = requestAnimationFrame(tick);
+      }
+
+      function renderAccount(animate = false) {
         const info = ACCOUNTS[state.acct];
         document.querySelectorAll('.acct-dot-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.acct === state.acct));
-        $('acctSubLabel').textContent = info.sub;
-        $('acctLast4').textContent = info.last4;
-        $('acctFeeVal').textContent = info.fee;
-        $('acctModeTag').textContent = info.mode;
-        $('incomeVal').innerHTML = `<span>$</span>${info.income}`;
-        $('paidVal').innerHTML = `<span>$</span>${info.paid}`;
-        $('growthVal').textContent = info.growth + '%';
-        const arcLen = Math.round((info.growth / 58) * 235);
-        $('growthArc').setAttribute('stroke-dasharray', `${arcLen} 310`);
+
+        if (!animate || reducedMotion()) {
+          $('acctSubLabel').textContent = info.sub;
+          $('acctLast4').textContent = info.last4;
+          $('acctModeTag').textContent = info.mode;
+          $('acctFeeVal').textContent = `$ ${fmtMoney(info.fee)}`;
+          $('incomeVal').innerHTML = `<span>$</span>${fmtMoney(info.income)}`;
+          $('paidVal').innerHTML = `<span>$</span>${fmtMoney(info.paid)}`;
+          $('growthVal').textContent = `${Math.round(info.growth)}%`;
+          const arcLen = Math.round((info.growth / 58) * 235);
+          $('growthArc').setAttribute('stroke-dasharray', `${arcLen} 310`);
+          state.displayed.income = info.income;
+          state.displayed.paid = info.paid;
+          state.displayed.fee = info.fee;
+          state.displayed.growth = info.growth;
+          applyFunnelInstant(info.funnel);
+          return;
+        }
+
+        const swaps = [$('acctSubLabel'), $('acctLast4')];
+        swaps.forEach((el) => el.classList.add('is-updating'));
+        setTimeout(() => {
+          $('acctSubLabel').textContent = info.sub;
+          $('acctLast4').textContent = info.last4;
+          $('acctModeTag').textContent = info.mode;
+          swaps.forEach((el) => el.classList.remove('is-updating'));
+        }, 110);
+
+        if (state.rafIds.acct) cancelAnimationFrame(state.rafIds.acct);
+        const from = {
+          income: state.displayed.income,
+          paid: state.displayed.paid,
+          fee: state.displayed.fee,
+          growth: state.displayed.growth
+        };
+        const duration = 380;
+        const start = performance.now();
+        const tick = (now) => {
+          const p = easeOutCubic((now - start) / duration);
+          const inc = from.income + (info.income - from.income) * p;
+          const pd = from.paid + (info.paid - from.paid) * p;
+          const fe = from.fee + (info.fee - from.fee) * p;
+          const gr = from.growth + (info.growth - from.growth) * p;
+          $('incomeVal').innerHTML = `<span>$</span>${fmtMoney(inc)}`;
+          $('paidVal').innerHTML = `<span>$</span>${fmtMoney(pd)}`;
+          $('acctFeeVal').textContent = `$ ${fmtMoney(fe)}`;
+          $('growthVal').textContent = `${Math.round(gr)}%`;
+          const arcLen = (gr / 58) * 235;
+          $('growthArc').setAttribute('stroke-dasharray', `${arcLen.toFixed(1)} 310`);
+          state.displayed.income = inc;
+          state.displayed.paid = pd;
+          state.displayed.fee = fe;
+          state.displayed.growth = gr;
+          if (p < 1) {
+            state.rafIds.acct = requestAnimationFrame(tick);
+          } else {
+            state.rafIds.acct = null;
+          }
+        };
+        state.rafIds.acct = requestAnimationFrame(tick);
+        animateFunnel(info.funnel);
       }
 
       function renderTasks() {
@@ -1590,44 +2004,67 @@
 
       function renderPrompt() {
         $('promptArea').classList.toggle('is-listening', state.listening);
+        $('promptArea').classList.toggle('is-typing', state.typing);
         $('micBtn').classList.toggle('is-listening', state.listening);
         $('aiDrawer').classList.toggle('is-open', state.aiOpen);
+        animateWaveform(state.listening);
       }
 
       function renderGuard() {
         const btn = $('guardBtn');
+        const box = $('payoutGuard');
         btn.classList.toggle('is-enabled', state.guardOn);
+        box.classList.toggle('is-enabled', state.guardOn);
         btn.textContent = state.guardOn ? 'Enabled' : 'Hold to enable';
       }
 
-      function renderMood() {
+      function renderMood(animate = false) {
         const m = MOODS[state.mood];
-        $('mainMoodMouth').setAttribute('d', m.path);
         $('moodTag').textContent = m.label;
         document.querySelectorAll('.mood-btn').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.mood) === state.mood));
+
+        if (!animate || reducedMotion()) {
+          $('mainMoodMouth').setAttribute('d', `M27 ${m.y} Q40 ${m.cy} 53 ${m.y}`);
+          state.displayed.moodY = m.y;
+          state.displayed.moodCy = m.cy;
+          return;
+        }
+
+        const face = $('mainMoodSvg');
+        face.style.transform = 'scale(1.10)';
+        setTimeout(() => { face.style.transform = 'scale(1)'; }, 180);
+
+        if (state.rafIds.mood) cancelAnimationFrame(state.rafIds.mood);
+        const fromY = state.displayed.moodY;
+        const fromCy = state.displayed.moodCy;
+        const duration = 260;
+        const start = performance.now();
+        const tick = (now) => {
+          const p = easeOutCubic((now - start) / duration);
+          const y = fromY + (m.y - fromY) * p;
+          const cy = fromCy + (m.cy - fromCy) * p;
+          $('mainMoodMouth').setAttribute('d', `M27 ${y.toFixed(1)} Q40 ${cy.toFixed(1)} 53 ${y.toFixed(1)}`);
+          state.displayed.moodY = y;
+          state.displayed.moodCy = cy;
+          if (p < 1) {
+            state.rafIds.mood = requestAnimationFrame(tick);
+          } else {
+            state.rafIds.mood = null;
+          }
+        };
+        state.rafIds.mood = requestAnimationFrame(tick);
       }
 
-      function renderFunnel() {
+      function renderFunnelYear() {
         $('funnelYearBtn').textContent = state.year;
-        if (state.year === '2026') {
-          $('marginLabel').textContent = '26.2%';
-          $('fnTop').textContent = '$ 148.2K';
-          $('fnMid1').textContent = '$ 96.4K';
-          $('fnMid2').textContent = '$ 61.2K';
-          $('fnNet').textContent = '$ 38.9K';
-        } else {
-          $('marginLabel').textContent = '22.8%';
-          $('fnTop').textContent = '$ 121.6K';
-          $('fnMid1').textContent = '$ 79.0K';
-          $('fnMid2').textContent = '$ 48.3K';
-          $('fnNet').textContent = '$ 27.7K';
-        }
+        animateFunnel(FUNNEL_YEARS[state.year]);
       }
 
       // Wire interactions
       document.querySelectorAll('.acct-dot-btn').forEach((b) => b.addEventListener('click', () => {
+        if (state.acct === b.dataset.acct) return;
         state.acct = b.dataset.acct;
-        renderAccount();
+        renderAccount(true);
       }));
 
       document.querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => {
@@ -1650,22 +2087,28 @@
 
       $('micBtn').addEventListener('click', () => {
         if (!state.listening) {
+          if (state.rafIds.typing) {
+            cancelAnimationFrame(state.rafIds.typing);
+            state.rafIds.typing = null;
+            state.typing = false;
+          }
           state.listening = true;
           state.aiOpen = false;
+          state.tasksOpen = false;
+          renderTasks();
           renderPrompt();
         } else {
-          state.listening = false;
-          $('promptInput').value = 'How much runway do we have?';
-          state.aiOpen = true;
-          renderPrompt();
+          startTypewriterAndOpen();
         }
       });
 
       $('promptInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && $('promptInput').value.trim()) {
           state.listening = false;
+          state.typing = false;
           state.aiOpen = true;
           renderPrompt();
+          animateRunwayRoll();
         }
       });
 
@@ -1685,7 +2128,10 @@
       $('guardBtn').addEventListener('click', () => {
         state.guardOn = !state.guardOn;
         renderGuard();
-        showToast(state.guardOn ? 'Two-step payouts on' : 'Two-step payouts off', state.guardOn ? 'Payouts over $5k require a second device' : 'Threshold check paused');
+        showToast(
+          state.guardOn ? 'Two-step payouts on' : 'Two-step payouts off',
+          state.guardOn ? 'Payouts over $5k require a second device' : 'Threshold check paused'
+        );
       });
 
       $('lockBtn').addEventListener('click', () => {
@@ -1696,70 +2142,36 @@
 
       $('funnelYearBtn').addEventListener('click', () => {
         state.year = state.year === '2026' ? '2025' : '2026';
-        renderFunnel();
+        renderFunnelYear();
       });
 
-      renderAccount();
+      renderAccount(false);
       renderTasks();
       renderPrompt();
       renderGuard();
-      renderMood();
-      renderFunnel();
+      renderMood(false);
 
-      // Deterministic capture hook
-      if (new URLSearchParams(window.location.search).get('capture') === '1') {
-        const easeOut = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
-        const query = 'How much runway do we have?';
-
-        window.__demoCapture = {
-          durationMs: 7500,
-          fps: 24,
-          seek(ms) {
-            const t = Math.max(0, Math.min(7500, ms));
-            state.tasksOpen = false;
-            state.listening = false;
-            state.aiOpen = false;
-            state.guardOn = false;
-            state.acct = 'O';
-            state.mood = 2;
-            state.year = '2026';
-            $('promptInput').value = '';
-            $('toast').classList.remove('is-open');
-            $('aiDrawer').style.opacity = '';
-            $('aiDrawer').style.transform = '';
-
-            if (t >= 800 && t < 2000) {
-              state.listening = true;
-            } else if (t >= 2000 && t < 3100) {
-              const chars = Math.floor(easeOut((t - 2000) / 900) * query.length);
-              $('promptInput').value = query.slice(0, chars);
-            } else if (t >= 3100 && t < 5600) {
-              $('promptInput').value = query;
-              state.aiOpen = true;
-              const p = easeOut((t - 3100) / 360);
-              $('aiDrawer').style.opacity = String(p.toFixed(3));
-              $('aiDrawer').style.transform = `translateY(${(10 * (1 - p)).toFixed(1)}px)`;
-            }
-
-            if (t >= 5600 && t < 6800) {
-              state.guardOn = true;
-              state.acct = 'R';
-              state.mood = 4;
-              $('toastTitle').textContent = 'Two-step payouts on';
-              $('toastSub').textContent = 'Payouts over $5k require a second device';
-              $('toast').classList.add('is-open');
-            }
-
-            renderAccount();
-            renderTasks();
-            renderPrompt();
-            renderGuard();
-            renderMood();
-            renderFunnel();
-          }
-        };
-        window.__demoCapture.seek(0);
-      }
+      // 30fps live-interaction director script
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 9000,
+        cursorStart: { x: 900, y: 260 },
+        steps: [
+          { at: 120, moveTo: '#micBtn', duration: 320 },
+          { at: 480, click: '#micBtn', pressMs: 90 },
+          { at: 1580, click: '#micBtn', pressMs: 90 },
+          { at: 3560, moveTo: '#pinAiBtn', duration: 380 },
+          { at: 3980, click: '#pinAiBtn', pressMs: 90 },
+          { at: 4460, moveTo: '#acct-R', duration: 380 },
+          { at: 4880, click: '#acct-R', pressMs: 90 },
+          { at: 5620, moveTo: '#guardBtn', duration: 360 },
+          { at: 6020, click: '#guardBtn', pressMs: 90 },
+          { at: 6580, moveTo: '#mood-4', duration: 360 },
+          { at: 6980, click: '#mood-4', pressMs: 90 },
+          { at: 7680, moveTo: '#acct-O', duration: 380 },
+          { at: 8100, click: '#acct-O', pressMs: 90 }
+        ]
+      };
     })();
   </script>
 </body>

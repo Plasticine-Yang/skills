@@ -4,7 +4,7 @@ name: "Mintmark"
 mode: operate
 dials:
   variance: 5
-  motion: 5
+  motion: 6
   density: 7
 colors:
   bg: "oklch(0.904 0.007 53.4)"
@@ -36,6 +36,7 @@ motion:
   base: "240ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: tactile-workspace
   theme: light
@@ -101,10 +102,10 @@ gallery:
 
 ## Motion Thesis
 
-- **主角时刻**：顶部语音/自然语言问答从聆听声波展开 AI 跑道预测卡片、深色圆形效率仪表弧线推进，以及 `Show my tasks` 任务列表切换。
-- **状态连续性**：所有展开、显隐与选中切换统一使用 `cubic-bezier(0.22, 1, 0.36, 1)`，时长严格保持在 `140ms / 240ms / 140ms`。
-- **即时触感**：按钮、圆标、情绪表情与开关仅使用 `transform`、`opacity` 与色阶变化，禁用 `transition: all` 与任何布局属性动画。
-- **频率预算与降级**：声波条仅在主动聆听态下运动，静态读数保持完全静止；完整声明 `@media (prefers-reduced-motion: reduce)` 收敛所有动画。
+- **主角时刻**：以顶部语音/自然语言问答的实时多柱 SVG 声波、逐字流式输入 `"How much runway do we have?"`，到 `RUNWAY CHECK` 浮层从触发原点平滑展开（伴随迷你跑道柱图错峰生长与 `14.6 mo` 数值滚变）构成核心交互焦点。
+- **状态连续性**：切换 `O / T / R` 账户时，收入、支出、月费与 `Growth rate` 圆环弧线、同心 `Profit funnel` 漏斗层级通过 `rAF` 连续插值与微缩放联动过渡，避免硬切跳变；`RUNWAY CHECK` 与任务抽屉统一沿触发原点缩放显隐。
+- **即时触感**：`Two-step payouts` 开关、账户圆标、情绪自检五档笑脸与主操作按钮均配备 `:active` 按压缩放、`cubic-bezier(0.34, 1.18, 0.64, 1)` 轻落位弹簧选中与底部 Toast 弹入反馈，并隔离 `@media (hover: hover)` 悬停位移。
+- **频率预算与降级**：多柱 SVG 声波仅在主动聆听态下通过 `rAF` 驱动，静态读数保持完全静止；所有过渡仅使用 `transform`、`opacity`、`stroke-dasharray` 与色阶变化，完整声明 `@media (prefers-reduced-motion: reduce)` 降级。
 
 ## Do's & Don'ts
 

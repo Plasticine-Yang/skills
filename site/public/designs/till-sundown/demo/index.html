@@ -44,6 +44,7 @@
       --pd-motion-base: 320ms;
       --pd-motion-exit: 180ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
     }
 
     [data-theme="dark"] {
@@ -109,9 +110,23 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: linear-gradient(180deg, var(--pd-color-sky-top) 0%, var(--pd-color-sky-mid) 48%, var(--pd-color-sky-bot) 74%, var(--pd-color-dune-far) 100%);
+      background: linear-gradient(180deg, oklch(0.87 0.012 86) 0%, oklch(0.91 0.018 76) 48%, oklch(0.84 0.025 70) 74%, oklch(0.85 0.018 78) 100%);
       overflow: hidden;
-      transition: background 520ms var(--pd-motion-ease);
+      color: var(--pd-color-ink);
+      transition: color 520ms var(--pd-motion-ease);
+    }
+
+    .sky-dusk {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: linear-gradient(180deg, oklch(0.14 0.018 258) 0%, oklch(0.26 0.032 248) 48%, oklch(0.46 0.075 56) 74%, oklch(0.28 0.032 52) 100%);
+      opacity: 0;
+      transition: opacity 520ms var(--pd-motion-ease);
+    }
+    [data-theme="dark"] .sky-dusk {
+      opacity: 1;
     }
 
     .backdrop-svg {
@@ -122,52 +137,79 @@
       pointer-events: none;
       z-index: 0;
     }
+    .dune-layer {
+      transition: fill 520ms var(--pd-motion-ease), opacity 520ms var(--pd-motion-ease);
+    }
     .sun-orb {
-      transition: transform 620ms var(--pd-motion-ease), opacity 420ms var(--pd-motion-ease);
+      transition: transform 580ms var(--pd-motion-ease),
+                  opacity 520ms var(--pd-motion-ease),
+                  fill 520ms var(--pd-motion-ease);
       transform: translate(0px, 0px);
     }
     [data-theme="dark"] .sun-orb {
       transform: translate(0px, 118px);
-      opacity: 0.78;
+      opacity: 0.82;
     }
     .stars-group {
       opacity: 0;
       transition: opacity 520ms var(--pd-motion-ease);
     }
-    [data-theme="dark"] .stars-group { opacity: 0.85; }
+    [data-theme="dark"] .stars-group { opacity: 0.88; }
 
-    /* Foggy glass frost veil */
+    /* Foggy glass frost veil & diagonal wipe sheen */
     .frost-veil {
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 1;
-      background: radial-gradient(circle at 20% 20%, oklch(0.98 0.01 85 / var(--pd-frost-opacity)), transparent 58%),
-                  radial-gradient(circle at 80% 75%, oklch(0.96 0.015 80 / var(--pd-frost-opacity)), transparent 62%);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: radial-gradient(circle at 20% 20%, oklch(0.98 0.01 85 / 0.34), transparent 58%),
+                  radial-gradient(circle at 80% 75%, oklch(0.96 0.015 80 / 0.30), transparent 62%),
+                  linear-gradient(180deg, oklch(0.96 0.01 82 / 0.14), oklch(0.94 0.01 78 / 0.18));
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       opacity: 1;
-      transition: opacity 380ms var(--pd-motion-ease);
+      transition: opacity 460ms var(--pd-motion-ease);
     }
     .stage.is-wiped .frost-veil { opacity: 0; }
 
-    /* Rain overlay */
+    .wipe-sheen {
+      position: absolute;
+      top: -20%;
+      left: -35%;
+      width: 48%;
+      height: 140%;
+      pointer-events: none;
+      z-index: 2;
+      background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.24), transparent);
+      transform: translateX(-110%) skewX(-18deg);
+      opacity: 0;
+    }
+    .wipe-sheen.is-sweeping {
+      animation: glassWipe 620ms var(--pd-motion-ease) forwards;
+    }
+    @keyframes glassWipe {
+      0% { transform: translateX(-110%) skewX(-18deg); opacity: 0; }
+      25% { opacity: 0.9; }
+      100% { transform: translateX(340%) skewX(-18deg); opacity: 0; }
+    }
+
+    /* Rain streaks & sliding glass droplets */
     .rain-layer {
       position: absolute;
       inset: -40px;
       pointer-events: none;
-      z-index: 2;
+      z-index: 3;
       opacity: 0;
-      transition: opacity 320ms var(--pd-motion-ease);
+      transition: opacity 380ms var(--pd-motion-ease);
       overflow: hidden;
     }
     .stage.is-raining .rain-layer { opacity: 1; }
     .raindrop {
       position: absolute;
       top: -60px;
-      width: 1.5px;
-      height: 54px;
-      background: linear-gradient(180deg, transparent, oklch(0.96 0.01 230 / 0.55));
+      width: 1.6px;
+      height: 58px;
+      background: linear-gradient(180deg, transparent, oklch(0.97 0.01 230 / 0.62));
       border-radius: 2px;
       transform: rotate(10deg);
     }
@@ -176,7 +218,24 @@
     }
     @keyframes rainFall {
       from { transform: translate(0, -60px) rotate(10deg); }
-      to { transform: translate(-80px, 860px) rotate(10deg); }
+      to { transform: translate(-84px, 860px) rotate(10deg); }
+    }
+
+    .glass-droplet {
+      position: absolute;
+      border-radius: 50% 50% 52% 48%;
+      background: radial-gradient(circle at 35% 30%, oklch(1 0 0 / 0.72), oklch(0.88 0.02 225 / 0.24) 68%, transparent 100%);
+      border: 0.5px solid oklch(1 0 0 / 0.35);
+      opacity: 0;
+    }
+    .stage.is-raining .glass-droplet {
+      animation: dropletSlide linear infinite;
+    }
+    @keyframes dropletSlide {
+      0% { transform: translateY(0) scaleY(1); opacity: 0; }
+      12% { opacity: 0.72; }
+      82% { opacity: 0.62; }
+      100% { transform: translateY(180px) scaleY(1.18); opacity: 0; }
     }
 
     /* Main workspace layout */
@@ -220,6 +279,13 @@
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, oklch(0.99 0.02 85), var(--pd-color-sun));
       box-shadow: 0 0 22px var(--pd-color-sun);
+      transition: transform 520ms var(--pd-motion-ease),
+                  box-shadow 520ms var(--pd-motion-ease),
+                  background-color 520ms var(--pd-motion-ease);
+    }
+    [data-theme="dark"] .solar-dot {
+      transform: scale(0.92);
+      box-shadow: 0 0 28px oklch(0.74 0.125 54 / 0.72);
     }
 
     .glass-card {
@@ -230,12 +296,14 @@
       border-radius: var(--pd-radius-lg);
       box-shadow: 0 20px 44px var(--pd-color-shadow);
       padding: 20px;
-      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
-                  border-color var(--pd-motion-base) var(--pd-motion-ease);
+      transition: background-color 520ms var(--pd-motion-ease),
+                  border-color 520ms var(--pd-motion-ease),
+                  color 520ms var(--pd-motion-ease),
+                  box-shadow 520ms var(--pd-motion-ease);
     }
     .stage.is-wiped .glass-card {
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
 
     .dear-title {
@@ -247,8 +315,31 @@
       line-height: 1.05;
     }
 
-    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-list {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--pd-color-surface-raised);
+      box-shadow: 0 4px 12px oklch(0.20 0.02 60 / 0.08);
+      pointer-events: none;
+      z-index: 0;
+      transform: translateY(0px);
+      transition: transform 280ms var(--pd-motion-ease),
+                  background-color 520ms var(--pd-motion-ease),
+                  box-shadow 520ms var(--pd-motion-ease);
+    }
     .nav-item {
+      position: relative;
+      z-index: 1;
       height: 40px;
       padding: 0 12px;
       border-radius: 13px;
@@ -258,16 +349,14 @@
       font-size: 13.5px;
       font-weight: 500;
       color: var(--pd-color-ink-muted);
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  color var(--pd-motion-fast) var(--pd-motion-ease),
-                  box-shadow var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: color 240ms var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
+    .nav-item:active { transform: scale(0.97); }
     .nav-item-left { display: flex; align-items: center; gap: 10px; }
     .nav-item.is-active {
-      background: var(--pd-color-surface-raised);
       color: var(--pd-color-ink);
       font-weight: 600;
-      box-shadow: 0 4px 12px oklch(0.20 0.02 60 / 0.08);
     }
     .nav-count {
       font-family: var(--pd-font-mono);
@@ -298,9 +387,11 @@
       padding: 3px;
       display: flex;
       align-items: center;
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: background-color 220ms var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
       flex-shrink: 0;
     }
+    .sw:active { transform: scale(0.94); }
     .sw.is-on { background: var(--pd-color-accent); }
     .sw-knob {
       width: 17px;
@@ -309,7 +400,7 @@
       background: oklch(0.99 0.005 85);
       box-shadow: 0 1px 4px oklch(0 0 0 / 0.22);
       transform: translateX(0);
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: transform 260ms var(--pd-motion-spring);
     }
     .sw.is-on .sw-knob { transform: translateX(17px); }
 
@@ -326,17 +417,31 @@
       justify-content: space-between;
       overflow: hidden;
       position: relative;
-      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
-                  border-color var(--pd-motion-base) var(--pd-motion-ease);
+      transition: background-color 520ms var(--pd-motion-ease),
+                  border-color 520ms var(--pd-motion-ease),
+                  color 520ms var(--pd-motion-ease),
+                  box-shadow 520ms var(--pd-motion-ease);
     }
 
     .panel-view {
-      display: none;
+      position: absolute;
+      inset: 30px 34px 26px;
+      display: flex;
       flex-direction: column;
-      height: 100%;
       justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity var(--pd-motion-exit) var(--pd-motion-ease),
+                  transform var(--pd-motion-exit) var(--pd-motion-ease);
     }
-    .panel-view.is-active { display: flex; }
+    .panel-view.is-active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      transition: opacity 280ms var(--pd-motion-ease),
+                  transform 320ms var(--pd-motion-ease);
+    }
 
     .p-head { font-family: var(--pd-font-display); font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
     .p-sub { font-size: 14px; color: var(--pd-color-ink-muted); margin-top: 6px; }
@@ -371,9 +476,10 @@
       align-items: center;
       gap: 8px;
       box-shadow: 0 8px 20px oklch(0.16 0.02 60 / 0.2);
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-spring),
+                  box-shadow var(--pd-motion-fast) var(--pd-motion-ease);
     }
-    .write-pill:hover { transform: translateY(-2px); }
+    .write-pill:active { transform: scale(0.96); }
 
     .queue-list { display: flex; flex-direction: column; gap: 14px; }
     .queue-item {
@@ -383,9 +489,18 @@
       padding: 6px;
       border-radius: 14px;
       text-align: left;
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
-    .queue-item:hover { background: var(--pd-color-surface-recessed); }
+    .queue-item:active { transform: scale(0.98); }
+
+    @media (hover: hover) and (pointer: fine) {
+      .write-pill:hover { transform: translateY(-2px); box-shadow: 0 12px 24px oklch(0.16 0.02 60 / 0.26); }
+      .queue-item:hover { background: var(--pd-color-surface-recessed); }
+      .stamp-btn:hover { transform: translateY(-4px) rotate(-2deg); }
+      .send-btn:hover { opacity: 0.92; }
+      .nav-item:not(.is-active):hover { color: var(--pd-color-ink); }
+    }
     .q-thumb {
       width: 78px;
       height: 78px;
@@ -427,6 +542,7 @@
 
     /* Compose / To write postcard view */
     .postcard {
+      position: relative;
       flex: 1;
       margin: 18px 0 16px;
       border-radius: 16px;
@@ -437,8 +553,24 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       overflow: hidden;
+      transform-origin: center;
+      transition: transform 340ms var(--pd-motion-ease),
+                  opacity 320ms var(--pd-motion-ease),
+                  background-color 520ms var(--pd-motion-ease);
     }
-    .pc-left { position: relative; overflow: hidden; }
+    .postcard.is-sending {
+      transform: translate(44px, -24px) rotate(2.4deg) scale(0.94);
+      opacity: 0;
+    }
+    [data-theme="dark"] .postcard {
+      background: oklch(0.935 0.016 82);
+      border-color: oklch(0.68 0.025 70);
+    }
+    .pc-left {
+      position: relative;
+      overflow: hidden;
+      transform-origin: top left;
+    }
     .pc-right {
       padding: 26px 26px 20px;
       display: flex;
@@ -446,6 +578,33 @@
       justify-content: space-between;
       border-left: 1px solid oklch(0.86 0.012 82);
       position: relative;
+    }
+    .postmark-seal {
+      position: absolute;
+      right: 92px;
+      bottom: 34px;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 1.5px solid oklch(0.45 0.04 42 / 0.72);
+      color: oklch(0.42 0.04 42 / 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--pd-font-mono);
+      font-size: 7.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0;
+      transform: rotate(-16deg) scale(1.25);
+      transition: opacity 220ms var(--pd-motion-ease),
+                  transform 280ms var(--pd-motion-spring);
+    }
+    .postmark-seal.is-visible {
+      opacity: 0.86;
+      transform: rotate(-12deg) scale(1);
     }
     .pc-textarea {
       width: 100%;
@@ -499,11 +658,11 @@
       border: 2px solid oklch(0.95 0.01 85);
       overflow: hidden;
       box-shadow: 0 6px 14px oklch(0.10 0.01 240 / 0.22);
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+      transition: transform 260ms var(--pd-motion-spring),
                   border-color var(--pd-motion-fast) var(--pd-motion-ease);
     }
-    .stamp-btn:hover { transform: translateY(-4px) rotate(-2deg); }
-    .stamp-btn.is-selected { border-color: var(--pd-color-accent); transform: translateY(-4px) scale(1.05); }
+    .stamp-btn:active { transform: scale(0.92); }
+    .stamp-btn.is-selected { border-color: var(--pd-color-accent); transform: translateY(-4px) scale(1.06); }
 
     .send-btn {
       height: 44px;
@@ -529,6 +688,14 @@
       gap: 16px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--pd-color-border);
+      transition: border-color 520ms var(--pd-motion-ease);
+    }
+    .letter-row.is-entering {
+      animation: letterSlideIn 380ms var(--pd-motion-ease) both;
+    }
+    @keyframes letterSlideIn {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: none; }
     }
     .letter-row:last-child { border-bottom: none; }
     .lr-thumb { width: 92px; height: 62px; border-radius: 10px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--pd-color-border); }
@@ -551,12 +718,21 @@
       font-weight: 500;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(8px);
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
-                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      transform: translateY(12px) scale(0.95);
+      transition: opacity var(--pd-motion-exit) var(--pd-motion-ease),
+                  transform var(--pd-motion-exit) var(--pd-motion-ease),
+                  background-color 520ms var(--pd-motion-ease),
+                  color 520ms var(--pd-motion-ease);
       z-index: 30;
     }
-    .toast.is-open { opacity: 1; transform: translateY(0); }
+    .toast.is-open {
+      opacity: 1;
+      transform: none;
+      transition: opacity 220ms var(--pd-motion-ease),
+                  transform 320ms var(--pd-motion-spring),
+                  background-color 520ms var(--pd-motion-ease),
+                  color 520ms var(--pd-motion-ease);
+    }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -569,6 +745,7 @@
 <body>
   <main class="stage" id="stage">
     <!-- Pure CSS + SVG dune / coastal dusk scenery -->
+    <div class="sky-dusk" aria-hidden="true"></div>
     <svg class="backdrop-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g class="stars-group" fill="#fcf8ef">
         <circle cx="140" cy="70" r="1.4"/><circle cx="290" cy="112" r="1"/><circle cx="460" cy="54" r="1.5"/>
@@ -576,13 +753,14 @@
         <circle cx="1150" cy="64" r="1.4"/><circle cx="1210" cy="150" r="1"/><circle cx="90" cy="180" r="1.1"/>
       </g>
       <circle class="sun-orb" cx="1090" cy="240" r="56" fill="var(--pd-color-sun)"/>
-      <path d="M0 440 Q260 390 540 430 T1280 410 L1280 720 L0 720 Z" fill="var(--pd-color-dune-far)"/>
-      <path d="M0 510 Q320 468 640 520 T1280 492 L1280 720 L0 720 Z" fill="var(--pd-color-water)" opacity="0.58"/>
-      <path d="M0 572 Q360 512 720 568 T1280 540 L1280 720 L0 720 Z" fill="var(--pd-color-dune-mid)"/>
-      <path d="M0 640 Q280 590 610 648 T1280 618 L1280 720 L0 720 Z" fill="var(--pd-color-dune-near)"/>
+      <path class="dune-layer" d="M0 440 Q260 390 540 430 T1280 410 L1280 720 L0 720 Z" fill="var(--pd-color-dune-far)"/>
+      <path class="dune-layer" d="M0 510 Q320 468 640 520 T1280 492 L1280 720 L0 720 Z" fill="var(--pd-color-water)" opacity="0.58"/>
+      <path class="dune-layer" d="M0 572 Q360 512 720 568 T1280 540 L1280 720 L0 720 Z" fill="var(--pd-color-dune-mid)"/>
+      <path class="dune-layer" d="M0 640 Q280 590 610 648 T1280 618 L1280 720 L0 720 Z" fill="var(--pd-color-dune-near)"/>
     </svg>
 
     <div class="frost-veil" aria-hidden="true"></div>
+    <div class="wipe-sheen" id="wipeSheen" aria-hidden="true"></div>
     <div class="rain-layer" id="rainLayer" aria-hidden="true"></div>
 
     <div class="desk">
@@ -595,27 +773,28 @@
         <nav class="glass-card" aria-label="Postcard sections">
           <div class="dear-title">Dear,</div>
           <div class="nav-list">
-            <button class="nav-item is-active" data-nav="today">
+            <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+            <button class="nav-item is-active" id="nav-today" data-nav="today">
               <span class="nav-item-left">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg>
                 Today
               </span>
             </button>
-            <button class="nav-item" data-nav="write">
+            <button class="nav-item" id="nav-write" data-nav="write">
               <span class="nav-item-left">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 To write
               </span>
               <span class="nav-count" id="toWriteCount">4</span>
             </button>
-            <button class="nav-item" data-nav="answers">
+            <button class="nav-item" id="nav-answers" data-nav="answers">
               <span class="nav-item-left">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
                 Answers
               </span>
               <span class="nav-count">2</span>
             </button>
-            <button class="nav-item" data-nav="sent">
+            <button class="nav-item" id="nav-sent" data-nav="sent">
               <span class="nav-item-left">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                 Sent
@@ -660,7 +839,7 @@
           </div>
 
           <div class="today-grid">
-            <div class="hero-photo">
+            <div class="hero-photo" id="heroPhoto">
               <svg viewBox="0 0 460 320" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="Coastal harbor illustration">
                 <defs>
                   <linearGradient id="harborSky" x1="0" y1="0" x2="0" y2="1">
@@ -760,8 +939,8 @@
             <p class="p-sub">For Maren, who has waited 118 days</p>
           </div>
 
-          <div class="postcard">
-            <div class="pc-left">
+          <div class="postcard" id="postcardEl">
+            <div class="pc-left" id="pcLeft">
               <svg viewBox="0 0 360 360" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                 <rect width="360" height="360" fill="#c9d5e2"/>
                 <path d="M0 170 Q90 120 190 150 T360 132 L360 220 L0 220 Z" fill="#7d91a6"/>
@@ -788,19 +967,23 @@ The boat on the left is the one I told you about. It still floats, which surpris
                 </div>
                 <div class="stamp-slot" id="stampSlot">Stamp</div>
               </div>
+              <div class="postmark-seal" id="postmarkSeal" aria-hidden="true">
+                <span>Tavira</span>
+                <strong>19 Dec</strong>
+              </div>
             </div>
           </div>
 
           <div class="compose-bar">
             <span class="mono" style="font-size:12px;color:var(--pd-color-ink-muted)" id="wordMeta">21 words, 28 minutes so far</span>
             <div class="stamp-picker" role="group" aria-label="Choose postage stamp">
-              <button class="stamp-btn" data-stamp="0" aria-label="Harbor stamp">
+              <button class="stamp-btn" id="stamp-0" data-stamp="0" aria-label="Harbor stamp">
                 <svg viewBox="0 0 48 56" width="48" height="56"><rect width="48" height="56" fill="#d9e0e8"/><circle cx="24" cy="20" r="9" fill="#c67d56"/><rect y="34" width="48" height="22" fill="#5b738b"/><text x="24" y="50" text-anchor="middle" fill="#fff" font-size="8" font-family="monospace">1.20</text></svg>
               </button>
-              <button class="stamp-btn" data-stamp="1" aria-label="Dune stamp">
+              <button class="stamp-btn" id="stamp-1" data-stamp="1" aria-label="Dune stamp">
                 <svg viewBox="0 0 48 56" width="48" height="56"><rect width="48" height="56" fill="#efe4d2"/><path d="M0 34 Q24 18 48 34 L48 56 L0 56 Z" fill="#c69778"/><text x="24" y="48" text-anchor="middle" fill="#272623" font-size="8" font-family="monospace">2.10</text></svg>
               </button>
-              <button class="stamp-btn" data-stamp="2" aria-label="Pine stamp">
+              <button class="stamp-btn" id="stamp-2" data-stamp="2" aria-label="Pine stamp">
                 <svg viewBox="0 0 48 56" width="48" height="56"><rect width="48" height="56" fill="#cad8ce"/><polygon points="24,10 38,38 10,38" fill="#3a5948"/><text x="24" y="50" text-anchor="middle" fill="#233329" font-size="8" font-family="monospace">1.40</text></svg>
               </button>
             </div>
@@ -852,6 +1035,8 @@ The boat on the left is the one I told you about. It still floats, which surpris
   <script>
     (() => {
       const $ = (id) => document.getElementById(id);
+      const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const NAV_ORDER = ['today', 'write', 'answers', 'sent'];
 
       const STAMPS = [
         '<svg viewBox="0 0 64 76" width="64" height="76"><rect width="64" height="76" fill="#d9e0e8"/><circle cx="32" cy="28" r="12" fill="#c67d56"/><rect y="46" width="64" height="30" fill="#5b738b"/><text x="32" y="66" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">1.20</text></svg>',
@@ -865,15 +1050,27 @@ The boat on the left is the one I told you about. It still floats, which surpris
         { name: 'Jun', meta: 'A week to write, 5 days to arrive', arrived: '2 November', bg: '#5a7868' }
       ];
 
-      // Create raindrops
+      // Create raindrops & sliding glass droplets
       const rainLayer = $('rainLayer');
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 46; i++) {
         const drop = document.createElement('span');
         drop.className = 'raindrop';
-        drop.style.left = (i * 3.1 % 108) + '%';
-        drop.style.animationDuration = (0.75 + (i % 7) * 0.14) + 's';
+        drop.style.left = (i * 2.8 % 108) + '%';
+        drop.style.animationDuration = (0.72 + (i % 7) * 0.14) + 's';
         drop.style.animationDelay = (-i * 0.11) + 's';
         rainLayer.appendChild(drop);
+      }
+      for (let i = 0; i < 14; i++) {
+        const bead = document.createElement('span');
+        bead.className = 'glass-droplet';
+        const size = 5 + (i % 4) * 2.5;
+        bead.style.width = size + 'px';
+        bead.style.height = (size * 1.25) + 'px';
+        bead.style.left = (6 + (i * 7.2) % 90) + '%';
+        bead.style.top = (8 + (i * 19) % 52) + '%';
+        bead.style.animationDuration = (3.4 + (i % 5) * 0.8) + 's';
+        bead.style.animationDelay = (-i * 0.45) + 's';
+        rainLayer.appendChild(bead);
       }
 
       const state = {
@@ -882,29 +1079,59 @@ The boat on the left is the one I told you about. It still floats, which surpris
         rain: false,
         dusk: false,
         stamp: null,
+        sending: false,
         sentItems: SENT_ITEMS.slice(),
         toWrite: 4,
-        toastTimer: null
+        toastTimer: null,
+        sendTimer: null
       };
 
       function showToast(msg) {
         $('toast').textContent = msg;
         $('toast').classList.add('is-open');
         clearTimeout(state.toastTimer);
-        state.toastTimer = setTimeout(() => $('toast').classList.remove('is-open'), 2400);
+        state.toastTimer = setTimeout(() => $('toast').classList.remove('is-open'), 1750);
       }
 
-      function renderSent() {
+      function renderSent(highlightFirst = false) {
         const list = $('sentList');
         list.innerHTML = '';
-        state.sentItems.forEach((item) => {
+        state.sentItems.forEach((item, idx) => {
           const row = document.createElement('div');
-          row.className = 'letter-row';
+          row.className = 'letter-row' + (highlightFirst && idx === 0 ? ' is-entering' : '');
           row.innerHTML = `<div class="lr-thumb" style="background:linear-gradient(145deg, ${item.bg}, oklch(0.30 0.02 60))"></div><div class="lr-body"><div class="lr-title">${item.name}</div><div class="lr-meta">${item.meta}</div></div><div class="lr-arrived">Arrived<strong>${item.arrived}</strong></div>`;
           list.appendChild(row);
         });
         $('sentCount').textContent = String(state.sentItems.length);
         $('sentHead').textContent = state.sentItems.length === 4 ? 'Four of them are gone.' : 'Three of them are gone.';
+      }
+
+      function updateNavIndicator() {
+        const idx = Math.max(0, NAV_ORDER.indexOf(state.view));
+        $('navIndicator').style.transform = `translateY(${idx * 44}px)`;
+      }
+
+      function renderStamp(popStamp = false) {
+        const slot = $('stampSlot');
+        if (state.stamp !== null) {
+          slot.classList.add('is-stamped');
+          slot.innerHTML = STAMPS[state.stamp];
+          if (popStamp && !reducedMotion() && typeof slot.animate === 'function') {
+            slot.animate([
+              { transform: 'scale(1.32) rotate(-8deg)', opacity: 0.25 },
+              { transform: 'scale(0.95) rotate(4deg)', opacity: 1, offset: 0.65 },
+              { transform: 'scale(1) rotate(3deg)', opacity: 1 }
+            ], {
+              duration: 340,
+              easing: 'cubic-bezier(0.34, 1.18, 0.64, 1)',
+              fill: 'none'
+            });
+          }
+        } else {
+          slot.classList.remove('is-stamped');
+          slot.textContent = 'Stamp';
+        }
+        document.querySelectorAll('.stamp-btn').forEach((b) => b.classList.toggle('is-selected', Number(b.dataset.stamp) === state.stamp));
       }
 
       function render() {
@@ -921,34 +1148,75 @@ The boat on the left is the one I told you about. It still floats, which surpris
         $('swDusk').setAttribute('aria-checked', String(state.dusk));
 
         document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('is-active', b.dataset.nav === state.view));
+        updateNavIndicator();
         ['Today', 'Write', 'Answers', 'Sent'].forEach((k) => {
           $('view' + k).classList.toggle('is-active', state.view === k.toLowerCase());
         });
 
         $('toWriteCount').textContent = String(state.toWrite);
-
-        const slot = $('stampSlot');
-        if (state.stamp !== null) {
-          slot.classList.add('is-stamped');
-          slot.innerHTML = STAMPS[state.stamp];
-        } else {
-          slot.classList.remove('is-stamped');
-          slot.textContent = 'Stamp';
-        }
-        document.querySelectorAll('.stamp-btn').forEach((b) => b.classList.toggle('is-selected', Number(b.dataset.stamp) === state.stamp));
       }
 
-      document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => { state.view = b.dataset.nav; render(); }));
-      $('writeMarenBtn').addEventListener('click', () => { state.view = 'write'; render(); });
-      document.querySelectorAll('[data-open-write]').forEach((b) => b.addEventListener('click', () => { state.view = 'write'; render(); }));
+      function openWriteWithFlip() {
+        if (state.view === 'write') return;
+        const shouldFlip = state.view === 'today' && !reducedMotion();
+        const heroEl = $('heroPhoto');
+        const firstRect = shouldFlip && heroEl ? heroEl.getBoundingClientRect() : null;
 
-      $('swWipe').addEventListener('click', () => { state.wiped = !state.wiped; render(); });
+        state.view = 'write';
+        state.sending = false;
+        $('postcardEl').classList.remove('is-sending');
+        $('postmarkSeal').classList.remove('is-visible');
+        render();
+
+        if (firstRect) {
+          const pcLeft = $('pcLeft');
+          const lastRect = pcLeft.getBoundingClientRect();
+          if (lastRect.width > 0 && lastRect.height > 0 && typeof pcLeft.animate === 'function') {
+            const dx = firstRect.left - lastRect.left;
+            const dy = firstRect.top - lastRect.top;
+            const sx = firstRect.width / lastRect.width;
+            const sy = firstRect.height / lastRect.height;
+            pcLeft.animate([
+              { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, borderRadius: '18px' },
+              { transform: 'none', borderRadius: '0px' }
+            ], {
+              duration: 440,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+            });
+          }
+        }
+      }
+
+      function triggerWipeSheen() {
+        if (reducedMotion()) return;
+        const sheen = $('wipeSheen');
+        sheen.classList.remove('is-sweeping');
+        void sheen.offsetWidth;
+        sheen.classList.add('is-sweeping');
+      }
+
+      document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => {
+        if (b.dataset.nav === 'write') {
+          openWriteWithFlip();
+          return;
+        }
+        state.view = b.dataset.nav;
+        render();
+      }));
+      $('writeMarenBtn').addEventListener('click', openWriteWithFlip);
+      document.querySelectorAll('[data-open-write]').forEach((b) => b.addEventListener('click', openWriteWithFlip));
+
+      $('swWipe').addEventListener('click', () => {
+        state.wiped = !state.wiped;
+        if (state.wiped) triggerWipeSheen();
+        render();
+      });
       $('swRain').addEventListener('click', () => { state.rain = !state.rain; render(); });
       $('swDusk').addEventListener('click', () => { state.dusk = !state.dusk; render(); });
 
       document.querySelectorAll('.stamp-btn').forEach((b) => b.addEventListener('click', () => {
         state.stamp = Number(b.dataset.stamp);
-        render();
+        renderStamp(true);
       }));
 
       $('pcBody').addEventListener('input', () => {
@@ -957,60 +1225,69 @@ The boat on the left is the one I told you about. It still floats, which surpris
       });
 
       $('sendBtn').addEventListener('click', () => {
-        state.sentItems.unshift({ name: 'Maren', meta: 'Stamped just now · on its way', arrived: 'In transit', bg: '#5d7894' });
-        state.toWrite = Math.max(0, state.toWrite - 1);
-        state.view = 'sent';
-        renderSent();
-        render();
-        showToast('Sent to Maren · arrives with the tide');
+        if (state.sending) return;
+        state.sending = true;
+        clearTimeout(state.sendTimer);
+
+        if (reducedMotion()) {
+          state.sentItems.unshift({ name: 'Maren', meta: 'Stamped just now · on its way', arrived: 'In transit', bg: '#5d7894' });
+          state.toWrite = Math.max(0, state.toWrite - 1);
+          state.view = 'sent';
+          state.sending = false;
+          renderSent(false);
+          render();
+          showToast('Sent to Maren · arrives with the tide');
+          return;
+        }
+
+        $('postmarkSeal').classList.add('is-visible');
+        setTimeout(() => {
+          $('postcardEl').classList.add('is-sending');
+        }, 120);
+
+        state.sendTimer = setTimeout(() => {
+          state.sentItems.unshift({ name: 'Maren', meta: 'Stamped just now · on its way', arrived: 'In transit', bg: '#5d7894' });
+          state.toWrite = Math.max(0, state.toWrite - 1);
+          state.view = 'sent';
+          state.sending = false;
+          $('postcardEl').classList.remove('is-sending');
+          $('postmarkSeal').classList.remove('is-visible');
+          renderSent(true);
+          render();
+          showToast('Sent to Maren · arrives with the tide');
+        }, 420);
       });
 
-      renderSent();
+      renderSent(false);
+      renderStamp(false);
       render();
 
-      // Deterministic capture hook
-      if (new URLSearchParams(window.location.search).get('capture') === '1') {
-        window.__demoCapture = {
-          durationMs: 7500,
-          fps: 24,
-          seek(ms) {
-            const t = Math.max(0, Math.min(7500, ms));
-            state.view = 'today';
-            state.wiped = false;
-            state.rain = false;
-            state.dusk = false;
-            state.stamp = null;
-            state.toWrite = 4;
-            state.sentItems = SENT_ITEMS.slice();
-            $('toast').classList.remove('is-open');
-
-            if (t >= 1300 && t < 3100) {
-              state.view = 'write';
-              if (t >= 2000) state.stamp = 0;
-            }
-            if (t >= 3100 && t < 5400) {
-              state.view = 'write';
-              state.wiped = true;
-              state.rain = true;
-              state.dusk = true;
-              state.stamp = 0;
-            }
-            if (t >= 5400 && t < 6900) {
-              state.view = 'sent';
-              state.dusk = true;
-              state.rain = true;
-              state.wiped = true;
-              state.toWrite = 3;
-              state.sentItems = [{ name: 'Maren', meta: 'Stamped just now · on its way', arrived: 'In transit', bg: '#5d7894' }, ...SENT_ITEMS];
-              $('toast').textContent = 'Sent to Maren · arrives with the tide';
-              $('toast').classList.add('is-open');
-            }
-            renderSent();
-            render();
-          }
-        };
-        window.__demoCapture.seek(0);
-      }
+      // 30fps real-interaction director script
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 9200,
+        cursorStart: { x: 640, y: 380 },
+        steps: [
+          { at: 120, moveTo: '#writeMarenBtn', duration: 340 },
+          { at: 500, click: '#writeMarenBtn', pressMs: 90 },
+          { at: 1260, moveTo: '#stamp-0', duration: 360 },
+          { at: 1660, click: '#stamp-0', pressMs: 90 },
+          { at: 2380, moveTo: '#swWipe', duration: 380 },
+          { at: 2800, click: '#swWipe', pressMs: 90 },
+          { at: 3420, moveTo: '#swRain', duration: 240 },
+          { at: 3700, click: '#swRain', pressMs: 90 },
+          { at: 4320, moveTo: '#swDusk', duration: 240 },
+          { at: 4600, click: '#swDusk', pressMs: 90 },
+          { at: 5620, moveTo: '#sendBtn', duration: 380 },
+          { at: 6040, click: '#sendBtn', pressMs: 90 },
+          { at: 7160, moveTo: '#swRain', duration: 320 },
+          { at: 7520, click: '#swRain', pressMs: 90 },
+          { at: 7820, moveTo: '#swDusk', duration: 220 },
+          { at: 8080, click: '#swDusk', pressMs: 90 },
+          { at: 8380, moveTo: '#nav-today', duration: 320 },
+          { at: 8740, click: '#nav-today', pressMs: 80 }
+        ]
+      };
     })();
   </script>
 </body>

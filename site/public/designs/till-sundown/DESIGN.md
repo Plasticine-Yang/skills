@@ -50,6 +50,7 @@ motion:
   base: "320ms"
   exit: "180ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: tactile-workspace
   theme: dual
@@ -118,10 +119,10 @@ gallery:
 
 ## Motion Thesis
 
-- **主角时刻**：`Till sundown` 昼暮天色渐变与落日沉降、明信片邮票盖章落位与 `Send it` 寄出过渡，以及 `Let it rain` 雨幕渐入。
-- **状态连续性**：所有视图切换、环境开关滑块与昼夜变色统一使用 `cubic-bezier(0.22, 1, 0.36, 1)`，时长保持 `160ms / 320ms / 180ms` 的从容节奏。
-- **即时触感**：开关滑块、邮票贴纸与导航选中态仅使用 `transform`、`opacity` 和色彩过渡，禁止 `transition: all` 与任何布局属性动画。
-- **频率预算与降级**：雨丝仅在 `Let it rain` 开启时渲染运动；完整支持 `@media (prefers-reduced-motion: reduce)` 关闭持续雨丝与位移动效。
+- **主角时刻**：`Till sundown` 以 `520ms` 连续透明度叠化将全屏沙丘海湾、落日圆盘、星光与磨砂信纸从暖雾昼态渐染为深暮暖橙夜空；同时配合 `Wipe the glass` 雾气擦除高光与 `Let it rain` 斜向雨丝及玻璃水滴滑落。
+- **状态连续性**：从 `Today` 点击 `Write to Maren` 时，左侧港湾插画通过 FLIP 共享元素飞入明信片书写面；左侧导航使用共享滑动药丸指示条平滑位移；点击 `Send it` 后明信片盖戳轻滑送出并切入 `Sent` 列表。
+- **即时触感**：三枚环境开关滑块、邮票贴纸（`cubic-bezier(0.34, 1.18, 0.64, 1)` 弹簧盖章贴附右上角虚线框）、操作胶囊与投递潮汐 Toast 均仅驱动 `transform`、`opacity` 与色阶变化，隔离 `@media (hover: hover)` 悬停反馈。
+- **频率预算与降级**：雨丝与玻璃水滴仅在 `Let it rain` 开启时渲染运动，默认阅读首帧保持宁静零循环；完整配备 `@media (prefers-reduced-motion: reduce)` 关闭持续雨幕与位移动效。
 
 ## Do's & Don'ts
 
