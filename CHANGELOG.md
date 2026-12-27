@@ -1,5 +1,11 @@
 # plasticine-skills
 
+## 1.2.3
+
+### Patch Changes
+
+- [#43](https://github.com/Plasticine-Yang/skills/pull/43) [`519fc8e`](https://github.com/Plasticine-Yang/skills/commit/519fc8e2681e588cd2f6c93ff2301bd2b2d8b4dd) Thanks [@Plasticine-Yang](https://github.com/Plasticine-Yang)! - 新增 octopot 珊瑚章鱼触手移动点餐风格 DESIGN.md 与交互演示并更新站点
+
 ## 1.2.2
 
 ### Patch Changes
