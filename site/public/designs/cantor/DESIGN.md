@@ -4,7 +4,7 @@ name: "Cantor"
 mode: operate
 dials:
   variance: 5
-  motion: 5
+  motion: 6
   density: 8
 allow: [no-ai-purple-slop]
 colors:
@@ -39,6 +39,7 @@ motion:
   base: "220ms"
   exit: "120ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: dark-observatory
   theme: dark
@@ -58,10 +59,10 @@ Cantor is engineered for sustained low-light monitoring of multi-node training c
 
 ## Motion Thesis
 
-- **主角时刻**：在 `Live` 运行态下，潜在空间轨道点云缓慢旋进、Loss 曲线前沿与等距 GPU 机架同步刷新波次，呈现分布式同步的精密节奏。
-- **状态连续性**：在 `Util / Temp / Memory` 三种机架视图与 `Pause / Live` 状态之间切换时，柱体高度、色阶映射与顶栏计数均通过统一的 `cubic-bezier(0.22, 1, 0.36, 1)` 平滑过渡。
-- **即时触感**：顶栏动作按钮、分段切换器与事件操作键在 `130ms` 内以亮度及微弱位移反馈，保持专业控制台的干脆响应。
-- **频率预算与降级**：数据流采用低频节拍采样避免眩晕；无彩色外发光模糊阴影；严格遵循 `@media (prefers-reduced-motion: reduce)` 暂停装饰旋转与过渡。
+- **主角时刻**：切换 GPU 机架 `Util / Temp / Memory` 视图时，112 根持久化等距柱体通过 `rAF` 同步变形高度与热力色阶，配合轨道潜在点云旋进构成高密度观测焦点。
+- **状态连续性**：点击或悬停 `Data Mixture` 堆积图时，垂直读数游标沿 `transform` 平滑滑动并由 `rAF` 连续滚变五类语料配比百分比；机架分段胶囊配备弹簧滑动指示条。
+- **即时触感**：`Pause / Live` 开关平滑加减速点云角速度并插值驱动集群 MFU 环形进度弧与功耗读数；动作按钮与事件操作键在 `130ms` 内以 `scale(0.96)` 与边线高亮利落响应。
+- **频率预算与降级**：高频更新严格限定于持久化 SVG 属性与合成层 `transform`，零全量重建与彩色大外发光；完整遵循 `@media (prefers-reduced-motion: reduce)` 暂停旋转并瞬时收敛过渡。
 
 ## Colors
 

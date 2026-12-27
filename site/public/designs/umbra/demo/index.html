@@ -45,6 +45,8 @@
       --pd-motion-base: 280ms;
       --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
+      --pd-motion-vision: 620ms;
     }
 
     /* True narrowband astronomical red night-vision spectrum */
@@ -87,7 +89,8 @@
       font-size: 13px;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 360ms var(--pd-motion-ease), color 360ms var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-vision) var(--pd-motion-ease),
+        color var(--pd-motion-vision) var(--pd-motion-ease);
       overflow-x: hidden;
     }
 
@@ -198,9 +201,14 @@
       font-weight: 500;
       cursor: pointer;
       box-shadow: inset 0 1px 0 var(--pd-color-rim);
-      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
-        border-color var(--pd-motion-base) var(--pd-motion-ease),
-        color var(--pd-motion-base) var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-vision) var(--pd-motion-ease),
+        border-color var(--pd-motion-vision) var(--pd-motion-ease),
+        color var(--pd-motion-vision) var(--pd-motion-ease),
+        transform var(--pd-motion-fast) var(--pd-motion-spring);
+    }
+
+    .nv-switch:active {
+      transform: scale(0.97);
     }
 
     .nv-indicator {
@@ -208,6 +216,7 @@
       height: 6px;
       border-radius: var(--pd-radius-full);
       background-color: var(--pd-color-red-night);
+      transition: background-color var(--pd-motion-vision) var(--pd-motion-ease);
     }
 
     .switch-track {
@@ -217,8 +226,8 @@
       border-radius: var(--pd-radius-full);
       background-color: var(--pd-color-switch-track);
       border: 1px solid var(--pd-color-border);
-      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
-        border-color var(--pd-motion-base) var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-vision) var(--pd-motion-ease),
+        border-color var(--pd-motion-vision) var(--pd-motion-ease);
     }
 
     .switch-knob {
@@ -229,8 +238,8 @@
       height: 18px;
       border-radius: var(--pd-radius-full);
       background-color: var(--pd-color-switch-knob);
-      transition: transform var(--pd-motion-base) var(--pd-motion-ease),
-        background-color var(--pd-motion-base) var(--pd-motion-ease);
+      transition: transform 380ms var(--pd-motion-spring),
+        background-color var(--pd-motion-vision) var(--pd-motion-ease);
     }
 
     .nv-switch[aria-checked="true"] {
@@ -274,7 +283,9 @@
       flex-direction: column;
       min-height: 0;
       overflow: hidden;
-      transition: background-color 360ms var(--pd-motion-ease), border-color 360ms var(--pd-motion-ease);
+      transition: background-color var(--pd-motion-vision) var(--pd-motion-ease),
+        border-color var(--pd-motion-vision) var(--pd-motion-ease),
+        box-shadow var(--pd-motion-vision) var(--pd-motion-ease);
     }
 
     .panel-head {
@@ -304,7 +315,9 @@
       display: grid;
       place-items: center;
       color: var(--pd-color-sky);
-      transition: color 360ms var(--pd-motion-ease), background-color 360ms var(--pd-motion-ease);
+      transition: color var(--pd-motion-vision) var(--pd-motion-ease),
+        background-color var(--pd-motion-vision) var(--pd-motion-ease),
+        border-color var(--pd-motion-vision) var(--pd-motion-ease);
     }
 
     .pill-tag {
@@ -346,7 +359,50 @@
     }
 
     .faint-stars {
-      transition: opacity 420ms var(--pd-motion-ease);
+      transition: opacity 720ms var(--pd-motion-ease);
+    }
+
+    #domeGrad stop,
+    #darkBandGrad stop {
+      transition: stop-color var(--pd-motion-vision) var(--pd-motion-ease);
+    }
+
+    #constLines,
+    #brightStars,
+    #faintStars,
+    #moonMask,
+    #issDot,
+    #issGroundTrack,
+    #scrubDot,
+    #scrubLine {
+      transition: stroke var(--pd-motion-vision) var(--pd-motion-ease),
+        fill var(--pd-motion-vision) var(--pd-motion-ease),
+        opacity 420ms var(--pd-motion-ease),
+        stroke-dashoffset 560ms var(--pd-motion-ease);
+    }
+
+    #issGroundTrack {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    #issGroundTrack.visible {
+      opacity: 0.92;
+      stroke-dashoffset: 0;
+    }
+
+    .pill-tag,
+    .remind-btn,
+    .time-chip {
+      transition: background-color var(--pd-motion-vision) var(--pd-motion-ease),
+        border-color var(--pd-motion-vision) var(--pd-motion-ease),
+        color var(--pd-motion-vision) var(--pd-motion-ease),
+        transform var(--pd-motion-fast) var(--pd-motion-spring);
+    }
+
+    .remind-btn:active,
+    .day-btn:active {
+      transform: scale(0.95);
     }
 
     .dome-foot {
@@ -581,6 +637,37 @@
       height: 104px;
       cursor: ew-resize;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .scrub-handle {
+      position: absolute;
+      top: 64px;
+      left: 9%;
+      width: 24px;
+      height: 36px;
+      transform: translate(-50%, -50%);
+      border: 0;
+      background: transparent;
+      cursor: grab;
+      padding: 0;
+      z-index: 2;
+    }
+
+    .scrubber-hit.is-dragging .scrub-handle {
+      cursor: grabbing;
+    }
+
+    .scrub-target {
+      position: absolute;
+      top: 64px;
+      left: 39.4%;
+      width: 2px;
+      height: 2px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
     }
 
     .scrubber-ticks {
@@ -678,7 +765,7 @@
               <!-- Faint dark-adapted stars -->
               <g id="faintStars" class="faint-stars" opacity="0"></g>
               <!-- ISS pass ground track -->
-              <path id="issGroundTrack" d="M 80 286 Q 210 212 342 244" fill="none" stroke="var(--pd-color-accent)" stroke-width="1.4" stroke-dasharray="3 4" opacity="0" />
+              <path id="issGroundTrack" pathLength="1" d="M 80 286 Q 210 212 342 244" fill="none" stroke="var(--pd-color-accent)" stroke-width="1.6" opacity="0" />
               <!-- Labels -->
               <g id="constLabels" fill="var(--pd-color-ink-muted)" font-size="9" font-family="JetBrains Mono, monospace" letter-spacing="0.08em"></g>
             </g>
@@ -800,9 +887,9 @@
             </div>
 
             <div class="scrubber-area">
-              <span class="time-chip" id="timeChip" style="left: 12%;">17:24</span>
+              <span class="time-chip" id="timeChip" style="left: 9%;">17:26</span>
               <div class="scrubber-hit" id="scrubber" role="slider" tabindex="0"
-                aria-label="Preview darkness timeline time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12">
+                aria-label="Preview darkness timeline time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="9">
                 <svg width="100%" height="104" viewBox="0 0 430 104" preserveAspectRatio="none" aria-hidden="true">
                   <defs>
                     <linearGradient id="darkBandGrad" x1="0" y1="0" x2="1" y2="0">
@@ -825,9 +912,11 @@
                   <line x1="92" y1="94" x2="92" y2="102" stroke="var(--pd-color-sky)" stroke-width="1.4" />
                   <line x1="318" y1="94" x2="318" y2="102" stroke="var(--pd-color-sky)" stroke-width="1.4" />
                   <!-- Scrubber vertical marker -->
-                  <line id="scrubLine" x1="52" y1="0" x2="52" y2="86" stroke="var(--pd-color-ink)" stroke-width="1.6" />
-                  <circle id="scrubDot" cx="52" cy="64" r="4.5" fill="var(--pd-color-ink)" />
+                  <line id="scrubLine" x1="38.7" y1="0" x2="38.7" y2="86" stroke="var(--pd-color-ink)" stroke-width="1.6" />
+                  <circle id="scrubDot" cx="38.7" cy="64" r="4.5" fill="var(--pd-color-ink)" />
                 </svg>
+                <span class="scrub-handle" id="scrubHandle" aria-hidden="true"></span>
+                <span class="scrub-target" id="scrubTarget" aria-hidden="true"></span>
               </div>
               <div class="scrubber-ticks">
                 <span>16</span><span>18</span><span>20</span><span>22</span><span>00</span><span>02</span><span>04</span><span>06</span><span>08</span>
@@ -852,11 +941,12 @@
 
     const state = {
       red: false,
-      scrub: 0.12,
+      scrub: 0.09,
       dayIdx: 0,
       remind: false,
       adaptPct: 0
     };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function seeded(seed) {
       let s = seed >>> 0;
@@ -986,50 +1076,83 @@
       const timeText = `${hh}:${mm}`;
       const chip = document.getElementById('timeChip');
       chip.textContent = timeText;
-      chip.style.left = `${(state.scrub * 100).toFixed(1)}%`;
+      chip.style.left = `${(state.scrub * 100).toFixed(2)}%`;
 
+      document.getElementById('scrubHandle').style.left = `${(state.scrub * 100).toFixed(2)}%`;
       const sx = state.scrub * 430;
       document.getElementById('scrubLine').setAttribute('x1', sx.toFixed(1));
       document.getElementById('scrubLine').setAttribute('x2', sx.toFixed(1));
       document.getElementById('scrubDot').setAttribute('cx', sx.toFixed(1));
       document.getElementById('scrubber').setAttribute('aria-valuenow', String(Math.round(state.scrub * 100)));
 
-      const isLive = state.scrub > 0.3 && state.scrub < 0.55;
-      document.getElementById('skyModeTag').textContent = isLive ? `LIVE ${timeText}` : `PREVIEW ${timeText}`;
-      document.getElementById('issGroundTrack').setAttribute('opacity', isLive ? '0.9' : '0');
+      // Live header clock smoothly follows preview drag
+      const ss = String(Math.round(12 + state.scrub * 42) % 60).padStart(2, '0');
+      document.getElementById('clockVal').textContent = `${hh}:${mm}:${ss}`;
 
-      const rot = (state.scrub - 0.12) * 24;
+      const isLive = state.scrub > 0.28 && state.scrub < 0.62;
+      document.getElementById('skyModeTag').textContent = isLive ? `LIVE ${timeText}` : `PREVIEW ${timeText}`;
+      document.getElementById('issGroundTrack').classList.toggle('visible', isLive);
+
+      const rot = (state.scrub - 0.09) * 32;
       document.getElementById('skyGroup').setAttribute('transform', `rotate(${rot.toFixed(2)} 210 210)`);
 
-      const satX = 242 - Math.min(1, Math.max(0, (state.scrub - 0.12) / 0.55)) * 180;
+      const passFrac = Math.min(1, Math.max(0, (state.scrub - 0.09) / 0.52));
+      const satX = 242 - passFrac * 184;
       const tNorm = (satX - 18) / 224;
       const satY = 74 - Math.sin(tNorm * Math.PI) * 45;
       document.getElementById('issDot').setAttribute('cx', satX.toFixed(1));
       document.getElementById('issDot').setAttribute('cy', satY.toFixed(1));
+
+      const remSec = Math.max(0, Math.round((1 - passFrac) * 418));
+      const rMin = String(Math.floor(remSec / 60)).padStart(2, '0');
+      const rSec = String(remSec % 60).padStart(2, '0');
+      document.getElementById('issTime').textContent = `${rMin}:${rSec}`;
     }
 
-    function setVision(red, adapt = red ? 100 : 0) {
-      state.red = red;
+    let adaptAnimId = 0;
+    function applyAdaptReadout(adapt, red) {
       state.adaptPct = adapt;
-      document.documentElement.setAttribute('data-vision', red ? 'red' : 'sky');
-      document.getElementById('nvToggle').setAttribute('aria-checked', String(red));
-
-      const faint = document.getElementById('faintStars');
-      faint.setAttribute('opacity', red ? String((adapt / 100).toFixed(2)) : '0');
-
-      const stars = red ? Math.round(722 + (adapt / 100) * 2896) : 722;
+      const stars = Math.round(722 + (adapt / 100) * 2894);
       document.getElementById('starCount').textContent = stars.toLocaleString('en-US');
-
-      const mag = red ? (4.9 + (adapt / 100) * 1.4).toFixed(1) : '4.9';
+      const mag = (4.9 + (adapt / 100) * 1.4).toFixed(1);
       document.getElementById('limitMag').textContent = `mag ${mag}`;
-
-      document.getElementById('adaptMeta').textContent = red
+      document.getElementById('faintStars').setAttribute('opacity', (adapt / 100).toFixed(2));
+      document.getElementById('adaptMeta').textContent = (red || adapt > 0.5)
         ? `Dark adaptation ${Math.round(adapt)}%`
         : 'Sat 12 Dec · Sun -54°';
     }
 
+    function setVision(red, immediate = false) {
+      state.red = red;
+      document.documentElement.setAttribute('data-vision', red ? 'red' : 'sky');
+      document.getElementById('nvToggle').setAttribute('aria-checked', String(red));
+
+      if (adaptAnimId) cancelAnimationFrame(adaptAnimId);
+      const targetAdapt = red ? 100 : 0;
+      const startAdapt = state.adaptPct;
+      if (immediate || reducedMotion) {
+        applyAdaptReadout(targetAdapt, red);
+        return;
+      }
+
+      const start = performance.now();
+      const dur = red ? 960 : 620;
+      const tick = (now) => {
+        const raw = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - raw, 3);
+        const val = startAdapt + (targetAdapt - startAdapt) * eased;
+        applyAdaptReadout(val, red);
+        if (raw < 1) {
+          adaptAnimId = requestAnimationFrame(tick);
+        } else {
+          adaptAnimId = 0;
+        }
+      };
+      adaptAnimId = requestAnimationFrame(tick);
+    }
+
     document.getElementById('nvToggle').addEventListener('click', () => {
-      setVision(!state.red, !state.red ? 100 : 0);
+      setVision(!state.red);
     });
 
     document.getElementById('remindBtn').addEventListener('click', (ev) => {
@@ -1038,21 +1161,58 @@
       ev.currentTarget.textContent = state.remind ? '22:19 Set' : 'Remind';
     });
 
+    // Window-bound draggable darkness scrubber for reliable synthetic pointer handling
     const scrubber = document.getElementById('scrubber');
-    let dragging = false;
-    function handleScrubPointer(ev) {
+    const scrubHandle = document.getElementById('scrubHandle');
+    let dragSource = null;
+
+    function handleScrubPointer(clientX) {
       const rect = scrubber.getBoundingClientRect();
-      updateScrub((ev.clientX - rect.left) / rect.width);
+      updateScrub((clientX - rect.left) / rect.width);
     }
-    scrubber.addEventListener('pointerdown', (ev) => {
-      dragging = true;
-      scrubber.setPointerCapture(ev.pointerId);
-      handleScrubPointer(ev);
+
+    function startScrubDrag(clientX, source) {
+      if (dragSource) return;
+      dragSource = source;
+      scrubber.classList.add('is-dragging');
+      handleScrubPointer(clientX);
+    }
+
+    function stopScrubDrag() {
+      if (!dragSource) return;
+      dragSource = null;
+      scrubber.classList.remove('is-dragging');
+    }
+
+    [scrubber, scrubHandle].forEach((el) => {
+      el.addEventListener('pointerdown', (ev) => {
+        if (ev.button !== undefined && ev.button !== 0) return;
+        startScrubDrag(ev.clientX, 'pointer');
+      });
+      el.addEventListener('mousedown', (ev) => {
+        if (ev.button !== 0 || dragSource === 'pointer') return;
+        startScrubDrag(ev.clientX, 'mouse');
+      });
     });
-    scrubber.addEventListener('pointermove', (ev) => {
-      if (dragging) handleScrubPointer(ev);
+
+    window.addEventListener('pointermove', (ev) => {
+      if (dragSource !== 'pointer') return;
+      handleScrubPointer(ev.clientX);
     });
-    scrubber.addEventListener('pointerup', () => { dragging = false; });
+    window.addEventListener('pointerup', () => {
+      if (dragSource === 'pointer') stopScrubDrag();
+    });
+    window.addEventListener('pointercancel', () => {
+      if (dragSource === 'pointer') stopScrubDrag();
+    });
+    window.addEventListener('mousemove', (ev) => {
+      if (dragSource !== 'mouse') return;
+      handleScrubPointer(ev.clientX);
+    });
+    window.addEventListener('mouseup', () => {
+      if (dragSource === 'mouse') stopScrubDrag();
+    });
+
     scrubber.addEventListener('keydown', (ev) => {
       if (ev.key === 'ArrowLeft') updateScrub(state.scrub - 0.04);
       if (ev.key === 'ArrowRight') updateScrub(state.scrub + 0.04);
@@ -1062,38 +1222,21 @@
     renderMoonStrip();
     updateMoon();
     updateScrub(0.09);
-    setVision(false, 0);
+    setVision(false, true);
 
-    window.__demoCapture = {
-      durationMs: 7500,
-      fps: 24,
-      seek(ms) {
-        const t = Math.max(0, Math.min(7500, ms));
-        if (t < 1500) {
-          setVision(false, 0);
-          updateScrub(0.09);
-          document.getElementById('clockVal').textContent = '22:14:32';
-          document.getElementById('issTime').textContent = '06:58';
-        } else if (t < 3100) {
-          const p = (t - 1500) / 1600;
-          setVision(false, 0);
-          updateScrub(0.09 + p * 0.30);
-          document.getElementById('clockVal').textContent = '22:14:39';
-          document.getElementById('issTime').textContent = '06:51';
-        } else if (t < 5800) {
-          const p = (t - 3100) / 2200;
-          const adapt = Math.min(100, Math.max(35, p * 100));
-          setVision(true, adapt);
-          updateScrub(0.39);
-          document.getElementById('clockVal').textContent = '22:14:46';
-          document.getElementById('issTime').textContent = '06:44';
-        } else {
-          setVision(false, 0);
-          updateScrub(0.09);
-          document.getElementById('clockVal').textContent = '22:14:48';
-          document.getElementById('issTime').textContent = '06:42';
-        }
-      }
+    // 30fps live-interaction director script
+    window.__demoDirector = {
+      fps: 30,
+      durationMs: 9000,
+      cursorStart: { x: 640, y: 420 },
+      steps: [
+        { at: 140, moveTo: '#scrubHandle', duration: 360 },
+        { at: 540, dragTo: '#scrubHandle', to: '#scrubTarget', duration: 1560 },
+        { at: 2640, moveTo: '#nvToggle', duration: 420 },
+        { at: 3100, click: '#nvToggle', pressMs: 95 },
+        { at: 6460, moveTo: '#nvToggle', duration: 300 },
+        { at: 6800, click: '#nvToggle', pressMs: 95 }
+      ]
     };
   </script>
 </body>

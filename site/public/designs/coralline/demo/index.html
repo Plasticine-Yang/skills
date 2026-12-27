@@ -49,6 +49,7 @@
       --pd-motion-base: 240ms;
       --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
     }
 
     *, *::before, *::after {
@@ -96,7 +97,8 @@
     }
 
     .map-layer {
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease);
+      transition: opacity 460ms var(--pd-motion-ease);
+      will-change: opacity;
     }
 
     .map-layer.hidden {
@@ -105,7 +107,7 @@
     }
 
     .selection-ring {
-      transition: transform 340ms var(--pd-motion-ease), opacity var(--pd-motion-base) var(--pd-motion-ease);
+      transition: transform 520ms var(--pd-motion-spring), opacity 280ms var(--pd-motion-ease);
       transform-origin: 0 0;
     }
 
@@ -141,9 +143,15 @@
         transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
 
-    .site-pin:hover {
-      border-color: var(--pd-color-accent);
-      transform: translate(-50%, -52%);
+    @media (hover: hover) and (pointer: fine) {
+      .site-pin:hover {
+        border-color: var(--pd-color-accent);
+        transform: translate(-50%, -54%);
+      }
+    }
+
+    .site-pin:active {
+      transform: translate(-50%, -50%) scale(0.95);
     }
 
     .site-pin .pin-code {
@@ -256,15 +264,32 @@
     }
 
     .layer-switcher {
-      display: flex;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 96px);
       align-items: center;
-      gap: 3px;
       height: 38px;
       padding: 4px;
       border-radius: var(--pd-radius-full);
+      --layer-idx: 0;
+    }
+
+    .layer-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 4);
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-accent);
+      pointer-events: none;
+      transform: translateX(calc(var(--layer-idx) * 100%));
+      transition: transform 360ms var(--pd-motion-spring);
     }
 
     .layer-btn {
+      position: relative;
+      z-index: 1;
       appearance: none;
       border: 0;
       background: transparent;
@@ -272,20 +297,26 @@
       font-family: var(--pd-font-body);
       font-size: 11.5px;
       font-weight: 500;
-      padding: 6px 13px;
+      padding: 5px 8px;
       border-radius: var(--pd-radius-full);
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-        color var(--pd-motion-fast) var(--pd-motion-ease);
+      text-align: center;
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease),
+        transform var(--pd-motion-fast) var(--pd-motion-spring);
     }
 
-    .layer-btn:hover {
-      color: var(--pd-color-ink);
+    @media (hover: hover) and (pointer: fine) {
+      .layer-btn:hover {
+        color: var(--pd-color-ink);
+      }
+    }
+
+    .layer-btn:active {
+      transform: scale(0.95);
     }
 
     .layer-btn.active {
-      background-color: var(--pd-color-accent);
       color: var(--pd-color-accent-ink);
     }
 
@@ -686,7 +717,73 @@
       height: 100%;
       border-radius: var(--pd-radius-full);
       transform-origin: left center;
-      transition: transform 280ms var(--pd-motion-ease);
+      transition: transform 420ms var(--pd-motion-ease);
+    }
+
+    .station-meta-swap {
+      transition: opacity 220ms var(--pd-motion-ease),
+        transform 260ms var(--pd-motion-ease);
+    }
+
+    .station-meta-swap.is-swapping {
+      opacity: 0.28;
+      transform: translateY(3px);
+    }
+
+    .transect-scrubber {
+      position: relative;
+      width: 100%;
+      height: 32px;
+      cursor: ew-resize;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .transect-knob {
+      position: absolute;
+      top: 50%;
+      left: 44%;
+      width: 18px;
+      height: 32px;
+      transform: translate(-50%, -50%);
+      border: 0;
+      background: transparent;
+      cursor: grab;
+      padding: 0;
+    }
+
+    .transect-knob::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-coral);
+      border: 2px solid var(--pd-color-ink);
+      transform: translate(-50%, -50%);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-spring);
+    }
+
+    .transect-scrubber.is-dragging .transect-knob {
+      cursor: grabbing;
+    }
+
+    .transect-scrubber.is-dragging .transect-knob::after {
+      transform: translate(-50%, -50%) scale(1.22);
+    }
+
+    .transect-end {
+      position: absolute;
+      top: 50%;
+      left: 78%;
+      width: 2px;
+      height: 2px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
     }
 
     .benthic-pct {
@@ -873,19 +970,19 @@
 
     <!-- Clickable station markers -->
     <div class="site-pins" id="sitePins">
-      <button class="site-pin" type="button" data-site="north-rim" style="left: 44.5%; top: 24.5%;">
+      <button class="site-pin" id="pin-north-rim" type="button" data-site="north-rim" style="left: 44.5%; top: 24.5%;">
         <span class="pin-code">B2</span><span>North Rim</span><span class="pin-pct">31%</span>
       </button>
-      <button class="site-pin active" type="button" data-site="central" style="left: 42.6%; top: 48.2%;">
+      <button class="site-pin active" id="pin-central" type="button" data-site="central" style="left: 42.6%; top: 48.2%;">
         <span class="pin-code">B4</span><span>Central Bommie</span><span class="pin-pct">52%</span>
       </button>
-      <button class="site-pin" type="button" data-site="twin" style="left: 59.8%; top: 40.2%;">
+      <button class="site-pin" id="pin-twin" type="button" data-site="twin" style="left: 59.8%; top: 40.2%;">
         <span class="pin-code">B3</span><span>Twin Tables</span><span class="pin-pct">38%</span>
       </button>
-      <button class="site-pin" type="button" data-site="turtle" style="left: 51.4%; top: 73.2%;">
+      <button class="site-pin" id="pin-turtle" type="button" data-site="turtle" style="left: 51.4%; top: 73.2%;">
         <span class="pin-code">B10</span><span>Turtle Patch</span><span class="pin-pct">43%</span>
       </button>
-      <button class="site-pin" type="button" data-site="ray" style="left: 68.5%; top: 60.0%;">
+      <button class="site-pin" id="pin-ray" type="button" data-site="ray" style="left: 68.5%; top: 60.0%;">
         <span class="pin-code">B9</span><span>Ray Rock</span><span class="pin-pct">29%</span>
       </button>
     </div>
@@ -907,11 +1004,12 @@
           </div>
         </div>
 
-        <nav class="hud-panel layer-switcher" aria-label="Map layer switcher">
-          <button class="layer-btn active" type="button" data-layer="photo">Photo</button>
-          <button class="layer-btn" type="button" data-layer="depth">Depth</button>
-          <button class="layer-btn" type="button" data-layer="heat">Heat stress</button>
-          <button class="layer-btn" type="button" data-layer="cover">Coral cover</button>
+        <nav class="hud-panel layer-switcher" id="layerSwitcher" aria-label="Map layer switcher">
+          <span class="layer-thumb" aria-hidden="true"></span>
+          <button class="layer-btn active" id="layer-photo" type="button" data-layer="photo">Photo</button>
+          <button class="layer-btn" id="layer-depth" type="button" data-layer="depth">Depth</button>
+          <button class="layer-btn" id="layer-heat" type="button" data-layer="heat">Heat stress</button>
+          <button class="layer-btn" id="layer-cover" type="button" data-layer="cover">Coral cover</button>
         </nav>
 
         <div class="hud-panel env-pill">
@@ -933,18 +1031,18 @@
               <div class="ring-wrap">
                 <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
                   <circle cx="34" cy="34" r="27" fill="none" stroke="var(--pd-color-surface-recessed)" stroke-width="5.5" />
-                  <circle cx="34" cy="34" r="27" fill="none" stroke="var(--pd-color-accent)" stroke-width="5.5"
+                  <circle id="healthArc" cx="34" cy="34" r="27" fill="none" stroke="var(--pd-color-accent)" stroke-width="5.5"
                     stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="59"
                     transform="rotate(-90 34 34)" />
                 </svg>
                 <div class="ring-num">
-                  <strong>65</strong>
+                  <strong id="healthScore">65</strong>
                   <span>OF 100</span>
                 </div>
               </div>
               <div class="metric-grid">
-                <div class="mini-stat"><span>Live coral</span><strong>42%</strong></div>
-                <div class="mini-stat"><span>Bleached</span><strong>9%</strong></div>
+                <div class="mini-stat"><span>Live coral</span><strong id="lagoonLive">42%</strong></div>
+                <div class="mini-stat"><span>Bleached</span><strong id="lagoonBleach">9%</strong></div>
                 <div class="mini-stat"><span>Recruits</span><strong>9 /m²</strong></div>
                 <div class="mini-stat"><span>Fish</span><strong>1.2 t/ha</strong></div>
               </div>
@@ -957,8 +1055,8 @@
               <span class="card-label">Sea Temperature · 12 Weeks</span>
             </div>
             <div class="temp-head">
-              <strong>30.3°C</strong>
-              <span>HotSpot +1.25°C</span>
+              <strong id="seaTempVal">30.3°C</strong>
+              <span id="seaHotspotVal">HotSpot +1.25°C</span>
             </div>
             <svg width="100%" height="84" viewBox="0 0 210 84" role="img" aria-label="12 week sea temperature trend">
               <line x1="0" y1="32" x2="210" y2="32" stroke="var(--pd-color-amber)" stroke-width="1" stroke-dasharray="3 3" opacity="0.7" />
@@ -1039,7 +1137,7 @@
                 <strong id="stationName">Central Bommie</strong>
               </div>
             </div>
-            <div class="station-stats">
+            <div class="station-stats station-meta-swap" id="stationStatsBlock">
               <div class="mini-stat"><span>Live coral</span><strong id="stLive">52%</strong></div>
               <div class="mini-stat"><span>Bleached</span><strong id="stBleach">6%</strong></div>
               <div class="mini-stat"><span>Depth</span><strong id="stDepth">1.5–6.8 m</strong></div>
@@ -1080,7 +1178,12 @@
             </div>
             <span class="tide-readout" id="tapePos">22.3 m · 0.6 m deep</span>
           </div>
-          <svg width="100%" height="32" viewBox="0 0 692 32" aria-hidden="true" id="transectSvg"></svg>
+          <div class="transect-scrubber" id="transectScrubber" role="slider" tabindex="0"
+            aria-label="Transect tape depth position" aria-valuemin="0" aria-valuemax="50" aria-valuenow="22">
+            <svg width="100%" height="32" viewBox="0 0 692 32" aria-hidden="true" id="transectSvg"></svg>
+            <span class="transect-knob" id="transectKnob" aria-hidden="true"></span>
+            <span class="transect-end" id="transectEnd" aria-hidden="true"></span>
+          </div>
         </div>
       </footer>
     </div>
@@ -1090,6 +1193,7 @@
     const SITES = {
       central: {
         code: 'B4', name: 'Central Bommie', cx: 546, cy: 326,
+        health: 65, temp: 30.3, hotspot: '+1.25°C', lagLive: 42, lagBleach: 9,
         live: '52%', bleach: '6%', depth: '1.5–6.8 m', rug: '2.4', fish: '1.8 t/ha', rec: '15 /m²',
         pts: '15 / 25 pts', spark: 'M2 14 L38 12 L74 16 L110 10 L146 22 L182 18 L218 15',
         benthic: [
@@ -1102,6 +1206,7 @@
       },
       twin: {
         code: 'B3', name: 'Twin Tables', cx: 766, cy: 282,
+        health: 62, temp: 30.6, hotspot: '+1.42°C', lagLive: 38, lagBleach: 11,
         live: '38%', bleach: '8%', depth: '2.2–7.4 m', rug: '2.1', fish: '1.4 t/ha', rec: '11 /m²',
         pts: '19 / 25 pts', spark: 'M2 18 L38 16 L74 19 L110 15 L146 25 L182 22 L218 20',
         benthic: [
@@ -1114,18 +1219,20 @@
       },
       turtle: {
         code: 'B10', name: 'Turtle Patch', cx: 662, cy: 512,
+        health: 58, temp: 31.1, hotspot: '+1.68°C', lagLive: 43, lagBleach: 14,
         live: '43%', bleach: '11%', depth: '1.8–6.6 m', rug: '2.0', fish: '1.3 t/ha', rec: '10 /m²',
         pts: '20 / 25 pts', spark: 'M2 16 L38 15 L74 18 L110 13 L146 24 L182 20 L218 18',
         benthic: [
           { name: 'Hard coral', pct: 55, color: 'var(--pd-color-coral)' },
-          { name: 'Soft coral', pct: 0, color: 'var(--pd-color-soft-coral)' },
-          { name: 'Algae', pct: 25, color: 'var(--pd-color-algae)' },
-          { name: 'Sand', pct: 0, color: 'var(--pd-color-amber)' },
-          { name: 'Rubble', pct: 20, color: 'var(--pd-color-rubble)' }
+          { name: 'Soft coral', pct: 6, color: 'var(--pd-color-soft-coral)' },
+          { name: 'Algae', pct: 22, color: 'var(--pd-color-algae)' },
+          { name: 'Sand', pct: 2, color: 'var(--pd-color-amber)' },
+          { name: 'Rubble', pct: 15, color: 'var(--pd-color-rubble)' }
         ]
       },
       ray: {
         code: 'B9', name: 'Ray Rock', cx: 880, cy: 428,
+        health: 71, temp: 29.8, hotspot: '+0.94°C', lagLive: 48, lagBleach: 5,
         live: '29%', bleach: '5%', depth: '3.1–8.5 m', rug: '1.7', fish: '1.1 t/ha', rec: '7 /m²',
         pts: '11 / 25 pts', spark: 'M2 20 L38 18 L74 22 L110 19 L146 26 L182 25 L218 22',
         benthic: [
@@ -1138,6 +1245,7 @@
       },
       'north-rim': {
         code: 'B2', name: 'North Rim', cx: 568, cy: 166,
+        health: 68, temp: 30.0, hotspot: '+1.06°C', lagLive: 46, lagBleach: 4,
         live: '31%', bleach: '4%', depth: '1.2–4.8 m', rug: '1.9', fish: '0.9 t/ha', rec: '8 /m²',
         pts: '14 / 25 pts', spark: 'M2 19 L38 17 L74 16 L110 15 L146 20 L182 19 L218 17',
         benthic: [
@@ -1150,10 +1258,21 @@
       }
     };
 
-    const state = { layer: 'photo', site: 'central' };
+    const LAYER_ORDER = ['photo', 'depth', 'heat', 'cover'];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const state = {
+      layer: 'photo',
+      site: 'central',
+      transectFrac: 0.44,
+      health: 65,
+      temp: 30.3,
+      lagLive: 42,
+      lagBleach: 9
+    };
 
     function renderLayer(layer) {
       state.layer = layer;
+      document.getElementById('layerSwitcher').style.setProperty('--layer-idx', String(Math.max(0, LAYER_ORDER.indexOf(layer))));
       document.getElementById('depthLayer').classList.toggle('hidden', layer !== 'depth');
       document.getElementById('heatLayer').classList.toggle('hidden', layer !== 'heat');
       document.getElementById('coverLayer').classList.toggle('hidden', layer !== 'cover');
@@ -1188,29 +1307,11 @@
       }
     }
 
-    function renderSite(siteId) {
-      const s = SITES[siteId] || SITES.central;
-      state.site = siteId;
-      document.getElementById('selectionRing').setAttribute('transform', `translate(${s.cx}, ${s.cy})`);
-      document.getElementById('stationCode').textContent = s.code;
-      document.getElementById('stationName').textContent = s.name;
-      document.getElementById('stLive').textContent = s.live;
-      document.getElementById('stBleach').textContent = s.bleach;
-      document.getElementById('stDepth').textContent = s.depth;
-      document.getElementById('stRug').textContent = s.rug;
-      document.getElementById('stFish').textContent = s.fish;
-      document.getElementById('stRec').textContent = s.rec;
-      document.getElementById('quadratTag').textContent = s.pts;
-      document.getElementById('stationSpark').setAttribute('d', s.spark);
-      document.getElementById('transectTitle').textContent = `Transect T1 · ${s.name} · 50 m Tape`;
-
-      document.querySelectorAll('.site-pin').forEach((p) => {
-        p.classList.toggle('active', p.dataset.site === siteId);
-      });
-
+    const benthicRefs = [];
+    function initBenthic() {
       const list = document.getElementById('benthicList');
       list.innerHTML = '';
-      s.benthic.forEach((b) => {
+      SITES.central.benthic.forEach((b) => {
         const row = document.createElement('div');
         row.className = 'benthic-row';
         row.innerHTML = `
@@ -1219,19 +1320,123 @@
           <span class="benthic-pct">${b.pct}%</span>
         `;
         list.appendChild(row);
+        benthicRefs.push({
+          fill: row.querySelector('.benthic-fill'),
+          pctEl: row.querySelector('.benthic-pct'),
+          curPct: b.pct
+        });
       });
     }
 
-    function renderTransect(markerFrac = 0.44) {
+    let siteAnimId = 0;
+    let swapTimer = null;
+    function animateSiteMetrics(targetSite, immediate = false) {
+      if (siteAnimId) cancelAnimationFrame(siteAnimId);
+      const from = {
+        health: state.health,
+        temp: state.temp,
+        lagLive: state.lagLive,
+        lagBleach: state.lagBleach,
+        benthic: benthicRefs.map((r) => r.curPct)
+      };
+
+      const applyFrame = (p) => {
+        state.health = from.health + (targetSite.health - from.health) * p;
+        state.temp = from.temp + (targetSite.temp - from.temp) * p;
+        state.lagLive = from.lagLive + (targetSite.lagLive - from.lagLive) * p;
+        state.lagBleach = from.lagBleach + (targetSite.lagBleach - from.lagBleach) * p;
+
+        document.getElementById('healthScore').textContent = String(Math.round(state.health));
+        document.getElementById('healthArc').setAttribute('stroke-dashoffset', (170 * (1 - state.health / 100)).toFixed(1));
+        document.getElementById('seaTempVal').textContent = `${state.temp.toFixed(1)}°C`;
+        document.getElementById('lagoonLive').textContent = `${Math.round(state.lagLive)}%`;
+        document.getElementById('lagoonBleach').textContent = `${Math.round(state.lagBleach)}%`;
+
+        benthicRefs.forEach((r, i) => {
+          const val = from.benthic[i] + (targetSite.benthic[i].pct - from.benthic[i]) * p;
+          r.curPct = val;
+          r.pctEl.textContent = `${Math.round(val)}%`;
+        });
+      };
+
+      // Drive CSS scaleX transition immediately for GPU-smooth bar morphing
+      benthicRefs.forEach((r, i) => {
+        r.fill.style.transform = `scaleX(${(targetSite.benthic[i].pct / 100).toFixed(3)})`;
+      });
+
+      if (immediate || reducedMotion) {
+        applyFrame(1);
+        return;
+      }
+
+      const start = performance.now();
+      const dur = 520;
+      const step = (now) => {
+        const raw = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - raw, 3);
+        applyFrame(eased);
+        if (raw < 1) {
+          siteAnimId = requestAnimationFrame(step);
+        } else {
+          siteAnimId = 0;
+        }
+      };
+      siteAnimId = requestAnimationFrame(step);
+    }
+
+    function renderSite(siteId, immediate = false) {
+      const s = SITES[siteId] || SITES.central;
+      state.site = siteId;
+      document.getElementById('selectionRing').setAttribute('transform', `translate(${s.cx}, ${s.cy})`);
+      document.getElementById('seaHotspotVal').textContent = `HotSpot ${s.hotspot}`;
+      document.getElementById('transectTitle').textContent = `Transect T1 · ${s.name} · 50 m Tape`;
+
+      document.querySelectorAll('.site-pin').forEach((p) => {
+        p.classList.toggle('active', p.dataset.site === siteId);
+      });
+
+      const statsBlock = document.getElementById('stationStatsBlock');
+      const applyText = () => {
+        document.getElementById('stationCode').textContent = s.code;
+        document.getElementById('stationName').textContent = s.name;
+        document.getElementById('stLive').textContent = s.live;
+        document.getElementById('stBleach').textContent = s.bleach;
+        document.getElementById('stDepth').textContent = s.depth;
+        document.getElementById('stRug').textContent = s.rug;
+        document.getElementById('stFish').textContent = s.fish;
+        document.getElementById('stRec').textContent = s.rec;
+        document.getElementById('quadratTag').textContent = s.pts;
+        document.getElementById('stationSpark').setAttribute('d', s.spark);
+      };
+
+      if (immediate || reducedMotion) {
+        applyText();
+        statsBlock.classList.remove('is-swapping');
+      } else {
+        statsBlock.classList.add('is-swapping');
+        clearTimeout(swapTimer);
+        swapTimer = setTimeout(() => {
+          applyText();
+          statsBlock.classList.remove('is-swapping');
+        }, 120);
+      }
+
+      animateSiteMetrics(s, immediate);
+    }
+
+    let transectGuide = null;
+    let transectDot = null;
+    const TRANSECT_PTS = [
+      [0, 22], [38, 18], [76, 15], [116, 19], [164, 12], [214, 17],
+      [268, 10], [318, 13], [362, 16], [412, 9], [464, 14], [520, 12],
+      [576, 18], [634, 16], [692, 22]
+    ];
+
+    function initTransect() {
       const svg = document.getElementById('transectSvg');
       const ns = 'http://www.w3.org/2000/svg';
       svg.innerHTML = '';
-      const pts = [
-        [0, 22], [38, 18], [76, 15], [116, 19], [164, 12], [214, 17],
-        [268, 10], [318, 13], [362, 16], [412, 9], [464, 14], [520, 12],
-        [576, 18], [634, 16], [692, 22]
-      ];
-      const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
+      const pathD = TRANSECT_PTS.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
       const area = document.createElementNS(ns, 'path');
       area.setAttribute('d', `${pathD} L 692 32 L 0 32 Z`);
       area.setAttribute('fill', 'var(--pd-color-accent)');
@@ -1246,7 +1451,7 @@
       svg.appendChild(line);
 
       const colors = ['var(--pd-color-coral)', 'var(--pd-color-soft-coral)', 'var(--pd-color-algae)', 'var(--pd-color-amber)', 'var(--pd-color-rubble)'];
-      pts.forEach(([x, y], i) => {
+      TRANSECT_PTS.forEach(([x, y], i) => {
         const c = document.createElementNS(ns, 'circle');
         c.setAttribute('cx', String(x)); c.setAttribute('cy', String(y));
         c.setAttribute('r', '2.5');
@@ -1254,17 +1459,34 @@
         svg.appendChild(c);
       });
 
-      const mx = markerFrac * 692;
-      const guide = document.createElementNS(ns, 'line');
-      guide.setAttribute('x1', mx.toFixed(1)); guide.setAttribute('y1', '0');
-      guide.setAttribute('x2', mx.toFixed(1)); guide.setAttribute('y2', '32');
-      guide.setAttribute('stroke', 'var(--pd-color-coral)');
-      guide.setAttribute('stroke-width', '1.5');
-      svg.appendChild(guide);
+      transectGuide = document.createElementNS(ns, 'line');
+      transectGuide.setAttribute('x1', '0'); transectGuide.setAttribute('y1', '0');
+      transectGuide.setAttribute('x2', '0'); transectGuide.setAttribute('y2', '32');
+      transectGuide.setAttribute('stroke', 'var(--pd-color-coral)');
+      transectGuide.setAttribute('stroke-width', '1.6');
+      svg.appendChild(transectGuide);
 
-      const meters = (markerFrac * 50).toFixed(1);
-      const deep = (0.4 + Math.sin(markerFrac * Math.PI) * 0.6).toFixed(1);
+      transectDot = document.createElementNS(ns, 'circle');
+      transectDot.setAttribute('cx', '0'); transectDot.setAttribute('cy', '16');
+      transectDot.setAttribute('r', '3.5');
+      transectDot.setAttribute('fill', 'var(--pd-color-coral)');
+      svg.appendChild(transectDot);
+    }
+
+    function renderTransect(markerFrac = 0.44) {
+      if (!transectGuide) initTransect();
+      const frac = Math.max(0.03, Math.min(0.97, markerFrac));
+      state.transectFrac = frac;
+      const mx = frac * 692;
+      transectGuide.setAttribute('transform', `translate(${mx.toFixed(1)}, 0)`);
+      transectDot.setAttribute('transform', `translate(${mx.toFixed(1)}, 0)`);
+      document.getElementById('transectKnob').style.left = `${(frac * 100).toFixed(2)}%`;
+      document.getElementById('transectScrubber').setAttribute('aria-valuenow', String(Math.round(frac * 50)));
+
+      const meters = (frac * 50).toFixed(1);
+      const deep = (0.4 + Math.sin(frac * Math.PI) * 0.6).toFixed(1);
       document.getElementById('tapePos').textContent = `${meters} m · ${deep} m deep`;
+      document.getElementById('tideVal').textContent = `+${(0.5 + Math.sin(frac * Math.PI) * 0.4).toFixed(1)} m`;
     }
 
     document.querySelectorAll('.layer-btn').forEach((btn) => {
@@ -1274,42 +1496,87 @@
       pin.addEventListener('click', () => renderSite(pin.dataset.site));
     });
 
+    // Window-bound draggable transect slider for reliable synthetic pointer handling
+    const transectScrubber = document.getElementById('transectScrubber');
+    const transectKnob = document.getElementById('transectKnob');
+    let transectDragSource = null;
+
+    function updateTransectFromClientX(clientX) {
+      const rect = transectScrubber.getBoundingClientRect();
+      renderTransect((clientX - rect.left) / rect.width);
+    }
+
+    function beginTransectDrag(clientX, source) {
+      if (transectDragSource) return;
+      transectDragSource = source;
+      transectScrubber.classList.add('is-dragging');
+      updateTransectFromClientX(clientX);
+    }
+
+    function endTransectDrag() {
+      if (!transectDragSource) return;
+      transectDragSource = null;
+      transectScrubber.classList.remove('is-dragging');
+    }
+
+    [transectScrubber, transectKnob].forEach((el) => {
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        beginTransectDrag(e.clientX, 'pointer');
+      });
+      el.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || transectDragSource === 'pointer') return;
+        beginTransectDrag(e.clientX, 'mouse');
+      });
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (transectDragSource !== 'pointer') return;
+      updateTransectFromClientX(e.clientX);
+    });
+    window.addEventListener('pointerup', () => {
+      if (transectDragSource === 'pointer') endTransectDrag();
+    });
+    window.addEventListener('pointercancel', () => {
+      if (transectDragSource === 'pointer') endTransectDrag();
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (transectDragSource !== 'mouse') return;
+      updateTransectFromClientX(e.clientX);
+    });
+    window.addEventListener('mouseup', () => {
+      if (transectDragSource === 'mouse') endTransectDrag();
+    });
+    transectScrubber.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') renderTransect(state.transectFrac - 0.04);
+      if (e.key === 'ArrowRight') renderTransect(state.transectFrac + 0.04);
+    });
+
+    initBenthic();
+    initTransect();
     renderLayer('photo');
-    renderSite('central');
+    renderSite('central', true);
     renderTransect(0.44);
 
-    window.__demoCapture = {
-      durationMs: 7500,
-      fps: 24,
-      seek(ms) {
-        const t = Math.max(0, Math.min(7500, ms));
-        if (t < 1500) {
-          renderLayer('photo');
-          renderSite('central');
-          renderTransect(0.44);
-          document.getElementById('tideVal').textContent = '+0.6 m';
-        } else if (t < 3100) {
-          renderLayer('depth');
-          renderSite('turtle');
-          renderTransect(0.56);
-          document.getElementById('tideVal').textContent = '+0.7 m';
-        } else if (t < 4700) {
-          renderLayer('heat');
-          renderSite('turtle');
-          renderTransect(0.68);
-          document.getElementById('tideVal').textContent = '+0.8 m';
-        } else if (t < 6200) {
-          renderLayer('cover');
-          renderSite('twin');
-          renderTransect(0.32);
-          document.getElementById('tideVal').textContent = '+0.7 m';
-        } else {
-          renderLayer('photo');
-          renderSite('central');
-          renderTransect(0.44);
-          document.getElementById('tideVal').textContent = '+0.6 m';
-        }
-      }
+    // 30fps live-interaction director script
+    window.__demoDirector = {
+      fps: 30,
+      durationMs: 8800,
+      cursorStart: { x: 480, y: 240 },
+      steps: [
+        { at: 140, moveTo: '#layer-depth', duration: 340 },
+        { at: 520, click: '#layer-depth', pressMs: 90 },
+        { at: 1620, moveTo: '#layer-heat', duration: 320 },
+        { at: 1980, click: '#layer-heat', pressMs: 90 },
+        { at: 3120, moveTo: '#layer-cover', duration: 320 },
+        { at: 3480, click: '#layer-cover', pressMs: 90 },
+        { at: 4580, moveTo: '#pin-turtle', duration: 420 },
+        { at: 5040, click: '#pin-turtle', pressMs: 90 },
+        { at: 6180, moveTo: '#transectKnob', duration: 380 },
+        { at: 6600, dragTo: '#transectKnob', to: '#transectEnd', duration: 760 },
+        { at: 7720, moveTo: '#layer-photo', duration: 360 },
+        { at: 8120, click: '#layer-photo', pressMs: 90 }
+      ]
     };
   </script>
 </body>

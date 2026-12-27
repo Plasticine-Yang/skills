@@ -4,7 +4,7 @@ name: "Reflect Notes"
 mode: persuade
 dials:
   variance: 6
-  motion: 4
+  motion: 5
   density: 4
 allow: [no-ai-purple-slop]
 colors:
@@ -38,6 +38,7 @@ motion:
   base: "240ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: dark-observatory
   theme: dark
@@ -57,10 +58,10 @@ Reflect Notes is a nocturnal thinking environment built on a near-black violet-t
 
 ## Motion Thesis
 
-- **主角时刻**：点击或悬停星图节点时，被选中的恒星点亮并沿 SVG 弧线牵引出与之双向链接的相邻笔记，主编辑区同步切换当日脉络。
-- **状态连续性**：日笔记切换、反向链接折叠与星图聚焦均复用 `cubic-bezier(0.22, 1, 0.36, 1)`，以轻柔的透明度与细微位移在原位承接视线。
-- **即时触感**：导航胶囊、链接标签与工具按钮仅响应 `150ms` 内的色阶与边缘微高光变化，禁止 `transition: all`、弹跳缓动与外发光扩散。
-- **频率预算与降级**：星夜微光背景保持克制静态或极慢确定性轨迹；全局声明 `@media (prefers-reduced-motion: reduce)` 将过渡即时收敛。
+- **主角时刻**：点击星图节点时，与之相连的双向紫光弧线沿 `stroke-dashoffset` 描边点亮，焦点恒星配合弹簧曲线（`cubic-bezier(0.34, 1.18, 0.64, 1)`）放大落位，右侧暗玻璃日笔记面板同步执行交叉滑切。
+- **状态连续性**：顶栏 `Graph / Daily / Archive` 导航配备共享滑动胶囊指示条，日笔记正文、wikilink 与反向链接在 `240ms cubic-bezier(0.22, 1, 0.36, 1)` 内以位移与透明度无缝承接，星野背景随焦点产生克制视差偏移。
+- **即时触感**：导航胶囊、星图节点、日期标签与反向链接响应 `150ms` 色阶与 `scale(0.96)` 微按压反馈，保留暗玻璃 `inset` 内边缘高光过渡，禁止 `transition: all` 与彩色外发光扩散。
+- **频率预算与降级**：星图连线与节点采用持久化 SVG DOM 与纯合成层动画，零重排阻塞；全局在 `@media (prefers-reduced-motion: reduce)` 下收敛位移与描边过渡。
 
 ## Colors
 

@@ -44,6 +44,7 @@
       --pd-motion-base: 220ms;
       --pd-motion-exit: 120ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
     }
 
     *, *::before, *::after {
@@ -299,8 +300,11 @@
       opacity: 0.92;
     }
 
-    .btn-primary:active {
-      transform: translateY(1px);
+    .btn-primary:active,
+    .btn-ghost:active,
+    .drain-btn:active,
+    .seg-btn:active {
+      transform: scale(0.96);
     }
 
     .btn-ghost {
@@ -655,31 +659,49 @@
       color: var(--pd-color-success);
     }
 
-    /* Segmented toggle */
+    /* Segmented toggle with spring sliding pill thumb */
     .seg-group {
-      display: inline-flex;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
       background-color: var(--pd-color-surface-recessed);
       border-radius: var(--pd-radius-sm);
       padding: 2px;
-      gap: 2px;
+      --seg-idx: 0;
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 2px;
+      width: calc((100% - 4px) / 3);
+      border-radius: var(--pd-radius-sm);
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-border-soft);
+      pointer-events: none;
+      transform: translateX(calc(var(--seg-idx) * 100%));
+      transition: transform 320ms var(--pd-motion-spring);
     }
 
     .seg-btn {
+      position: relative;
+      z-index: 1;
       appearance: none;
       border: 0;
       background: transparent;
       color: var(--pd-color-ink-muted);
       font-family: var(--pd-font-mono);
       font-size: 10px;
-      padding: 3px 8px;
+      padding: 3px 6px;
       border-radius: var(--pd-radius-sm);
       cursor: pointer;
+      text-align: center;
       transition: color var(--pd-motion-fast) var(--pd-motion-ease),
-        background-color var(--pd-motion-fast) var(--pd-motion-ease);
+        transform var(--pd-motion-fast) var(--pd-motion-spring);
     }
 
     .seg-btn.active {
-      background-color: var(--pd-color-surface-raised);
       color: var(--pd-color-ink);
     }
 
@@ -1014,10 +1036,11 @@
             <div>
               <span class="card-label">GPU Hall · 512 Accelerators</span>
             </div>
-            <div class="seg-group" role="tablist" aria-label="GPU rack metric">
-              <button class="seg-btn active" role="tab" type="button" data-metric="util" aria-selected="true">Util</button>
-              <button class="seg-btn" role="tab" type="button" data-metric="temp" aria-selected="false">Temp</button>
-              <button class="seg-btn" role="tab" type="button" data-metric="mem" aria-selected="false">Memory</button>
+            <div class="seg-group" id="rackSeg" role="tablist" aria-label="GPU rack metric">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button class="seg-btn active" id="metric-util" role="tab" type="button" data-metric="util" aria-selected="true">Util</button>
+              <button class="seg-btn" id="metric-temp" role="tab" type="button" data-metric="temp" aria-selected="false">Temp</button>
+              <button class="seg-btn" id="metric-mem" role="tab" type="button" data-metric="mem" aria-selected="false">Memory</button>
             </div>
           </div>
           <svg class="rack-svg" id="rackSvg" viewBox="0 0 520 176" role="img" aria-label="Isometric GPU rack array"></svg>
@@ -1079,10 +1102,18 @@
       metric: 'util',
       step: 184359,
       angle: 0,
+      omega: 0.42,
+      targetOmega: 0.42,
       mixX: 0.74,
-      drained: false,
-      captureMode: new URLSearchParams(window.location.search).get('capture') === '1'
+      targetMixX: 0.74,
+      mfu: 47.2,
+      targetMfu: 47.2,
+      power: 608,
+      targetPower: 608,
+      drained: false
     };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const METRIC_ORDER = ['util', 'temp', 'mem'];
 
     const EVALS = [
       { name: 'Reasoning', score: '62.4', diff: '+1.4', pts: [48, 50, 52, 55, 57, 59, 61, 62.4] },
@@ -1151,12 +1182,12 @@
     const rackSvg = document.getElementById('rackSvg');
     const mixSvg = document.getElementById('mixSvg');
 
-    function renderSphere(angle) {
+    const spherePtsEls = [];
+    function initSphere() {
       const ns = 'http://www.w3.org/2000/svg';
       sphereSvg.innerHTML = '';
       const cx = 210, cy = 140;
 
-      // Tilted orbital rings
       [
         { rx: 124, ry: 44, rot: -22 },
         { rx: 112, ry: 38, rot: 28 },
@@ -1175,22 +1206,31 @@
         sphereSvg.appendChild(el);
       });
 
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
       const g = document.createElementNS(ns, 'g');
       SPHERE_PTS.forEach((p) => {
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('fill', p.tint === 'accent' ? 'var(--pd-color-accent)' : 'var(--pd-color-ink)');
+        g.appendChild(c);
+        spherePtsEls.push({ p, c });
+      });
+      sphereSvg.appendChild(g);
+    }
+
+    function renderSphere(angle) {
+      if (spherePtsEls.length === 0) initSphere();
+      const cx = 210, cy = 140;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      for (let i = 0; i < spherePtsEls.length; i++) {
+        const { p, c } = spherePtsEls[i];
         const rx = p.x * cos - p.z * sin;
         const rz = p.x * sin + p.z * cos;
         const depth = (rz + 100) / 200;
-        const c = document.createElementNS(ns, 'circle');
         c.setAttribute('cx', (cx + rx).toFixed(1));
         c.setAttribute('cy', (cy + p.y).toFixed(1));
         c.setAttribute('r', (p.r * (0.65 + depth * 0.65)).toFixed(2));
-        c.setAttribute('fill', p.tint === 'accent' ? 'var(--pd-color-accent)' : 'var(--pd-color-ink)');
         c.setAttribute('opacity', (0.16 + depth * 0.72).toFixed(2));
-        g.appendChild(c);
-      });
-      sphereSvg.appendChild(g);
+      }
     }
 
     function renderLoss(progressRatio) {
@@ -1317,9 +1357,110 @@
       });
     }
 
-    function renderRacks(phase = 0) {
+    const rackSeg = document.getElementById('rackSeg');
+    const RGB = {
+      recessed: [31, 28, 38],
+      rackLow: [55, 44, 72],
+      rackHigh: [148, 120, 218],
+      accent: [166, 144, 245],
+      iris: [120, 92, 224],
+      teal: [92, 188, 176],
+      amber: [216, 170, 88],
+      coral: [222, 122, 138]
+    };
+
+    function lerpRgb(a, b, t) {
+      return [
+        Math.round(a[0] + (b[0] - a[0]) * t),
+        Math.round(a[1] + (b[1] - a[1]) * t),
+        Math.round(a[2] + (b[2] - a[2]) * t)
+      ];
+    }
+
+    function rgbCss(c) {
+      return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+    }
+
+    function getTargetColor(cell, metric, val) {
+      if (cell.offline) return { top: RGB.recessed, side: RGB.recessed };
+      if (metric === 'util') {
+        const t = Math.max(0, Math.min(1, (val - 0.5) / 0.5));
+        return {
+          top: lerpRgb(RGB.rackHigh, RGB.accent, t),
+          side: lerpRgb(RGB.rackLow, RGB.iris, t * 0.45)
+        };
+      }
+      if (metric === 'temp') {
+        if (cell.hot || val > 0.78) return { top: RGB.coral, side: lerpRgb(RGB.rackLow, RGB.coral, 0.36) };
+        if (val > 0.58) return { top: lerpRgb(RGB.amber, RGB.coral, (val - 0.58) / 0.2), side: lerpRgb(RGB.rackLow, RGB.amber, 0.3) };
+        return { top: lerpRgb(RGB.teal, RGB.amber, Math.max(0, val - 0.3) / 0.28), side: lerpRgb(RGB.rackLow, RGB.teal, 0.28) };
+      }
+      const t = Math.max(0, Math.min(1, (val - 0.45) / 0.48));
+      return {
+        top: lerpRgb(RGB.iris, RGB.teal, t),
+        side: lerpRgb(RGB.rackLow, RGB.teal, t * 0.32)
+      };
+    }
+
+    function getTargetVal(cell, metric, phase) {
+      const wave = Math.sin(cell.col * 0.45 - phase) * 0.08;
+      let val = cell.baseUtil + wave;
+      if (metric === 'temp') val = cell.baseTemp + wave * 0.5;
+      if (metric === 'mem') val = cell.baseMem + wave * 0.35;
+      return Math.max(0.15, Math.min(1, val));
+    }
+
+    const rackRefs = [];
+    function initRacks() {
       const ns = 'http://www.w3.org/2000/svg';
       rackSvg.innerHTML = '';
+      const originX = 48;
+      const originY = 92;
+      const dx = 14.5;
+      const dy = 2.6;
+
+      RACK_CELLS.forEach((cell) => {
+        const x = originX + cell.col * dx + cell.row * 10;
+        const y = originY + cell.col * (dy * 0.55) + cell.row * 11 - (cell.col >= 14 ? 8 : 0);
+        const val = getTargetVal(cell, state.metric, 0);
+        const cols = getTargetColor(cell, state.metric, val);
+
+        const front = document.createElementNS(ns, 'polygon');
+        const right = document.createElementNS(ns, 'polygon');
+        const poly = document.createElementNS(ns, 'polygon');
+        front.setAttribute('opacity', '0.88');
+        right.setAttribute('opacity', '0.52');
+        poly.setAttribute('opacity', cell.offline ? '0.45' : '0.94');
+
+        rackSvg.append(front, right, poly);
+        rackRefs.push({
+          cell, x, y, front, right, poly,
+          curVal: val,
+          curTop: cols.top,
+          curSide: cols.side
+        });
+      });
+      applyRackGeometry();
+      updateRackMeta();
+    }
+
+    function applyRackGeometry() {
+      for (let i = 0; i < rackRefs.length; i++) {
+        const r = rackRefs[i];
+        const h = r.cell.offline ? 6 : 12 + r.curVal * 32;
+        const x = r.x, y = r.y;
+        const topStr = rgbCss(r.curTop);
+        const sideStr = rgbCss(r.curSide);
+        r.poly.setAttribute('points', `${x},${(y - h).toFixed(1)} ${x + 9},${(y - h - 3).toFixed(1)} ${x + 15},${(y - h + 1).toFixed(1)} ${x + 6},${(y - h + 4).toFixed(1)}`);
+        r.poly.setAttribute('fill', topStr);
+        r.front.setAttribute('points', `${x},${(y - h).toFixed(1)} ${x + 6},${(y - h + 4).toFixed(1)} ${x + 6},${y + 4} ${x},${y}`);
+        r.front.setAttribute('fill', sideStr);
+        r.right.setAttribute('points', `${x + 6},${(y - h + 4).toFixed(1)} ${x + 15},${(y - h + 1).toFixed(1)} ${x + 15},${y + 1} ${x + 6},${y + 4}`);
+        r.right.setAttribute('fill', topStr);
+      }
+    }
+
+    function updateRackMeta() {
       const bar = document.getElementById('rackScaleBar');
       const lbl = document.getElementById('rackScaleLabel');
       if (state.metric === 'util') {
@@ -1332,55 +1473,7 @@
         bar.className = 'scale-bar mem';
         lbl.textContent = '48 – 79 GB HBM occupancy';
       }
-
-      const originX = 48;
-      const originY = 92;
-      const dx = 14.5;
-      const dy = 2.6;
-
-      RACK_CELLS.forEach((cell) => {
-        const wave = Math.sin(cell.col * 0.45 - phase) * 0.08;
-        let val = cell.baseUtil + wave;
-        if (state.metric === 'temp') val = cell.baseTemp + wave * 0.5;
-        if (state.metric === 'mem') val = cell.baseMem + wave * 0.35;
-        val = Math.max(0.15, Math.min(1, val));
-
-        const x = originX + cell.col * dx + cell.row * 10;
-        const y = originY + cell.col * (dy * 0.55) + cell.row * 11 - (cell.col >= 14 ? 8 : 0);
-        const h = cell.offline ? 6 : Math.round(12 + val * 30);
-
-        let topColor = 'var(--pd-color-rack-mid)';
-        let sideColor = 'var(--pd-color-rack-low)';
-        if (cell.offline) {
-          topColor = 'var(--pd-color-surface-recessed)';
-          sideColor = 'var(--pd-color-surface-recessed)';
-        } else if (state.metric === 'util') {
-          topColor = val > 0.8 ? 'var(--pd-color-accent)' : 'var(--pd-color-rack-high)';
-        } else if (state.metric === 'temp') {
-          topColor = cell.hot || val > 0.78 ? 'var(--pd-color-coral)' : val > 0.58 ? 'var(--pd-color-amber)' : 'var(--pd-color-teal)';
-        } else {
-          topColor = val > 0.74 ? 'var(--pd-color-teal)' : 'var(--pd-color-iris)';
-        }
-
-        // Isometric top + front face
-        const poly = document.createElementNS(ns, 'polygon');
-        poly.setAttribute('points', `${x},${y - h} ${x + 9},${y - h - 3} ${x + 15},${y - h + 1} ${x + 6},${y - h + 4}`);
-        poly.setAttribute('fill', topColor);
-        poly.setAttribute('opacity', cell.offline ? '0.45' : '0.92');
-
-        const front = document.createElementNS(ns, 'polygon');
-        front.setAttribute('points', `${x},${y - h} ${x + 6},${y - h + 4} ${x + 6},${y + 4} ${x},${y}`);
-        front.setAttribute('fill', sideColor);
-        front.setAttribute('opacity', '0.88');
-
-        const right = document.createElementNS(ns, 'polygon');
-        right.setAttribute('points', `${x + 6},${y - h + 4} ${x + 15},${y - h + 1} ${x + 15},${y + 1} ${x + 6},${y + 4}`);
-        right.setAttribute('fill', topColor);
-        right.setAttribute('opacity', '0.52');
-
-        rackSvg.append(front, right, poly);
-      });
-
+      rackSeg.style.setProperty('--seg-idx', String(Math.max(0, METRIC_ORDER.indexOf(state.metric))));
       document.querySelectorAll('.seg-btn').forEach((b) => {
         const active = b.dataset.metric === state.metric;
         b.classList.toggle('active', active);
@@ -1388,16 +1481,32 @@
       });
     }
 
-    function renderMixture() {
+    function stepRacks(phase, dt) {
+      if (rackRefs.length === 0) initRacks();
+      const k = reducedMotion ? 1 : Math.min(1, dt * 8.5);
+      for (let i = 0; i < rackRefs.length; i++) {
+        const r = rackRefs[i];
+        const tVal = getTargetVal(r.cell, state.metric, phase);
+        const tCol = getTargetColor(r.cell, state.metric, tVal);
+        r.curVal += (tVal - r.curVal) * k;
+        r.curTop = lerpRgb(r.curTop, tCol.top, k);
+        r.curSide = lerpRgb(r.curSide, tCol.side, k);
+      }
+      applyRackGeometry();
+    }
+
+    let mixCursorLine = null;
+    const mixPctSpans = [];
+    function initMixture() {
       const ns = 'http://www.w3.org/2000/svg';
       const legend = document.getElementById('mixLegend');
       mixSvg.innerHTML = '';
 
-      const idx = Math.min(5, Math.max(0, Math.round(state.mixX * 5)));
-      legend.innerHTML = MIX_SERIES.map((s) => (
-        `<span><i class="legend-dot" style="background:${s.color}"></i>${s.name} ${s.values[idx]}%</span>`
+      legend.innerHTML = MIX_SERIES.map((s, i) => (
+        `<span><i class="legend-dot" style="background:${s.color}"></i>${s.name} <em id="mixPct${i}" style="font-style:normal; font-variant-numeric:tabular-nums;">${s.values[4]}%</em></span>`
       )).join('');
-      document.getElementById('mixCursorLabel').textContent = `step ${Math.round(state.mixX * 250)}k`;
+      mixPctSpans.length = 0;
+      MIX_SERIES.forEach((_, i) => mixPctSpans.push(document.getElementById(`mixPct${i}`)));
 
       const w = 420, h = 148;
       const cum = Array(6).fill(0);
@@ -1413,14 +1522,40 @@
         mixSvg.appendChild(path);
       });
 
-      const cx = (state.mixX * w).toFixed(1);
-      const cursor = document.createElementNS(ns, 'line');
-      cursor.setAttribute('x1', cx); cursor.setAttribute('y1', '0');
-      cursor.setAttribute('x2', cx); cursor.setAttribute('y2', String(h));
-      cursor.setAttribute('stroke', 'var(--pd-color-ink)');
-      cursor.setAttribute('stroke-width', '1.2');
-      cursor.setAttribute('stroke-dasharray', '3 3');
-      mixSvg.appendChild(cursor);
+      const cursorGroup = document.createElementNS(ns, 'g');
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', '0'); line.setAttribute('y1', '0');
+      line.setAttribute('x2', '0'); line.setAttribute('y2', String(h));
+      line.setAttribute('stroke', 'var(--pd-color-ink)');
+      line.setAttribute('stroke-width', '1.4');
+      line.setAttribute('stroke-dasharray', '3 3');
+      const dot = document.createElementNS(ns, 'circle');
+      dot.setAttribute('cx', '0'); dot.setAttribute('cy', '14');
+      dot.setAttribute('r', '3.5');
+      dot.setAttribute('fill', 'var(--pd-color-ink)');
+      cursorGroup.append(line, dot);
+      mixSvg.appendChild(cursorGroup);
+      mixCursorLine = cursorGroup;
+      renderMixture(state.mixX);
+    }
+
+    function sampleMixValue(values, frac) {
+      const f = Math.max(0, Math.min(5, frac * 5));
+      const lo = Math.floor(f);
+      const hi = Math.min(5, lo + 1);
+      return values[lo] + (values[hi] - values[lo]) * (f - lo);
+    }
+
+    function renderMixture(frac) {
+      if (!mixCursorLine) initMixture();
+      const w = 420;
+      mixCursorLine.setAttribute('transform', `translate(${(frac * w).toFixed(1)}, 0)`);
+      document.getElementById('mixCursorLabel').textContent = `step ${Math.round(frac * 250)}k`;
+      MIX_SERIES.forEach((s, i) => {
+        if (mixPctSpans[i]) {
+          mixPctSpans[i].textContent = `${Math.round(sampleMixValue(s.values, frac))}%`;
+        }
+      });
     }
 
     function updateTelemetry() {
@@ -1437,15 +1572,21 @@
     document.querySelectorAll('.seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.metric = btn.dataset.metric;
-        renderRacks(state.angle);
+        updateRackMeta();
+        if (reducedMotion) stepRacks(state.angle * 2, 1);
       });
     });
 
-    mixSvg.addEventListener('pointermove', (ev) => {
+    function setMixPointer(ev) {
       const rect = mixSvg.getBoundingClientRect();
-      state.mixX = Math.max(0.02, Math.min(0.98, (ev.clientX - rect.left) / rect.width));
-      renderMixture();
-    });
+      state.targetMixX = Math.max(0.04, Math.min(0.96, (ev.clientX - rect.left) / rect.width));
+      if (reducedMotion) {
+        state.mixX = state.targetMixX;
+        renderMixture(state.mixX);
+      }
+    }
+    mixSvg.addEventListener('pointermove', setMixPointer);
+    mixSvg.addEventListener('click', setMixPointer);
 
     const toggleLiveBtn = document.getElementById('toggleLiveBtn');
     const liveBadge = document.getElementById('liveBadge');
@@ -1455,10 +1596,25 @@
 
     function setLive(val) {
       state.live = val;
+      state.targetOmega = val ? 0.54 : 0;
+      state.targetMfu = val ? 48.6 : 41.2;
+      state.targetPower = val ? 624 : 542;
       liveBadge.classList.toggle('paused', !val);
       liveText.textContent = val ? 'Training' : 'Paused';
       toggleLiveLabel.textContent = val ? 'Pause' : 'Live';
       toggleLiveIcon.textContent = val ? 'II' : '>';
+      if (reducedMotion) {
+        state.omega = state.targetOmega;
+        state.mfu = state.targetMfu;
+        state.power = state.targetPower;
+        updateVitalsReadout();
+      }
+    }
+
+    function updateVitalsReadout() {
+      document.getElementById('mfuVal').textContent = `${state.mfu.toFixed(1)}%`;
+      document.getElementById('mfuArc').setAttribute('stroke-dashoffset', (245 * (1 - state.mfu / 100)).toFixed(1));
+      document.getElementById('powerVal').textContent = `${Math.round(state.power)} kW`;
     }
 
     toggleLiveBtn.addEventListener('click', () => setLive(!state.live));
@@ -1488,68 +1644,74 @@
 
     // Initial render
     renderEvals();
+    initSphere();
     renderSphere(0);
-    renderRacks(0);
-    renderMixture();
+    initRacks();
+    initMixture();
     updateTelemetry();
+    updateVitalsReadout();
 
-    let animId = null;
     function startLiveLoop() {
-      if (state.captureMode || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (reducedMotion) return;
       let last = performance.now();
+      let stepAcc = 0;
       const tick = (now) => {
+        const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+        last = now;
+
+        // Smooth angular velocity damping for orbital latent sphere
+        state.omega += (state.targetOmega - state.omega) * Math.min(1, dt * 4.8);
+        state.angle += state.omega * dt;
+        renderSphere(state.angle);
+
+        // Smooth GPU rack height & color morph
+        stepRacks(state.angle * 2.2, dt);
+
+        // Smooth Data Mixture cursor slide & rolling percentages
+        if (Math.abs(state.targetMixX - state.mixX) > 0.0008) {
+          state.mixX += (state.targetMixX - state.mixX) * Math.min(1, dt * 8.5);
+          renderMixture(state.mixX);
+        }
+
+        // Smooth MFU ring & power readout interpolation
+        state.mfu += (state.targetMfu - state.mfu) * Math.min(1, dt * 5.2);
+        state.power += (state.targetPower - state.power) * Math.min(1, dt * 5.2);
+        updateVitalsReadout();
+
+        // Advance step counter gently when live
         if (state.live) {
-          const dt = (now - last) / 1000;
-          state.angle += dt * 0.35;
-          renderSphere(state.angle);
-          if (Math.random() < 0.04) {
+          stepAcc += dt;
+          if (stepAcc >= 0.45) {
+            stepAcc = 0;
             state.step = Math.min(250000, state.step + 1);
             updateTelemetry();
-            renderRacks(state.angle * 2);
           }
         }
-        last = now;
-        animId = requestAnimationFrame(tick);
+        requestAnimationFrame(tick);
       };
-      animId = requestAnimationFrame(tick);
+      requestAnimationFrame(tick);
     }
     startLiveLoop();
 
-    window.__demoCapture = {
-      durationMs: 7500,
-      fps: 24,
-      seek(ms) {
-        if (animId) cancelAnimationFrame(animId);
-        const t = Math.max(0, Math.min(7500, ms));
-        const p = t / 7500;
-        state.angle = p * Math.PI * 1.4;
-        state.step = 184359 + Math.round(p * 42);
-        if (t < 2000) {
-          state.metric = 'util';
-          state.mixX = 0.74;
-          setLive(true);
-        } else if (t < 4200) {
-          state.metric = 'temp';
-          state.mixX = 0.42 + ((t - 2000) / 2200) * 0.44;
-          setLive(true);
-        } else if (t < 6000) {
-          state.metric = 'mem';
-          state.mixX = 0.86;
-          setLive(false);
-        } else {
-          state.metric = 'util';
-          state.mixX = 0.74;
-          setLive(true);
-        }
-        const mfu = 47.2 + Math.sin(p * Math.PI * 2) * 1.4;
-        document.getElementById('mfuVal').textContent = `${mfu.toFixed(1)}%`;
-        document.getElementById('mfuArc').setAttribute('stroke-dashoffset', String(Math.round(245 * (1 - mfu / 100))));
-        document.getElementById('powerVal').textContent = `${Math.round(608 + Math.sin(p * Math.PI * 2) * 14)} kW`;
-        renderSphere(state.angle);
-        renderRacks(state.angle * 3);
-        renderMixture();
-        updateTelemetry();
-      }
+    // 30fps live-interaction director script
+    window.__demoDirector = {
+      fps: 30,
+      durationMs: 8800,
+      cursorStart: { x: 460, y: 240 },
+      steps: [
+        { at: 140, moveTo: '#metric-temp', duration: 360 },
+        { at: 540, click: '#metric-temp', pressMs: 90 },
+        { at: 1860, moveTo: '#metric-mem', duration: 320 },
+        { at: 2220, click: '#metric-mem', pressMs: 90 },
+        { at: 3560, moveTo: '#mixSvg', offsetX: -110, duration: 420 },
+        { at: 4020, click: '#mixSvg', offsetX: -110, pressMs: 80 },
+        { at: 4860, moveTo: '#mixSvg', offsetX: 115, duration: 440 },
+        { at: 5340, click: '#mixSvg', offsetX: 115, pressMs: 80 },
+        { at: 6220, moveTo: '#toggleLiveBtn', duration: 380 },
+        { at: 6640, click: '#toggleLiveBtn', pressMs: 90 },
+        { at: 7560, moveTo: '#toggleLiveBtn', duration: 240 },
+        { at: 7840, click: '#toggleLiveBtn', pressMs: 90 }
+      ]
     };
   </script>
 </body>

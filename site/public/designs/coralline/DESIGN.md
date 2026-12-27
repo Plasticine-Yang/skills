@@ -4,7 +4,7 @@ name: "Coralline"
 mode: operate
 dials:
   variance: 6
-  motion: 5
+  motion: 6
   density: 7
 colors:
   bg: "oklch(0.216 0.017 210.8)"
@@ -38,6 +38,7 @@ motion:
   base: "240ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: dark-observatory
   theme: dark
@@ -57,10 +58,10 @@ Coralline balances organic ocean cartography with disciplined field-instrument l
 
 ## Motion Thesis
 
-- **主角时刻**：切换顶部 `Photo / Depth / Heat stress / Coral cover` 四个观测图层时，底层 SVG 等深线海图与热力/覆盖覆盖层平滑交叉淡化，并同步更新图例标尺与热点圆环。
-- **状态连续性**：点击海图中的礁盘站点（如 `Central Bommie`、`Twin Tables`、`Turtle Patch`、`Ray Rock`）时，定位红环平稳滑动至新坐标，右侧站点详情与底栖构成条原位重绘。
-- **即时触感**：图层药丸、站点标记与底栏潮汐游标采用 `140ms` 内的色阶与细微位移响应，无弹性过冲、无重阴影抬升。
-- **频率预算与降级**：海面涟漪保持极低对比静态层或平滑确定性位移；全局遵循 `@media (prefers-reduced-motion: reduce)` 禁用过渡与动态偏移。
+- **主角时刻**：切换顶部 `Photo / Depth / Heat stress / Coral cover` 四个观测图层时，共享薄荷药丸滑块以弹簧曲线跟随，底层等深线、热应激与珊瑚覆盖矢量层执行 `460ms` 交叉叠化。
+- **状态连续性**：点击礁盘标记（如 `Turtle Patch`、`Twin Tables`）时，珊瑚红定位环沿 `transform` 弹簧滑行，健康环弧线、海温与站点数经 `rAF` 同步滚变，底栖构成条以 `scaleX` 平滑变形。
+- **即时触感**：底部潮汐样带支持 `window` 级拖拽与点击直达，深度游标实时联动距离与水深读数；按钮与站点标记响应 `140ms` 按压缩放与海玻璃边线高亮，零彩色外发光。
+- **频率预算与降级**：地图图层与底栖条仅动画化 `opacity`、`transform` 与 `stroke-dashoffset`，无布局重排；全局遵循 `@media (prefers-reduced-motion: reduce)` 瞬时收敛位移与过渡。
 
 ## Colors
 

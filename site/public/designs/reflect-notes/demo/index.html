@@ -45,6 +45,7 @@
       --pd-motion-base: 240ms;
       --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
     }
 
     *, *::before, *::after {
@@ -101,6 +102,8 @@
       height: 100%;
       pointer-events: none;
       opacity: 0.72;
+      transition: transform 720ms var(--pd-motion-ease);
+      will-change: transform;
     }
 
     /* Top floating pill navigation */
@@ -145,12 +148,35 @@
     }
 
     .nav-tabs {
-      display: flex;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 66px);
       align-items: center;
-      gap: 4px;
+      padding: 3px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface-recessed);
+      border: 1px solid var(--pd-color-border-soft);
+      --tab-idx: 0;
+    }
+
+    .nav-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-border);
+      box-shadow: inset 0 1px 0 var(--pd-color-rim);
+      pointer-events: none;
+      transform: translateX(calc(var(--tab-idx) * 100%));
+      transition: transform 340ms var(--pd-motion-spring);
     }
 
     .nav-tab {
+      position: relative;
+      z-index: 1;
       appearance: none;
       border: 1px solid transparent;
       background: transparent;
@@ -158,23 +184,26 @@
       font-family: var(--pd-font-body);
       font-size: 13px;
       font-weight: 500;
-      padding: 6px 13px;
+      padding: 5px 8px;
       border-radius: var(--pd-radius-full);
       cursor: pointer;
+      text-align: center;
       transition: color var(--pd-motion-fast) var(--pd-motion-ease),
-        background-color var(--pd-motion-fast) var(--pd-motion-ease),
-        border-color var(--pd-motion-fast) var(--pd-motion-ease);
+        transform var(--pd-motion-fast) var(--pd-motion-spring);
     }
 
-    .nav-tab:hover {
-      color: var(--pd-color-ink);
+    @media (hover: hover) and (pointer: fine) {
+      .nav-tab:hover {
+        color: var(--pd-color-ink);
+      }
+    }
+
+    .nav-tab:active {
+      transform: scale(0.95);
     }
 
     .nav-tab[aria-selected="true"] {
       color: var(--pd-color-ink);
-      background-color: var(--pd-color-surface-raised);
-      border-color: var(--pd-color-border);
-      box-shadow: inset 0 1px 0 var(--pd-color-rim);
     }
 
     .nav-meta {
@@ -217,7 +246,7 @@
     }
 
     .cta-pill:active {
-      transform: translateY(1px);
+      transform: scale(0.96);
     }
 
     /* Main editorial header strip */
@@ -292,6 +321,7 @@
     }
 
     .glass-panel {
+      position: relative;
       background-color: var(--pd-color-surface-glass);
       backdrop-filter: blur(12px);
       border: 1px solid var(--pd-color-border-soft);
@@ -301,6 +331,21 @@
       flex-direction: column;
       min-height: 0;
       overflow: hidden;
+    }
+
+    .glass-panel::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--pd-color-accent), transparent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 420ms var(--pd-motion-ease);
+    }
+
+    .glass-panel.rim-pulse::after {
+      opacity: 0.72;
     }
 
     .panel-head {
@@ -380,21 +425,46 @@
 
     .graph-edge {
       stroke: var(--pd-color-steel);
-      stroke-width: 1.1;
-      stroke-opacity: 0.42;
+      stroke-width: 1.05;
+      stroke-opacity: 0.36;
       fill: none;
-      transition: stroke var(--pd-motion-base) var(--pd-motion-ease),
-        stroke-opacity var(--pd-motion-base) var(--pd-motion-ease),
-        stroke-width var(--pd-motion-base) var(--pd-motion-ease);
+      transition: stroke-opacity var(--pd-motion-base) var(--pd-motion-ease);
     }
 
-    .graph-edge.linked {
+    .graph-edge.dimmed {
+      stroke-opacity: 0.1;
+    }
+
+    .graph-edge-lit {
       stroke: var(--pd-color-accent);
-      stroke-width: 1.75;
-      stroke-opacity: 0.9;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      fill: none;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      opacity: 0;
+      transition: stroke-dashoffset 480ms var(--pd-motion-ease),
+        opacity 280ms var(--pd-motion-ease);
+      pointer-events: none;
+    }
+
+    .graph-edge-lit.linked {
+      stroke-dashoffset: 0;
+      opacity: 0.94;
     }
 
     .graph-node {
+      cursor: pointer;
+      transition: opacity 280ms var(--pd-motion-ease);
+      outline: none;
+    }
+
+    .graph-node:focus-visible .node-ring {
+      opacity: 1;
+      stroke-width: 1.6;
+    }
+
+    .node-hit {
       cursor: pointer;
     }
 
@@ -403,48 +473,57 @@
       opacity: 0;
       transform-box: fill-box;
       transform-origin: center;
-      transform: scale(0.7);
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
-        transform var(--pd-motion-base) var(--pd-motion-ease);
+      transform: scale(0.5);
+      transition: opacity 320ms var(--pd-motion-ease),
+        transform 420ms var(--pd-motion-spring);
+      pointer-events: none;
     }
 
     .graph-node.active .node-halo {
       opacity: 1;
-      transform: scale(1);
+      transform: scale(1.08);
     }
 
     .node-ring {
       fill: none;
       stroke: var(--pd-color-accent);
-      stroke-width: 1.2;
+      stroke-width: 1.25;
       stroke-dasharray: 3 3;
       opacity: 0;
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease);
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0.68) rotate(-25deg);
+      transition: opacity 320ms var(--pd-motion-ease),
+        transform 460ms var(--pd-motion-spring);
+      pointer-events: none;
     }
 
     .graph-node.active .node-ring {
-      opacity: 0.85;
+      opacity: 0.9;
+      transform: scale(1) rotate(0deg);
     }
 
     .node-core {
       fill: var(--pd-color-fog);
-      transition: fill var(--pd-motion-fast) var(--pd-motion-ease),
-        transform var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: fill var(--pd-motion-base) var(--pd-motion-ease),
+        transform 380ms var(--pd-motion-spring);
       transform-box: fill-box;
       transform-origin: center;
+      pointer-events: none;
     }
 
     .graph-node.neighbor .node-core {
       fill: var(--pd-color-ink);
+      transform: scale(1.16);
     }
 
     .graph-node.active .node-core {
       fill: var(--pd-color-accent);
-      transform: scale(1.25);
+      transform: scale(1.48);
     }
 
     .graph-node.dimmed {
-      opacity: 0.25;
+      opacity: 0.24;
     }
 
     .node-label {
@@ -452,8 +531,10 @@
       font-size: 11px;
       font-weight: 500;
       fill: var(--pd-color-ink-muted);
-      transition: fill var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: fill var(--pd-motion-fast) var(--pd-motion-ease),
+        transform 300ms var(--pd-motion-ease);
       user-select: none;
+      pointer-events: none;
     }
 
     .graph-node.neighbor .node-label,
@@ -509,13 +590,20 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
-        transform var(--pd-motion-base) var(--pd-motion-ease);
+      will-change: transform, opacity;
+      transition: opacity 260ms var(--pd-motion-ease),
+        transform 300ms var(--pd-motion-ease);
     }
 
-    .note-body.switching {
-      opacity: 0.35;
-      transform: translateY(4px);
+    .note-body.switching-out {
+      opacity: 0.14;
+      transform: translateX(-12px);
+    }
+
+    .note-body.switching-in {
+      opacity: 0;
+      transform: translateX(14px);
+      transition-duration: 0ms;
     }
 
     .note-meta-row {
@@ -595,16 +683,16 @@
       appearance: none;
       width: 100%;
       flex: 1;
-      min-height: 118px;
+      min-height: 108px;
       resize: none;
       border: 1px solid var(--pd-color-border-soft);
       border-radius: var(--pd-radius-md);
       background-color: var(--pd-color-surface-recessed);
       color: var(--pd-color-ink);
       font-family: var(--pd-font-body);
-      font-size: 13px;
-      line-height: 1.5;
-      padding: 10px 13px;
+      font-size: 12.5px;
+      line-height: 1.44;
+      padding: 9px 12px;
       box-shadow: inset 0 1px 0 var(--pd-color-rim-inner);
       transition: border-color var(--pd-motion-fast) var(--pd-motion-ease);
     }
@@ -761,10 +849,11 @@
           <span>Constellation</span>
         </div>
 
-        <div class="nav-tabs" role="tablist" aria-label="Workspace view">
-          <button class="nav-tab" role="tab" data-view="graph" aria-selected="true">Graph</button>
-          <button class="nav-tab" role="tab" data-view="daily" aria-selected="false">Daily</button>
-          <button class="nav-tab" role="tab" data-view="archive" aria-selected="false">Archive</button>
+        <div class="nav-tabs" id="navTabs" role="tablist" aria-label="Workspace view">
+          <span class="nav-thumb" aria-hidden="true"></span>
+          <button class="nav-tab" id="tab-graph" role="tab" data-view="graph" aria-selected="true">Graph</button>
+          <button class="nav-tab" id="tab-daily" role="tab" data-view="daily" aria-selected="false">Daily</button>
+          <button class="nav-tab" id="tab-archive" role="tab" data-view="archive" aria-selected="false">Archive</button>
         </div>
 
         <div class="nav-meta">
@@ -821,7 +910,7 @@
         </div>
       </div>
 
-      <article class="glass-panel" aria-label="Active note editor">
+      <article class="glass-panel" id="notePanel" aria-label="Active note editor">
         <div class="panel-head">
           <div class="panel-title">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--pd-color-ink)" stroke-width="1.5" aria-hidden="true">
@@ -1010,12 +1099,13 @@
       activeId: 'observatory',
       cluster: 'all',
       view: 'graph',
-      captureMode: new URLSearchParams(window.location.search).get('capture') === '1',
       customBodies: {}
     };
 
     const starBackdrop = document.getElementById('starBackdrop');
     const graphSvg = document.getElementById('graphSvg');
+    const navTabs = document.getElementById('navTabs');
+    const notePanel = document.getElementById('notePanel');
     const noteBody = document.getElementById('noteBody');
     const noteTitle = document.getElementById('noteTitle');
     const noteClusterBadge = document.getElementById('noteClusterBadge');
@@ -1031,6 +1121,10 @@
     const graphStats = document.getElementById('graphStats');
     const saveState = document.getElementById('saveState');
     const toast = document.getElementById('toast');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const edgeRefs = [];
+    const nodeRefs = new Map();
+    const VIEW_ORDER = ['graph', 'daily', 'archive'];
 
     function seededRandom(seed) {
       let s = seed >>> 0;
@@ -1076,7 +1170,7 @@
     const ALL_EDGES = uniqueEdges();
     graphStats.textContent = `${NOTES.length} nodes · ${ALL_EDGES.length} links`;
 
-    function renderGraph() {
+    function initGraph() {
       const ns = 'http://www.w3.org/2000/svg';
       graphSvg.innerHTML = '';
 
@@ -1096,39 +1190,45 @@
       });
       graphSvg.appendChild(guideGroup);
 
-      const active = NOTES.find((n) => n.id === state.activeId) || NOTES[0];
-      const neighborSet = new Set(active.links);
-      for (const n of NOTES) {
-        if (n.links.includes(active.id)) neighborSet.add(n.id);
-      }
-
-      // Draw edges
+      // Persistent base edges + stroke-dashoffset animated lit overlays
       const edgeGroup = document.createElementNS(ns, 'g');
+      const litGroup = document.createElementNS(ns, 'g');
       ALL_EDGES.forEach(([a, b]) => {
         const mx = (a.x + b.x) / 2;
         const my = (a.y + b.y) / 2 - 14;
-        const path = document.createElementNS(ns, 'path');
-        path.setAttribute('d', `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`);
-        const isLinked = a.id === active.id || b.id === active.id;
-        path.setAttribute('class', `graph-edge${isLinked ? ' linked' : ''}`);
-        if (state.cluster !== 'all' && a.cluster !== state.cluster && b.cluster !== state.cluster) {
-          path.setAttribute('stroke-opacity', '0.12');
-        }
-        edgeGroup.appendChild(path);
+        const d = `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`;
+        const base = document.createElementNS(ns, 'path');
+        base.setAttribute('d', d);
+        base.setAttribute('class', 'graph-edge');
+
+        const lit = document.createElementNS(ns, 'path');
+        lit.setAttribute('d', d);
+        lit.setAttribute('pathLength', '1');
+        lit.setAttribute('class', 'graph-edge-lit');
+
+        edgeGroup.appendChild(base);
+        litGroup.appendChild(lit);
+        edgeRefs.push({ a, b, base, lit });
       });
       graphSvg.appendChild(edgeGroup);
+      graphSvg.appendChild(litGroup);
 
-      // Draw nodes
+      // Persistent interactive nodes
       const nodeGroup = document.createElementNS(ns, 'g');
       NOTES.forEach((n) => {
         const g = document.createElementNS(ns, 'g');
-        const isActive = n.id === active.id;
-        const isNeighbor = !isActive && neighborSet.has(n.id);
-        const isDimmed = state.cluster !== 'all' && n.cluster !== state.cluster && !isActive;
-        g.setAttribute('class', `graph-node${isActive ? ' active' : ''}${isNeighbor ? ' neighbor' : ''}${isDimmed ? ' dimmed' : ''}`);
+        g.setAttribute('class', 'graph-node');
         g.setAttribute('role', 'button');
         g.setAttribute('tabindex', '0');
         g.setAttribute('aria-label', `Select note ${n.title}`);
+
+        const hit = document.createElementNS(ns, 'circle');
+        hit.setAttribute('id', `node-${n.id}`);
+        hit.setAttribute('cx', String(n.x));
+        hit.setAttribute('cy', String(n.y));
+        hit.setAttribute('r', '22');
+        hit.setAttribute('fill', 'transparent');
+        hit.setAttribute('class', 'node-hit');
 
         const halo = document.createElementNS(ns, 'circle');
         halo.setAttribute('cx', String(n.x));
@@ -1155,7 +1255,7 @@
         label.setAttribute('class', 'node-label');
         label.textContent = n.title;
 
-        g.append(halo, ring, core, label);
+        g.append(hit, halo, ring, core, label);
         g.addEventListener('click', () => selectNote(n.id));
         g.addEventListener('keydown', (ev) => {
           if (ev.key === 'Enter' || ev.key === ' ') {
@@ -1164,11 +1264,48 @@
           }
         });
         nodeGroup.appendChild(g);
+        nodeRefs.set(n.id, g);
       });
       graphSvg.appendChild(nodeGroup);
+    }
+
+    function updateGraphVisuals() {
+      const active = NOTES.find((n) => n.id === state.activeId) || NOTES[0];
+      const neighborSet = new Set(active.links);
+      for (const n of NOTES) {
+        if (n.links.includes(active.id)) neighborSet.add(n.id);
+      }
+
+      edgeRefs.forEach(({ a, b, base, lit }) => {
+        const isLinked = a.id === active.id || b.id === active.id;
+        const isDimmed = state.cluster !== 'all' && a.cluster !== state.cluster && b.cluster !== state.cluster;
+        base.classList.toggle('dimmed', isDimmed);
+        lit.classList.toggle('linked', isLinked);
+      });
+
+      NOTES.forEach((n) => {
+        const g = nodeRefs.get(n.id);
+        if (!g) return;
+        const isActive = n.id === active.id;
+        const isNeighbor = !isActive && neighborSet.has(n.id);
+        const isDimmed = state.cluster !== 'all' && n.cluster !== state.cluster && !isActive;
+        g.classList.toggle('active', isActive);
+        g.classList.toggle('neighbor', isNeighbor);
+        g.classList.toggle('dimmed', isDimmed);
+      });
+
+      // Subtle deterministic starfield parallax tied to focused star
+      const px = ((332 - active.x) / 332) * 14;
+      const py = ((208 - active.y) / 208) * 9;
+      starBackdrop.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0)`;
 
       edgeReadout.textContent = `${neighborSet.size} direct links`;
       focusTag.textContent = active.coord;
+    }
+
+    function renderGraph() {
+      if (edgeRefs.length === 0) initGraph();
+      updateGraphVisuals();
     }
 
     function renderRightPanel() {
@@ -1182,6 +1319,8 @@
         btn.classList.toggle('active', btn.dataset.date === active.date);
       });
 
+      const tabIdx = Math.max(0, VIEW_ORDER.indexOf(state.view));
+      navTabs.style.setProperty('--tab-idx', String(tabIdx));
       document.querySelectorAll('.nav-tab').forEach((btn) => {
         btn.setAttribute('aria-selected', String(btn.dataset.view === state.view));
       });
@@ -1240,22 +1379,37 @@
     }
 
     let switchTimer = null;
+    let rimTimer = null;
+    function pulseRim() {
+      notePanel.classList.add('rim-pulse');
+      clearTimeout(rimTimer);
+      rimTimer = setTimeout(() => notePanel.classList.remove('rim-pulse'), 460);
+    }
+
     function selectNote(id, immediate = false) {
       if (id === state.activeId && !immediate) return;
       state.activeId = id;
-      if (immediate) {
-        noteBody.classList.remove('switching');
-        renderGraph();
+      updateGraphVisuals();
+      saveState.textContent = 'Linked note focused';
+      if (immediate || reducedMotion) {
+        noteBody.classList.remove('switching-out', 'switching-in');
         renderRightPanel();
         return;
       }
-      noteBody.classList.add('switching');
+      pulseRim();
+      noteBody.classList.remove('switching-in');
+      noteBody.classList.add('switching-out');
       clearTimeout(switchTimer);
-      renderGraph();
       switchTimer = setTimeout(() => {
         renderRightPanel();
-        noteBody.classList.remove('switching');
-      }, 120);
+        noteBody.classList.remove('switching-out');
+        noteBody.classList.add('switching-in');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            noteBody.classList.remove('switching-in');
+          });
+        });
+      }, 150);
     }
 
     let toastTimer = null;
@@ -1274,6 +1428,8 @@
     document.querySelectorAll('.nav-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.view = btn.dataset.view;
+        saveState.textContent = state.view === 'daily' ? 'Daily entry active' : state.view === 'archive' ? 'Index view' : 'Synced locally';
+        pulseRim();
         renderRightPanel();
       });
     });
@@ -1307,41 +1463,25 @@
     renderGraph();
     renderRightPanel();
 
-    window.__demoCapture = {
-      durationMs: 7500,
-      fps: 24,
-      seek(ms) {
-        const t = Math.max(0, Math.min(7500, ms));
-        if (t < 1500) {
-          state.view = 'graph';
-          state.cluster = 'all';
-          selectNote('observatory', true);
-          saveState.textContent = 'Synced locally';
-        } else if (t < 3300) {
-          state.view = 'graph';
-          state.cluster = 'all';
-          selectNote('orbital', true);
-          saveState.textContent = 'Linked 3 notes';
-        } else if (t < 5100) {
-          state.view = 'daily';
-          state.cluster = 'core';
-          selectNote('glass', true);
-          saveState.textContent = 'Daily entry active';
-        } else if (t < 6400) {
-          state.view = 'archive';
-          state.cluster = 'all';
-          selectNote('quiet-type', true);
-          saveState.textContent = 'Index view';
-        } else {
-          state.view = 'graph';
-          state.cluster = 'all';
-          selectNote('observatory', true);
-          saveState.textContent = 'Synced locally';
-        }
-        // Subtle deterministic starfield horizontal parallax
-        const shift = Math.sin((t / 7500) * Math.PI * 2) * 8;
-        starBackdrop.style.transform = `translate3d(${shift.toFixed(2)}px, 0, 0)`;
-      }
+    // 30fps live-interaction director script
+    window.__demoDirector = {
+      fps: 30,
+      durationMs: 8000,
+      cursorStart: { x: 460, y: 310 },
+      steps: [
+        { at: 140, moveTo: '#node-orbital', duration: 360 },
+        { at: 540, click: '#node-orbital', pressMs: 90 },
+        { at: 1760, moveTo: '#node-glass', duration: 400 },
+        { at: 2200, click: '#node-glass', pressMs: 90 },
+        { at: 3380, moveTo: '#tab-daily', duration: 360 },
+        { at: 3780, click: '#tab-daily', pressMs: 90 },
+        { at: 4640, moveTo: '#node-cadence', duration: 400 },
+        { at: 5080, click: '#node-cadence', pressMs: 90 },
+        { at: 6180, moveTo: '#tab-graph', duration: 320 },
+        { at: 6540, click: '#tab-graph', pressMs: 85 },
+        { at: 6820, moveTo: '#node-observatory', duration: 300 },
+        { at: 7160, click: '#node-observatory', pressMs: 85 }
+      ]
     };
   </script>
 </body>

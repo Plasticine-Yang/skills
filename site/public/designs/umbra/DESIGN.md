@@ -4,7 +4,7 @@ name: "Umbra"
 mode: operate
 dials:
   variance: 4
-  motion: 5
+  motion: 6
   density: 6
 colors:
   bg: "oklch(0.154 0.011 292.9)"
@@ -35,6 +35,7 @@ motion:
   base: "280ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: dark-observatory
   theme: dark
@@ -54,10 +55,10 @@ Umbra strips astronomy telemetry down to serene essentials. On a near-black obsi
 
 ## Motion Thesis
 
-- **主角时刻**：拨动 `Night vision` 红光暗适应开关时，整套仪表板从深曜石蓝黑平滑过渡至低刺激天文纯红光谱，同时暗适应进度提升、星图穹顶浮现更多暗弱星点、`STARS OVERHEAD` 实时跃升。
-- **状态连续性**：拖动底部 `Darkness` 暗夜窗口滑块时，时间垂直标尺、云量轨迹、穹顶天体位置与卫星过境圆点保持连续联动。
-- **即时触感**：开关滑块、`Remind` 提醒胶囊与时段刻度仅在 `140ms` 内通过 `transform` 和色阶切换反馈，禁止弹跳与外发光闪烁。
-- **频率预算与降级**：星点与云线变化受确定性时间驱动且保持克制安静；全局尊重 `@media (prefers-reduced-motion: reduce)` 即时切换视觉状态。
+- **主角时刻**：拨动 `Night vision` 红光暗适应开关时，整台曜石蓝黑仪表以 `620ms` 平滑渐染为天文纯红光谱，`STARS OVERHEAD` 经 `rAF` 从 `722` 滚升至 `3,616`，暗适应进度由 `0%` 推进至 `100%`。
+- **状态连续性**：通过 `window` 级拖拽 `Darkness` 时间轴滑块（如 `17:26 → 22:18`），左侧圆形星图穹顶、ISS 过境弧线光点、地面轨迹与顶部实时时钟保持连续同频联动。
+- **即时触感**：夜视开关拨钮采用克制弹簧曲线（`cubic-bezier(0.34, 1.18, 0.64, 1)`），`Remind` 药丸与 7 日月相按钮在 `140ms` 内通过 `transform` 与色阶反馈，严格禁止外发光闪烁。
+- **频率预算与降级**：全谱转换统一由语义 CSS 自定义属性驱动，暗弱星群仅过渡 `opacity`；全局遵循 `@media (prefers-reduced-motion: reduce)` 即时收敛全部动画与数字插值。
 
 ## Colors
 
