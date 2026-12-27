@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuprum — Personal Finance Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.955 0.014 55);
+      --pd-color-surface: oklch(0.980 0.008 60);
+      --pd-color-surface-raised: oklch(0.994 0.004 65);
+      --pd-color-surface-recessed: oklch(0.922 0.020 52);
+      --pd-color-border: oklch(0.865 0.022 50);
+      --pd-color-ink: oklch(0.185 0.016 40);
+      --pd-color-ink-muted: oklch(0.455 0.024 45);
+      --pd-color-accent: oklch(0.515 0.175 40);
+      --pd-color-accent-bright: oklch(0.662 0.187 40);
+      --pd-color-accent-ink: oklch(0.988 0.006 60);
+      --pd-color-danger: oklch(0.505 0.175 24);
+      --pd-color-success: oklch(0.485 0.135 157);
+      --pd-color-success-bar: oklch(0.633 0.140 157.6);
+      --pd-color-success-soft: oklch(0.915 0.045 157);
+      --pd-color-copper: oklch(0.654 0.180 40.3);
+      --pd-color-copper-deep: oklch(0.320 0.072 42);
+      --pd-color-copper-mid: oklch(0.510 0.145 43);
+      --pd-color-sand: oklch(0.901 0.022 50);
+      --pd-color-shell: oklch(0.935 0.019 52);
+      --pd-color-wash: oklch(0.820 0.085 45 / 0.22);
+      --pd-color-wash-soft: oklch(0.860 0.060 46 / 0.14);
+      --pd-color-hairline: oklch(0.220 0.020 42 / 0.08);
+      --pd-color-shadow: oklch(0.200 0.025 40 / 0.10);
+      --pd-color-bar-top: oklch(0.760 0.025 48 / 0.65);
+      --pd-color-bar-bottom: oklch(0.945 0.012 55 / 0.15);
+      --pd-color-streak-track: oklch(0.865 0.020 52);
+      --pd-color-chart-area-top: oklch(0.662 0.187 40 / 0.34);
+      --pd-color-chart-area-bottom: oklch(0.662 0.187 40 / 0.02);
+      --pd-color-card-graphite-a: oklch(0.295 0.018 42);
+      --pd-color-card-graphite-b: oklch(0.165 0.014 40);
+      --pd-color-card-copper-a: oklch(0.340 0.048 44);
+      --pd-color-card-copper-b: oklch(0.175 0.018 38);
+      --pd-color-card-ember-a: oklch(0.680 0.175 43);
+      --pd-color-card-ember-b: oklch(0.555 0.165 39);
+      --pd-color-reserve-cta: oklch(0.992 0.005 60);
+      --pd-color-reserve-cta-ink: oklch(0.185 0.016 40);
+      --pd-color-avatar-a: oklch(0.820 0.045 46);
+      --pd-color-avatar-b: oklch(0.750 0.055 157);
+      --pd-color-avatar-c: oklch(0.800 0.042 225);
+      --pd-color-avatar-d: oklch(0.840 0.060 72);
+      --pd-color-avatar-e: oklch(0.770 0.045 25);
+      --pd-color-on-dark: oklch(0.978 0.006 60);
+      --pd-color-on-dark-muted: oklch(0.800 0.016 52);
+      --pd-color-chip-light: oklch(0.880 0.016 58);
+      --pd-color-chip-dark: oklch(0.620 0.022 50);
+
+      --pd-font-display: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-body: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+      --pd-radius-sm: 8px;
+      --pd-radius-md: 14px;
+      --pd-radius-lg: 20px;
+      --pd-radius-full: 9999px;
+      --pd-motion-fast: 140ms;
+      --pd-motion-base: 220ms;
+      --pd-motion-exit: 140ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --pd-color-bg: oklch(0.105 0.010 42);
+      --pd-color-surface: oklch(0.198 0.016 34);
+      --pd-color-surface-raised: oklch(0.264 0.026 49);
+      --pd-color-surface-recessed: oklch(0.135 0.012 42);
+      --pd-color-border: oklch(0.320 0.024 44 / 0.72);
+      --pd-color-ink: oklch(0.972 0.008 60);
+      --pd-color-ink-muted: oklch(0.702 0.020 48);
+      --pd-color-accent: oklch(0.725 0.182 45.2);
+      --pd-color-accent-bright: oklch(0.725 0.182 45.2);
+      --pd-color-accent-ink: oklch(0.145 0.018 40);
+      --pd-color-danger: oklch(0.681 0.139 23.4);
+      --pd-color-success: oklch(0.721 0.161 157.9);
+      --pd-color-success-bar: oklch(0.695 0.142 157);
+      --pd-color-success-soft: oklch(0.285 0.048 157);
+      --pd-color-copper: oklch(0.649 0.142 43.5);
+      --pd-color-copper-deep: oklch(0.215 0.042 38);
+      --pd-color-copper-mid: oklch(0.495 0.140 44);
+      --pd-color-sand: oklch(0.296 0.029 42.4);
+      --pd-color-shell: oklch(0.162 0.014 38);
+      --pd-color-wash: oklch(0.480 0.115 44 / 0.24);
+      --pd-color-wash-soft: oklch(0.420 0.090 42 / 0.16);
+      --pd-color-hairline: oklch(0.970 0.012 60 / 0.075);
+      --pd-color-shadow: oklch(0.060 0.008 40 / 0.55);
+      --pd-color-bar-top: oklch(0.355 0.025 46 / 0.85);
+      --pd-color-bar-bottom: oklch(0.205 0.016 38 / 0.35);
+      --pd-color-streak-track: oklch(0.285 0.018 42);
+      --pd-color-chart-area-top: oklch(0.725 0.182 45.2 / 0.42);
+      --pd-color-chart-area-bottom: oklch(0.725 0.182 45.2 / 0.01);
+      --pd-color-card-graphite-a: oklch(0.320 0.016 44);
+      --pd-color-card-graphite-b: oklch(0.165 0.014 38);
+      --pd-color-card-copper-a: oklch(0.365 0.056 44);
+      --pd-color-card-copper-b: oklch(0.172 0.018 36);
+      --pd-color-card-ember-a: oklch(0.690 0.170 44);
+      --pd-color-card-ember-b: oklch(0.555 0.158 38);
+      --pd-color-reserve-cta: oklch(0.985 0.006 60);
+      --pd-color-reserve-cta-ink: oklch(0.155 0.016 40);
+      --pd-color-avatar-a: oklch(0.460 0.065 46);
+      --pd-color-avatar-b: oklch(0.430 0.060 157);
+      --pd-color-avatar-c: oklch(0.450 0.052 225);
+      --pd-color-avatar-d: oklch(0.500 0.072 72);
+      --pd-color-avatar-e: oklch(0.440 0.060 25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--pd-color-ink);
+      background-color: var(--pd-color-bg);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
+                  color var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      border: none;
+      background: transparent;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--pd-color-accent);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .display-num {
+      font-family: var(--pd-font-display);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+
+    /* Full-bleed desktop shell fitting cleanly in 1280x720 */
+    .stage {
+      height: 100vh;
+      min-height: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: hidden;
+      background-color: var(--pd-color-bg);
+      transition: background-color var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 1252px;
+      height: 100%;
+      max-height: 692px;
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1fr);
+      border-radius: var(--pd-radius-lg);
+      background-color: var(--pd-color-shell);
+      background-image:
+        radial-gradient(620px 320px at 78% -4%, var(--pd-color-wash), transparent 68%),
+        radial-gradient(480px 260px at 26% 0%, var(--pd-color-wash-soft), transparent 72%);
+      border: 1px solid var(--pd-color-hairline);
+      box-shadow: 0 24px 60px var(--pd-color-shadow);
+      overflow: hidden;
+      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
+                  border-color var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    /* Left narrow navigation rail */
+    .rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0;
+      background-color: var(--pd-color-surface);
+      border-right: 1px solid var(--pd-color-hairline);
+      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
+                  border-color var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--pd-radius-sm);
+    }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rail-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--pd-radius-md);
+      display: grid;
+      place-items: center;
+      color: var(--pd-color-ink-muted);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .nav-btn:hover {
+      color: var(--pd-color-ink);
+      background-color: var(--pd-color-hairline);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    .nav-btn.is-active {
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+    }
+
+    .nav-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-accent-bright);
+    }
+
+    /* Main workspace column */
+    .workspace {
+      display: grid;
+      grid-template-rows: 54px minmax(0, 1fr);
+      padding: 12px 18px 16px;
+      gap: 12px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* Top header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 340px;
+      max-width: 44%;
+      height: 40px;
+      padding: 0 8px 0 14px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface-recessed);
+      border: 1px solid var(--pd-color-hairline);
+      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .search-wrap:focus-within {
+      border-color: var(--pd-color-accent);
+    }
+
+    .search-wrap svg {
+      color: var(--pd-color-ink-muted);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      color: var(--pd-color-ink);
+      font-size: 13px;
+    }
+
+    .search-input::placeholder {
+      color: var(--pd-color-ink-muted);
+    }
+
+    .kbd-pill {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-hairline);
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-circle {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-hairline);
+      display: grid;
+      place-items: center;
+      color: var(--pd-color-ink);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .icon-circle:hover {
+      background-color: var(--pd-color-surface-raised);
+      border-color: var(--pd-color-border);
+    }
+
+    .icon-circle:active {
+      transform: scale(0.95);
+    }
+
+    .icon-circle.is-theme-active {
+      background-color: var(--pd-color-sand);
+    }
+
+    .bell-dot {
+      position: absolute;
+      top: 8px;
+      right: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-accent-bright);
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 3px 10px 3px 4px;
+      margin-left: 6px;
+      border-radius: var(--pd-radius-full);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .profile-pill:hover {
+      background-color: var(--pd-color-hairline);
+    }
+
+    .avatar-sm {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--pd-radius-full);
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--pd-color-on-dark);
+      background-color: var(--pd-color-avatar-a);
+      border: 1.5px solid var(--pd-color-border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .profile-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+    }
+
+    .profile-handle {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    /* Main Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: minmax(0, 1.82fr) minmax(334px, 1fr);
+      gap: 14px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .col-left,
+    .col-right {
+      display: grid;
+      grid-template-rows: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: 14px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .sub-row {
+      display: grid;
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+      gap: 14px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .panel {
+      position: relative;
+      border-radius: var(--pd-radius-lg);
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-hairline);
+      padding: 18px 20px;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
+                  border-color var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    /* Total balance hero panel */
+    .panel-balance {
+      background-image:
+        radial-gradient(460px 210px at 38% 0%, var(--pd-color-wash), transparent 72%);
+      justify-content: space-between;
+      padding: 18px 20px 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .balance-value {
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--pd-color-ink);
+    }
+
+    .delta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pd-color-success);
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface-recessed);
+      border: 1px solid var(--pd-color-hairline);
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      padding: 4px 10px;
+      border-radius: var(--pd-radius-full);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      white-space: nowrap;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .seg-btn:hover {
+      color: var(--pd-color-ink);
+    }
+
+    .seg-btn.is-active {
+      background-color: var(--pd-color-sand);
+      color: var(--pd-color-ink);
+      font-weight: 600;
+    }
+
+    /* SVG Area Chart */
+    .chart-stage {
+      position: relative;
+      flex: 1;
+      min-height: 132px;
+      width: 100%;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .area-svg {
+      width: 100%;
+      height: 146px;
+      display: block;
+      overflow: visible;
+    }
+
+    .streak-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .streak-seg {
+      height: 5px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-streak-track);
+      overflow: hidden;
+    }
+
+    .streak-seg-fill {
+      height: 100%;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-success);
+      transform-origin: left center;
+      transition: transform var(--pd-motion-base) var(--pd-motion-ease),
+                  opacity var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .axis-labels {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      font-family: var(--pd-font-mono);
+    }
+
+    .axis-labels span {
+      padding-left: 2px;
+    }
+
+    .balance-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .balance-foot strong {
+      color: var(--pd-color-ink);
+      font-weight: 600;
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-swatch.is-actual {
+      background-color: var(--pd-color-ink);
+    }
+
+    .legend-swatch.is-proj {
+      border: 1px solid var(--pd-color-border);
+      background-color: transparent;
+    }
+
+    .legend-swatch.is-streak {
+      background-color: var(--pd-color-success);
+    }
+
+    /* Reserve promo card */
+    .panel-reserve {
+      background-color: var(--pd-color-copper-deep);
+      background-image:
+        radial-gradient(240px 180px at 14% 6%, var(--pd-color-copper), transparent 72%),
+        linear-gradient(155deg, var(--pd-color-copper-mid) 0%, var(--pd-color-copper-deep) 74%);
+      border-color: var(--pd-color-hairline);
+      color: var(--pd-color-on-dark);
+      justify-content: space-between;
+      padding: 18px 18px 16px;
+    }
+
+    .reserve-title {
+      font-family: var(--pd-font-display);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-on-dark);
+      margin-bottom: 6px;
+    }
+
+    .reserve-sub {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--pd-color-on-dark-muted);
+      max-width: 148px;
+    }
+
+    .reserve-mid {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex: 1;
+      margin: 6px 0 10px;
+    }
+
+    .reserve-social {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .reserve-social-label {
+      font-size: 10.5px;
+      color: var(--pd-color-on-dark-muted);
+    }
+
+    .mini-stack {
+      display: flex;
+      align-items: center;
+    }
+
+    .mini-av {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--pd-radius-full);
+      border: 1.5px solid var(--pd-color-copper-deep);
+      margin-left: -6px;
+      display: grid;
+      place-items: center;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--pd-color-on-dark);
+      overflow: hidden;
+    }
+
+    .mini-av:first-child {
+      margin-left: 0;
+    }
+
+    .mini-av.is-more {
+      background-color: var(--pd-color-copper);
+      color: var(--pd-color-on-dark);
+    }
+
+    .coins-art {
+      position: absolute;
+      right: -8px;
+      bottom: -8px;
+      width: 116px;
+      height: 112px;
+      pointer-events: none;
+    }
+
+    .reserve-cta {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 36px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-reserve-cta);
+      color: var(--pd-color-reserve-cta-ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  opacity var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .reserve-cta:hover {
+      opacity: 0.94;
+    }
+
+    .reserve-cta:active {
+      transform: scale(0.98);
+    }
+
+    /* Investments bar chart panel */
+    .panel-invest {
+      justify-content: space-between;
+      padding: 18px 20px 14px;
+    }
+
+    .invest-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .invest-title {
+      font-family: var(--pd-font-display);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+      margin-bottom: 2px;
+    }
+
+    .invest-amount-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .invest-val {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+    }
+
+    .invest-sub {
+      font-size: 11.5px;
+      color: var(--pd-color-ink-muted);
+      margin-top: 2px;
+    }
+
+    .invest-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface-recessed);
+      border: 1px solid var(--pd-color-hairline);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .pill-btn:hover {
+      background-color: var(--pd-color-sand);
+    }
+
+    .bars-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      align-items: end;
+      padding-top: 22px;
+      min-height: 146px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-val {
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      color: var(--pd-color-ink-muted);
+      padding: 2px 6px;
+      border-radius: var(--pd-radius-full);
+      white-space: nowrap;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .bar-col.is-highlight .bar-val {
+      background-color: var(--pd-color-success-soft);
+      color: var(--pd-color-success);
+      font-weight: 600;
+    }
+
+    .bar-track {
+      position: relative;
+      width: 100%;
+      height: 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .bar-rect {
+      width: 100%;
+      border-radius: var(--pd-radius-sm) var(--pd-radius-sm) 4px 4px;
+      background-image: linear-gradient(180deg, var(--pd-color-bar-top) 0%, var(--pd-color-bar-bottom) 100%);
+      border-top: 1.5px solid var(--pd-color-hairline);
+      transition: background-image var(--pd-motion-fast) var(--pd-motion-ease),
+                  opacity var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .bar-col.is-highlight .bar-rect {
+      background-image: linear-gradient(180deg, var(--pd-color-success) 0%, var(--pd-color-success-bar) 36%, var(--pd-color-bar-bottom) 100%);
+      border-top: 2px solid var(--pd-color-success);
+    }
+
+    .bar-label {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      font-weight: 500;
+    }
+
+    .bar-col.is-highlight .bar-label {
+      color: var(--pd-color-ink);
+      font-weight: 600;
+    }
+
+    /* Right column top: My cards + Send money drawer */
+    .panel-cards {
+      position: relative;
+      padding: 18px 20px 16px;
+      justify-content: space-between;
+    }
+
+    .cards-view,
+    .send-view {
+      position: absolute;
+      inset: 18px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform var(--pd-motion-base) var(--pd-motion-ease),
+                  opacity var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .send-view {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px);
+    }
+
+    .panel-cards.is-sending .cards-view {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-14px);
+    }
+
+    .panel-cards.is-sending .send-view {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .cards-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-title {
+      font-family: var(--pd-font-display);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+    }
+
+    .card-stack {
+      position: relative;
+      height: 184px;
+      margin: 4px 0 6px;
+      width: 100%;
+    }
+
+    .metal-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 126px;
+      border-radius: var(--pd-radius-md);
+      padding: 8px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      color: var(--pd-color-on-dark);
+      border: 1px solid oklch(1 0 0 / 0.14);
+      transform-origin: center top;
+      transition: transform var(--pd-motion-base) var(--pd-motion-ease),
+                  opacity var(--pd-motion-base) var(--pd-motion-ease);
+      overflow: hidden;
+    }
+
+    .metal-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(115deg, oklch(1 0 0 / 0.14) 0%, transparent 42%, oklch(0 0 0 / 0.12) 100%);
+      pointer-events: none;
+    }
+
+    .metal-card[data-card="ember"] {
+      background-image: linear-gradient(135deg, var(--pd-color-card-ember-a) 0%, var(--pd-color-card-ember-b) 100%);
+    }
+
+    .metal-card[data-card="copper"] {
+      background-image: linear-gradient(135deg, var(--pd-color-card-copper-a) 0%, var(--pd-color-card-copper-b) 100%);
+    }
+
+    .metal-card[data-card="graphite"] {
+      background-image: linear-gradient(135deg, var(--pd-color-card-graphite-a) 0%, var(--pd-color-card-graphite-b) 100%);
+    }
+
+    .metal-card[data-slot="0"] {
+      z-index: 1;
+      transform: translateY(-54px) scale(0.92);
+      opacity: 0.96;
+    }
+
+    .metal-card[data-slot="1"] {
+      z-index: 2;
+      transform: translateY(-27px) scale(0.96);
+      opacity: 0.98;
+    }
+
+    .metal-card[data-slot="2"] {
+      z-index: 3;
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .card-top-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+
+    .card-brand {
+      font-family: var(--pd-font-display);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-on-dark);
+    }
+
+    .card-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--pd-color-on-dark-muted);
+      font-family: var(--pd-font-mono);
+    }
+
+    .card-chip-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .card-bottom-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .card-bal-label {
+      display: block;
+      font-size: 10.5px;
+      color: var(--pd-color-on-dark-muted);
+    }
+
+    .card-bal-val {
+      display: block;
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--pd-color-on-dark);
+      line-height: 1.15;
+    }
+
+    .card-growth {
+      padding: 3px 8px;
+      border-radius: var(--pd-radius-full);
+      background-color: oklch(0 0 0 / 0.28);
+      font-family: var(--pd-font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--pd-color-success);
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary,
+    .btn-primary {
+      height: 38px;
+      border-radius: var(--pd-radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  opacity var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .btn-secondary {
+      background-color: var(--pd-color-sand);
+      color: var(--pd-color-ink);
+      border: 1px solid var(--pd-color-hairline);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--pd-color-surface-raised);
+    }
+
+    .btn-primary {
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary:active,
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Send money keypad drawer */
+    .send-view {
+      inset: 14px 18px 14px;
+      gap: 6px;
+      justify-content: space-between;
+    }
+
+    .send-contacts-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .send-contacts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .contact-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--pd-radius-full);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--pd-color-on-dark);
+      border: 2px solid transparent;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .contact-btn.is-active {
+      border-color: var(--pd-color-accent);
+      transform: scale(1.06);
+    }
+
+    .send-to-line {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      white-space: nowrap;
+    }
+
+    .send-amount-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .send-amount {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+      line-height: 1.08;
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+    }
+
+    .send-currency {
+      font-size: 16px;
+      color: var(--pd-color-ink-muted);
+      font-weight: 500;
+    }
+
+    .send-source {
+      font-size: 10px;
+      color: var(--pd-color-ink-muted);
+      font-family: var(--pd-font-mono);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .key-btn {
+      height: 27px;
+      border-radius: var(--pd-radius-sm);
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-hairline);
+      font-family: var(--pd-font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+      display: grid;
+      place-items: center;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .key-btn:hover {
+      background-color: var(--pd-color-sand);
+    }
+
+    .key-btn:active,
+    .key-btn.is-pressed {
+      transform: scale(0.94);
+      background-color: var(--pd-color-sand);
+    }
+
+    .send-submit {
+      width: 100%;
+      height: 34px;
+      font-size: 12.5px;
+    }
+
+    .close-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface-recessed);
+      border: 1px solid var(--pd-color-hairline);
+      display: grid;
+      place-items: center;
+      color: var(--pd-color-ink-muted);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .close-btn:hover {
+      color: var(--pd-color-ink);
+      background-color: var(--pd-color-sand);
+    }
+
+    /* Recent transactions list */
+    .panel-tx {
+      padding: 14px 18px 12px;
+      gap: 9px;
+      justify-content: space-between;
+    }
+
+    .tx-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tx-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .tx-item {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: var(--pd-radius-md);
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-hairline);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .tx-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--pd-radius-full);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pd-color-on-dark);
+      background-color: var(--pd-color-sand);
+      flex-shrink: 0;
+    }
+
+    .tx-icon.is-person {
+      background-color: var(--pd-color-avatar-a);
+    }
+
+    .tx-icon.is-cloud {
+      background-color: oklch(0.360 0.068 250);
+    }
+
+    .tx-icon.is-supply {
+      background-color: oklch(0.330 0.025 45);
+    }
+
+    .tx-icon.is-coffee {
+      background-color: oklch(0.380 0.055 55);
+    }
+
+    .tx-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .tx-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-time {
+      font-size: 10.5px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .tx-amount {
+      font-family: var(--pd-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tx-amount.is-in {
+      color: var(--pd-color-success);
+    }
+
+    .tx-amount.is-out {
+      color: var(--pd-color-danger);
+    }
+
+    /* Bottom Sent Toast */
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-border);
+      box-shadow: 0 12px 28px var(--pd-color-shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 16px);
+      transition: transform var(--pd-motion-base) var(--pd-motion-ease),
+                  opacity var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .toast.is-open {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .toast-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+      line-height: 1.25;
+    }
+
+    .toast-sub {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    /* Disable live CSS transitions during deterministic frame capture */
+    .is-capturing,
+    .is-capturing * {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    @media (max-width: 1040px) {
+      .stage {
+        height: auto;
+        min-height: 100vh;
+        overflow: auto;
+      }
+      .app-shell {
+        max-height: none;
+      }
+      .bento {
+        grid-template-columns: 1fr;
+      }
+      .sub-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="app-shell">
+      <!-- Narrow Left Icon Rail -->
+      <aside class="rail" aria-label="Primary navigation">
+        <div class="brand-mark" aria-label="Cuprum brand">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M14 2.5C17.4 2.5 20.1 4.6 19.8 8.3C17.3 6.8 14.8 7.5 14 10.6C13.2 7.5 10.7 6.8 8.2 8.3C7.9 4.6 10.6 2.5 14 2.5Z" fill="var(--pd-color-accent)" />
+            <path d="M25.2 14C25.2 17.4 23.1 20.1 19.4 19.8C20.9 17.3 20.2 14.8 17.1 14C20.2 13.2 20.9 10.7 19.4 8.2C23.1 7.9 25.2 10.6 25.2 14Z" fill="var(--pd-color-copper)" />
+            <path d="M14 25.5C10.6 25.5 7.9 23.4 8.2 19.7C10.7 21.2 13.2 20.5 14 17.4C14.8 20.5 17.3 21.2 19.8 19.7C20.1 23.4 17.4 25.5 14 25.5Z" fill="var(--pd-color-accent)" opacity="0.88" />
+            <path d="M2.8 14C2.8 10.6 4.9 7.9 8.6 8.2C7.1 10.7 7.8 13.2 10.9 14C7.8 14.8 7.1 17.3 8.6 19.8C4.9 20.1 2.8 17.4 2.8 14Z" fill="var(--pd-color-on-dark-muted)" />
+          </svg>
+        </div>
+
+        <nav class="rail-nav" aria-label="Workspace sections">
+          <button class="nav-btn is-active" type="button" aria-label="Overview" data-nav="overview">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5" />
+              <path d="M5 9.5V20h14V9.5" />
+            </svg>
+          </button>
+          <button class="nav-btn" type="button" aria-label="Accounts" data-nav="accounts">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+          </button>
+          <button class="nav-btn" type="button" aria-label="Analytics" data-nav="analytics">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 20V10" />
+              <path d="M10 20V4" />
+              <path d="M16 20v-7" />
+              <path d="M22 20H2" />
+            </svg>
+          </button>
+          <button class="nav-btn" type="button" aria-label="Messages" data-nav="messages">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2.5" />
+              <path d="M3 7l9 6 9-6" />
+            </svg>
+            <span class="nav-dot" aria-hidden="true"></span>
+          </button>
+          <button class="nav-btn" type="button" aria-label="Cards" data-nav="cards">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2.5" />
+              <path d="M2 10h20" />
+            </svg>
+          </button>
+          <button class="nav-btn" type="button" aria-label="Investments" data-nav="invest">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="7" width="18" height="13" rx="2" />
+              <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+          </button>
+          <button class="nav-btn" type="button" aria-label="Schedule" data-nav="schedule">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="17" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+          </button>
+        </nav>
+
+        <div class="rail-footer">
+          <button class="nav-btn" type="button" aria-label="Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+          <button class="nav-btn" type="button" aria-label="Lock workspace">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <div class="workspace">
+        <header class="topbar">
+          <label class="search-wrap" aria-label="Search accounts and transactions">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.3-4.3" />
+            </svg>
+            <input class="search-input" id="searchInput" type="search" placeholder="Search" />
+            <span class="kbd-pill">⌘ + K</span>
+          </label>
+
+          <div class="topbar-actions">
+            <button class="icon-circle" type="button" id="refreshBtn" aria-label="Sync balances">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
+            </button>
+            <button class="icon-circle" type="button" aria-label="Notifications">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span class="bell-dot" aria-hidden="true"></span>
+            </button>
+            <button class="icon-circle" type="button" id="themeToggle" aria-label="Toggle color theme">
+              <svg id="iconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+              </svg>
+              <svg id="iconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+            </button>
+
+            <button class="profile-pill" type="button" aria-label="Profile menu">
+              <span class="avatar-sm" aria-hidden="true">NH</span>
+              <span class="profile-meta">
+                <span class="profile-name">Nora Hale</span>
+                <span class="profile-handle">@nora.hale</span>
+              </span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="bento">
+          <!-- Left Column -->
+          <div class="col-left">
+            <!-- Total balance wide card -->
+            <section class="panel panel-balance" aria-label="Total balance">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-label">Total balance</p>
+                  <div class="balance-row">
+                    <span class="balance-value display-num" id="totalBalance">$10,120.50</span>
+                    <span class="delta-badge" id="totalDelta">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 19V5M5 12l7-7 7 7" />
+                      </svg>
+                      <span id="totalDeltaText">32.47%</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="seg-group" role="tablist" aria-label="Balance timeframe" id="timeframeSeg">
+                  <button class="seg-btn is-active" type="button" data-tf="1y">1 year</button>
+                  <button class="seg-btn" type="button" data-tf="6m">6 month</button>
+                  <button class="seg-btn" type="button" data-tf="3m">3 month</button>
+                  <button class="seg-btn" type="button" data-tf="1m">1 month</button>
+                </div>
+              </div>
+
+              <div class="chart-stage">
+                <svg class="area-svg" viewBox="0 0 680 146" preserveAspectRatio="none" aria-label="Balance trend area chart">
+                  <defs>
+                    <linearGradient id="cuprumAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" style="stop-color: var(--pd-color-chart-area-top);" />
+                      <stop offset="100%" style="stop-color: var(--pd-color-chart-area-bottom);" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Subtle horizontal guides -->
+                  <line x1="0" y1="20" x2="642" y2="20" stroke="var(--pd-color-hairline)" stroke-width="1" />
+                  <line x1="0" y1="54" x2="642" y2="54" stroke="var(--pd-color-hairline)" stroke-width="1" />
+                  <line x1="0" y1="88" x2="642" y2="88" stroke="var(--pd-color-hairline)" stroke-width="1" />
+                  <line x1="0" y1="122" x2="642" y2="122" stroke="var(--pd-color-hairline)" stroke-width="1" />
+                  <!-- Right axis ticks -->
+                  <text x="650" y="24" fill="var(--pd-color-ink-muted)" font-size="10" font-family="var(--pd-font-mono)">$20k</text>
+                  <text x="650" y="58" fill="var(--pd-color-ink-muted)" font-size="10" font-family="var(--pd-font-mono)">$15k</text>
+                  <text x="650" y="92" fill="var(--pd-color-ink-muted)" font-size="10" font-family="var(--pd-font-mono)">$10k</text>
+                  <text x="650" y="126" fill="var(--pd-color-ink-muted)" font-size="10" font-family="var(--pd-font-mono)">$5k</text>
+                  <!-- Morphable area & stroke -->
+                  <path id="areaFill" fill="url(#cuprumAreaGrad)" d="" />
+                  <path id="areaLine" fill="none" stroke="var(--pd-color-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="" />
+                </svg>
+
+                <div class="streak-row" id="streakRow" aria-label="Saving streak segments"></div>
+                <div class="axis-labels" id="axisLabels"></div>
+              </div>
+
+              <div class="balance-foot">
+                <span>Avg. monthly in <strong id="avgMonthly">$8,420</strong></span>
+                <div class="legend-group">
+                  <span class="legend-item"><span class="legend-swatch is-actual"></span>Actual balance</span>
+                  <span class="legend-item"><span class="legend-swatch is-proj"></span>Projected</span>
+                  <span class="legend-item"><span class="legend-swatch is-streak"></span>Saving streak</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Bottom Left Sub-row -->
+            <div class="sub-row">
+              <!-- Copper Reserve Promo Card -->
+              <article class="panel panel-reserve" aria-label="Reserve savings offer">
+                <div>
+                  <h2 class="reserve-title">Let idle cash earn.<br />4.60% in Reserve</h2>
+                  <p class="reserve-sub">Auto-sweeps overnight from spare cash. Withdraw anytime.</p>
+                </div>
+
+                <div class="reserve-mid">
+                  <div class="reserve-social">
+                    <span class="reserve-social-label">12k joined in Dec</span>
+                    <div class="mini-stack" aria-hidden="true">
+                      <span class="mini-av" style="background-color: var(--pd-color-avatar-a);">DP</span>
+                      <span class="mini-av" style="background-color: var(--pd-color-avatar-b);">MC</span>
+                      <span class="mini-av" style="background-color: var(--pd-color-avatar-c);">TL</span>
+                      <span class="mini-av is-more">+</span>
+                    </div>
+                  </div>
+
+                  <!-- Layered metallic copper coins vector art -->
+                  <svg class="coins-art" viewBox="0 0 120 116" fill="none" aria-hidden="true">
+                    <g opacity="0.96">
+                      <!-- Bottom coin -->
+                      <ellipse cx="64" cy="96" rx="34" ry="9" fill="var(--pd-color-card-copper-b)" />
+                      <path d="M30 88v8c0 5 15.2 9 34 9s34-4 34-9v-8H30z" fill="var(--pd-color-copper-deep)" />
+                      <ellipse cx="64" cy="88" rx="34" ry="9" fill="var(--pd-color-copper-mid)" />
+                      <!-- Second coin -->
+                      <path d="M32 75v8c0 5 15.2 9 34 9s34-4 34-9v-8H32z" fill="var(--pd-color-copper-deep)" />
+                      <ellipse cx="66" cy="75" rx="34" ry="9" fill="var(--pd-color-copper)" />
+                      <!-- Third coin -->
+                      <path d="M29 61v8c0 5 15.2 9 34 9s34-4 34-9v-8H29z" fill="var(--pd-color-copper-deep)" />
+                      <ellipse cx="63" cy="61" rx="34" ry="9" fill="var(--pd-color-copper-mid)" />
+                      <ellipse cx="63" cy="61" rx="28" ry="6.5" stroke="var(--pd-color-on-dark)" stroke-opacity="0.22" stroke-width="1" />
+                      <!-- Top angled coin -->
+                      <path d="M34 46v8c0 5 15.2 9 34 9s34-4 34-9v-8H34z" fill="var(--pd-color-copper-deep)" />
+                      <ellipse cx="68" cy="46" rx="34" ry="9" fill="var(--pd-color-copper)" />
+                      <ellipse cx="68" cy="46" rx="27" ry="6" fill="var(--pd-color-copper-mid)" stroke="var(--pd-color-on-dark)" stroke-opacity="0.34" stroke-width="1" />
+                    </g>
+                  </svg>
+                </div>
+
+                <button class="reserve-cta" type="button" id="reserveBtn">Open Reserve</button>
+              </article>
+
+              <!-- Investments Bar Chart Card -->
+              <section class="panel panel-invest" aria-label="Investments performance">
+                <div class="invest-top">
+                  <div>
+                    <h2 class="invest-title">Investments</h2>
+                    <div class="invest-amount-row">
+                      <span class="invest-val display-num" id="investTotal">$3,200.00</span>
+                      <span class="delta-badge">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M12 19V5M5 12l7-7 7 7" />
+                        </svg>
+                        1.52%
+                      </span>
+                    </div>
+                    <p class="invest-sub" id="investSub">Nov contribution · $560</p>
+                  </div>
+
+                  <div class="invest-controls">
+                    <button class="pill-btn" type="button" id="sortInvestBtn" aria-label="Sort bars">
+                      Sort
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 6h14M3 12h10M3 18h6M19 6v12M16 15l3 3 3-3" />
+                      </svg>
+                    </button>
+                    <button class="pill-btn" type="button" id="periodInvestBtn" aria-label="Toggle Month or Year">
+                      <span id="periodInvestLabel">Month</span>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="bars-grid" id="investBars" role="img" aria-label="Monthly investment contributions bar chart"></div>
+              </section>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="col-right">
+            <!-- Stacked Metallic Cards + Send Money Keypad -->
+            <section class="panel panel-cards" id="cardsPanel" aria-label="My cards and transfer">
+              <div class="cards-view">
+                <div class="cards-head">
+                  <h2 class="panel-title">My cards</h2>
+                  <button class="pill-btn" type="button" aria-label="Add new card">+ Add new</button>
+                </div>
+
+                <div class="card-stack" id="cardStack" role="group" aria-label="Stacked account cards">
+                  <button class="metal-card" type="button" data-card="ember" data-slot="0" aria-label="Select Ember card">
+                    <span class="card-top-row">
+                      <span class="card-brand">cuprum</span>
+                      <span class="card-meta-right">Ember <strong id="balEmber">$1,220.00</strong></span>
+                    </span>
+                    <span class="card-chip-row">
+                      <svg width="26" height="19" viewBox="0 0 26 19" fill="none" aria-hidden="true">
+                        <rect x="0.5" y="0.5" width="25" height="18" rx="3.5" fill="var(--pd-color-chip-light)" stroke="var(--pd-color-chip-dark)" />
+                        <path d="M9 1v17M17 1v17M1 9.5h24" stroke="var(--pd-color-chip-dark)" stroke-width="1" />
+                      </svg>
+                    </span>
+                    <span class="card-bottom-row">
+                      <span>
+                        <span class="card-bal-label">Balance</span>
+                        <span class="card-bal-val display-num" id="faceEmber">$1,220.00</span>
+                      </span>
+                      <span class="card-growth">↑ 2.04%</span>
+                    </span>
+                  </button>
+
+                  <button class="metal-card" type="button" data-card="graphite" data-slot="1" aria-label="Select Graphite Business card">
+                    <span class="card-top-row">
+                      <span class="card-brand">cuprum</span>
+                      <span class="card-meta-right">Graphite <strong id="balGraphite">$2,480.00</strong></span>
+                    </span>
+                    <span class="card-chip-row">
+                      <svg width="26" height="19" viewBox="0 0 26 19" fill="none" aria-hidden="true">
+                        <rect x="0.5" y="0.5" width="25" height="18" rx="3.5" fill="var(--pd-color-chip-light)" stroke="var(--pd-color-chip-dark)" />
+                        <path d="M9 1v17M17 1v17M1 9.5h24" stroke="var(--pd-color-chip-dark)" stroke-width="1" />
+                      </svg>
+                    </span>
+                    <span class="card-bottom-row">
+                      <span>
+                        <span class="card-bal-label">Balance</span>
+                        <span class="card-bal-val display-num" id="faceGraphite">$2,480.00</span>
+                      </span>
+                      <span class="card-growth">↑ 1.10%</span>
+                    </span>
+                  </button>
+
+                  <button class="metal-card" type="button" data-card="copper" data-slot="2" aria-label="Select Copper Debit card">
+                    <span class="card-top-row">
+                      <span class="card-brand">cuprum</span>
+                      <span class="card-meta-right">Copper <strong id="balCopper">$6,420.50</strong></span>
+                    </span>
+                    <span class="card-chip-row">
+                      <svg width="26" height="19" viewBox="0 0 26 19" fill="none" aria-hidden="true">
+                        <rect x="0.5" y="0.5" width="25" height="18" rx="3.5" fill="var(--pd-color-chip-light)" stroke="var(--pd-color-chip-dark)" />
+                        <path d="M9 1v17M17 1v17M1 9.5h24" stroke="var(--pd-color-chip-dark)" stroke-width="1" />
+                      </svg>
+                    </span>
+                    <span class="card-bottom-row">
+                      <span>
+                        <span class="card-bal-label">Balance</span>
+                        <span class="card-bal-val display-num" id="faceCopper">$6,420.50</span>
+                      </span>
+                      <span class="card-growth">↑ 3.52%</span>
+                    </span>
+                  </button>
+                </div>
+
+                <div class="card-actions">
+                  <button class="btn-secondary" type="button" id="requestBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M17 7L7 17M17 17H7V7" />
+                    </svg>
+                    Request
+                  </button>
+                  <button class="btn-primary" type="button" id="transferBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M7 17L17 7M7 7h10v10" />
+                    </svg>
+                    Transfer
+                  </button>
+                </div>
+              </div>
+
+              <!-- Send Money Keypad View -->
+              <div class="send-view" aria-label="Send money keypad">
+                <div class="cards-head">
+                  <h2 class="panel-title">Send money</h2>
+                  <button class="close-btn" type="button" id="closeSendBtn" aria-label="Close transfer drawer">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="send-contacts-wrap">
+                  <div class="send-contacts" id="contactRow" role="group" aria-label="Recipients">
+                    <button class="contact-btn is-active" type="button" data-contact="Devon Park" style="background-color: var(--pd-color-avatar-a);" aria-label="Devon Park">DP</button>
+                    <button class="contact-btn" type="button" data-contact="Maya Chen" style="background-color: var(--pd-color-avatar-b);" aria-label="Maya Chen">MC</button>
+                    <button class="contact-btn" type="button" data-contact="Tomas Lind" style="background-color: var(--pd-color-avatar-c);" aria-label="Tomas Lind">TL</button>
+                    <button class="contact-btn" type="button" data-contact="Sora Sato" style="background-color: var(--pd-color-avatar-d);" aria-label="Sora Sato">SS</button>
+                    <button class="contact-btn" type="button" data-contact="Tariq Bell" style="background-color: var(--pd-color-avatar-e);" aria-label="Tariq Bell">TB</button>
+                  </div>
+                  <p class="send-to-line">To <strong id="sendRecipient">Devon Park</strong></p>
+                </div>
+
+                <div class="send-amount-box">
+                  <div class="send-amount display-num">
+                    <span class="send-currency">$</span>
+                    <span id="sendAmountText">0</span>
+                  </div>
+                  <p class="send-source" id="sendSourceText">Copper ·· 4820 · $6,420.50 available</p>
+                </div>
+
+                <div class="keypad" id="keypad" role="group" aria-label="Numeric keypad">
+                  <button class="key-btn" type="button" data-key="1">1</button>
+                  <button class="key-btn" type="button" data-key="2">2</button>
+                  <button class="key-btn" type="button" data-key="3">3</button>
+                  <button class="key-btn" type="button" data-key="4">4</button>
+                  <button class="key-btn" type="button" data-key="5">5</button>
+                  <button class="key-btn" type="button" data-key="6">6</button>
+                  <button class="key-btn" type="button" data-key="7">7</button>
+                  <button class="key-btn" type="button" data-key="8">8</button>
+                  <button class="key-btn" type="button" data-key="9">9</button>
+                  <button class="key-btn" type="button" data-key=".">.</button>
+                  <button class="key-btn" type="button" data-key="0">0</button>
+                  <button class="key-btn" type="button" data-key="back" aria-label="Backspace">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+                      <path d="M18 9l-6 6M12 9l6 6" />
+                    </svg>
+                  </button>
+                </div>
+
+                <button class="btn-primary send-submit" type="button" id="sendSubmitBtn" disabled>
+                  Type an amount for Devon
+                </button>
+              </div>
+            </section>
+
+            <!-- Recent Transactions -->
+            <section class="panel panel-tx" aria-label="Recent transactions">
+              <div class="tx-head">
+                <h2 class="panel-title">Recent transactions</h2>
+                <div class="seg-group" id="txFilterSeg" role="tablist" aria-label="Filter transactions">
+                  <button class="seg-btn is-active" type="button" data-filter="all">All</button>
+                  <button class="seg-btn" type="button" data-filter="in">In</button>
+                  <button class="seg-btn" type="button" data-filter="out">Out</button>
+                </div>
+              </div>
+              <ul class="tx-list" id="txList"></ul>
+            </section>
+          </div>
+        </main>
+      </div>
+
+      <!-- Sent Confirmation Toast -->
+      <div class="toast" id="sentToast" role="status" aria-live="polite">
+        <span class="toast-badge" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+        </span>
+        <div>
+          <p class="toast-title" id="toastTitle">Sent to Devon Park</p>
+          <p class="toast-sub" id="toastSub">$120.00 · Arrives instantly</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TIMEFRAMES = {
+        '1y': {
+          delta: '32.47%',
+          avg: '$8,420',
+          labels: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'],
+          streaks: [1, 1, 0.9, 1, 1, 0.72],
+          points: [0.36, 0.34, 0.38, 0.42, 0.46, 0.41, 0.50, 0.54, 0.52, 0.49, 0.56, 0.58, 0.53, 0.47, 0.51, 0.60, 0.66, 0.69, 0.73, 0.70, 0.75, 0.78]
+        },
+        '6m': {
+          delta: '24.80%',
+          avg: '$8,960',
+          labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          streaks: [1, 1, 0.65, 1, 1, 1],
+          points: [0.42, 0.44, 0.50, 0.56, 0.54, 0.61, 0.65, 0.62, 0.68, 0.71, 0.66, 0.72, 0.76, 0.74, 0.70, 0.67, 0.69, 0.71, 0.68, 0.66, 0.70, 0.74]
+        },
+        '3m': {
+          delta: '14.12%',
+          avg: '$9,410',
+          labels: ['W1', 'W3', 'W5', 'W7', 'W9', 'W12'],
+          streaks: [0.85, 1, 1, 0.95, 1, 1],
+          points: [0.58, 0.55, 0.57, 0.61, 0.64, 0.60, 0.63, 0.67, 0.65, 0.69, 0.72, 0.71, 0.68, 0.73, 0.76, 0.74, 0.79, 0.81, 0.78, 0.80, 0.82, 0.84]
+        },
+        '1m': {
+          delta: '6.35%',
+          avg: '$9,880',
+          labels: ['D1', 'D6', 'D12', 'D18', 'D24', 'D30'],
+          streaks: [1, 1, 1, 0.8, 1, 1],
+          points: [0.70, 0.72, 0.71, 0.75, 0.74, 0.77, 0.76, 0.79, 0.81, 0.78, 0.80, 0.83, 0.82, 0.84, 0.86, 0.83, 0.85, 0.87, 0.86, 0.89, 0.88, 0.91]
+        }
+      };
+
+      const INVEST_DATA = {
+        month: [
+          { label: 'Jul', val: 240, max: 580 },
+          { label: 'Aug', val: 310, max: 580 },
+          { label: 'Sep', val: 420, max: 580 },
+          { label: 'Oct', val: 390, max: 580 },
+          { label: 'Nov', val: 560, max: 580, highlight: true },
+          { label: 'Dec', val: 470, max: 580 }
+        ],
+        year: [
+          { label: '2021', val: 1420, max: 3200 },
+          { label: '2022', val: 1880, max: 3200 },
+          { label: '2023', val: 2290, max: 3200 },
+          { label: '2024', val: 2640, max: 3200 },
+          { label: '2025', val: 3200, max: 3200, highlight: true },
+          { label: '2026', val: 2910, max: 3200 }
+        ]
+      };
+
+      const INITIAL_TX = [
+        { id: 't1', name: 'Devon Park', time: '19 Dec, 14:00', amount: 25, type: 'in', icon: 'person', initials: 'DP' },
+        { id: 't2', name: 'Northwind Cloud', time: '19 Dec, 09:12', amount: -5, type: 'out', icon: 'cloud' },
+        { id: 't3', name: 'Cinder Supply', time: '18 Dec, 18:40', amount: -55, type: 'out', icon: 'supply' },
+        { id: 't4', name: 'Marrow Coffee', time: '18 Dec, 08:05', amount: -4.6, type: 'out', icon: 'coffee' }
+      ];
+
+      const CARD_ORDER_BASE = ['ember', 'graphite', 'copper'];
+      const CARD_META = {
+        ember: { label: 'Ember', tail: '2140' },
+        graphite: { label: 'Graphite', tail: '9031' },
+        copper: { label: 'Copper', tail: '4820' }
+      };
+
+      const state = {
+        theme: 'dark',
+        tf: '1y',
+        points: TIMEFRAMES['1y'].points.slice(),
+        totalBalance: 10120.5,
+        cards: { ember: 1220, graphite: 2480, copper: 6420.5 },
+        cardOrder: CARD_ORDER_BASE.slice(),
+        sending: false,
+        recipient: 'Devon Park',
+        amountStr: '',
+        txFilter: 'all',
+        transactions: INITIAL_TX.slice(),
+        investMode: 'month',
+        investSorted: false,
+        toastOpen: false,
+        toastTitle: '',
+        toastSub: ''
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const htmlEl = document.documentElement;
+      const cardsPanel = $('cardsPanel');
+      const sentToast = $('sentToast');
+      let toastTimer = null;
+      let chartAnimId = null;
+
+      function fmtMoney(n) {
+        return '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function buildAreaPaths(pts) {
+        const w = 640;
+        const h = 132;
+        const topPad = 14;
+        const usable = h - topPad - 8;
+        const step = w / (pts.length - 1);
+        const coords = pts.map((v, i) => [i * step, h - v * usable]);
+
+        let line = `M ${coords[0][0].toFixed(1)} ${coords[0][1].toFixed(1)}`;
+        for (let i = 1; i < coords.length; i++) {
+          const prev = coords[i - 1];
+          const cur = coords[i];
+          const cx = ((prev[0] + cur[0]) / 2).toFixed(1);
+          line += ` C ${cx} ${prev[1].toFixed(1)}, ${cx} ${cur[1].toFixed(1)}, ${cur[0].toFixed(1)} ${cur[1].toFixed(1)}`;
+        }
+        const area = `${line} L ${w} ${h + 6} L 0 ${h + 6} Z`;
+        return { line, area };
+      }
+
+      function renderChart(pts) {
+        const { line, area } = buildAreaPaths(pts);
+        $('areaLine').setAttribute('d', line);
+        $('areaFill').setAttribute('d', area);
+      }
+
+      function renderTimeframeMeta(tfKey) {
+        const tf = TIMEFRAMES[tfKey];
+        $('totalDeltaText').textContent = tf.delta;
+        $('avgMonthly').textContent = tf.avg;
+
+        $('streakRow').innerHTML = tf.streaks
+          .map((s) => `<div class="streak-seg"><div class="streak-seg-fill" style="transform: scaleX(${s});"></div></div>`)
+          .join('');
+        $('axisLabels').innerHTML = tf.labels.map((l) => `<span>${l}</span>`).join('');
+
+        document.querySelectorAll('#timeframeSeg .seg-btn').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.tf === tfKey);
+        });
+      }
+
+      function animateChartTo(tfKey) {
+        const targetPts = TIMEFRAMES[tfKey].points;
+        const startPts = state.points.slice();
+        if (chartAnimId) cancelAnimationFrame(chartAnimId);
+        const t0 = performance.now();
+        const dur = 240;
+
+        function tick(now) {
+          const p = Math.min(1, (now - t0) / dur);
+          const e = 1 - Math.pow(1 - p, 3);
+          const interp = startPts.map((s, i) => s + (targetPts[i] - s) * e);
+          state.points = interp;
+          renderChart(interp);
+          if (p < 1) chartAnimId = requestAnimationFrame(tick);
+        }
+        chartAnimId = requestAnimationFrame(tick);
+      }
+
+      function renderBalances() {
+        $('totalBalance').textContent = fmtMoney(state.totalBalance);
+        $('balEmber').textContent = fmtMoney(state.cards.ember);
+        $('faceEmber').textContent = fmtMoney(state.cards.ember);
+        $('balGraphite').textContent = fmtMoney(state.cards.graphite);
+        $('faceGraphite').textContent = fmtMoney(state.cards.graphite);
+        $('balCopper').textContent = fmtMoney(state.cards.copper);
+        $('faceCopper').textContent = fmtMoney(state.cards.copper);
+
+        const activeCard = state.cardOrder[2];
+        const meta = CARD_META[activeCard];
+        $('sendSourceText').textContent = `${meta.label} ·· ${meta.tail} · ${fmtMoney(state.cards[activeCard])} available`;
+      }
+
+      function renderCardsOrder() {
+        state.cardOrder.forEach((id, idx) => {
+          const el = document.querySelector(`.metal-card[data-card="${id}"]`);
+          if (el) el.dataset.slot = String(idx);
+        });
+        renderBalances();
+      }
+
+      function selectFrontCard(cardId) {
+        if (state.cardOrder[2] === cardId) return;
+        const rest = state.cardOrder.filter((id) => id !== cardId);
+        state.cardOrder = [...rest, cardId];
+        renderCardsOrder();
+      }
+
+      function renderSendDrawer() {
+        cardsPanel.classList.toggle('is-sending', state.sending);
+        $('sendRecipient').textContent = state.recipient;
+        const firstName = state.recipient.split(' ')[0];
+        const amt = parseFloat(state.amountStr || '0');
+        $('sendAmountText').textContent = state.amountStr || '0';
+        const btn = $('sendSubmitBtn');
+        if (amt > 0) {
+          btn.disabled = false;
+          btn.textContent = `Send $${state.amountStr} to ${firstName}`;
+        } else {
+          btn.disabled = true;
+          btn.textContent = `Type an amount for ${firstName}`;
+        }
+        document.querySelectorAll('#contactRow .contact-btn').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.contact === state.recipient);
+        });
+      }
+
+      function iconSvg(kind) {
+        if (kind === 'cloud') {
+          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>';
+        }
+        if (kind === 'supply') {
+          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h18l-2-5H5l-2 5z"/><path d="M6 14v3h12v-3"/></svg>';
+        }
+        return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/></svg>';
+      }
+
+      function renderTransactions() {
+        const list = state.transactions
+          .filter((tx) => state.txFilter === 'all' || tx.type === state.txFilter)
+          .slice(0, 4);
+
+        $('txList').innerHTML = list.map((tx) => {
+          const isPerson = tx.icon === 'person';
+          const iconClass = isPerson ? 'is-person' : `is-${tx.icon}`;
+          const iconContent = isPerson ? tx.initials : iconSvg(tx.icon);
+          const sign = tx.amount >= 0 ? '+' : '-';
+          const cls = tx.amount >= 0 ? 'is-in' : 'is-out';
+          return `
+            <li class="tx-item">
+              <span class="tx-icon ${iconClass}" aria-hidden="true">${iconContent}</span>
+              <span class="tx-meta">
+                <span class="tx-name">${tx.name}</span>
+                <span class="tx-time">${tx.time}</span>
+              </span>
+              <span class="tx-amount ${cls}">${sign}${fmtMoney(tx.amount)}</span>
+            </li>
+          `;
+        }).join('');
+
+        document.querySelectorAll('#txFilterSeg .seg-btn').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.filter === state.txFilter);
+        });
+      }
+
+      function renderInvestments() {
+        const base = INVEST_DATA[state.investMode].slice();
+        const items = state.investSorted ? base.sort((a, b) => a.val - b.val) : base;
+        $('periodInvestLabel').textContent = state.investMode === 'month' ? 'Month' : 'Year';
+        $('investSub').textContent = state.investMode === 'month' ? 'Nov contribution · $560' : '2025 contribution · $3,200';
+
+        $('investBars').innerHTML = items.map((d) => {
+          const px = Math.round(Math.max(22, (d.val / d.max) * 102));
+          return `
+            <div class="bar-col ${d.highlight ? 'is-highlight' : ''}">
+              <div class="bar-track">
+                <span class="bar-val">$${d.val.toLocaleString('en-US')}</span>
+                <div class="bar-rect" style="height: ${px}px;"></div>
+              </div>
+              <span class="bar-label">${d.label}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderTheme() {
+        htmlEl.dataset.theme = state.theme;
+        const isDark = state.theme === 'dark';
+        $('iconMoon').style.display = isDark ? 'block' : 'none';
+        $('iconSun').style.display = isDark ? 'none' : 'block';
+        $('themeToggle').classList.toggle('is-theme-active', !isDark);
+      }
+
+      function renderToast() {
+        sentToast.classList.toggle('is-open', state.toastOpen);
+        if (state.toastTitle) $('toastTitle').textContent = state.toastTitle;
+        if (state.toastSub) $('toastSub').textContent = state.toastSub;
+      }
+
+      function showToast(title, sub) {
+        state.toastTitle = title;
+        state.toastSub = sub;
+        state.toastOpen = true;
+        renderToast();
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          state.toastOpen = false;
+          renderToast();
+        }, 2800);
+      }
+
+      function submitTransfer() {
+        const amt = parseFloat(state.amountStr || '0');
+        if (!(amt > 0)) return;
+        const activeCard = state.cardOrder[2];
+        if (amt > state.cards[activeCard]) return;
+
+        state.cards[activeCard] = Math.round((state.cards[activeCard] - amt) * 100) / 100;
+        state.totalBalance = Math.round((state.totalBalance - amt) * 100) / 100;
+        const initials = state.recipient.split(' ').map((s) => s[0]).join('');
+        state.transactions.unshift({
+          id: 'tx-' + Date.now(),
+          name: state.recipient,
+          time: 'Just now',
+          amount: -amt,
+          type: 'out',
+          icon: 'person',
+          initials
+        });
+        state.sending = false;
+        state.amountStr = '';
+        renderBalances();
+        renderTransactions();
+        renderSendDrawer();
+        showToast(`Sent to ${state.recipient}`, `${fmtMoney(amt)} · Arrives instantly`);
+      }
+
+      // Bind UI interactions
+      $('themeToggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        renderTheme();
+      });
+
+      document.querySelectorAll('#timeframeSeg .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tf = btn.dataset.tf;
+          if (state.tf === tf) return;
+          state.tf = tf;
+          renderTimeframeMeta(tf);
+          animateChartTo(tf);
+        });
+      });
+
+      document.querySelectorAll('.metal-card').forEach((card) => {
+        card.addEventListener('click', () => selectFrontCard(card.dataset.card));
+      });
+
+      $('transferBtn').addEventListener('click', () => {
+        state.sending = true;
+        renderSendDrawer();
+      });
+
+      $('closeSendBtn').addEventListener('click', () => {
+        state.sending = false;
+        renderSendDrawer();
+      });
+
+      $('requestBtn').addEventListener('click', () => {
+        showToast('Request link copied', 'Share with contacts to collect funds');
+      });
+
+      $('reserveBtn').addEventListener('click', () => {
+        showToast('Reserve account ready', 'Earning 4.60% APY on idle balance');
+      });
+
+      document.querySelectorAll('#contactRow .contact-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.recipient = btn.dataset.contact;
+          renderSendDrawer();
+        });
+      });
+
+      document.querySelectorAll('#keypad .key-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.key;
+          if (k === 'back') {
+            state.amountStr = state.amountStr.slice(0, -1);
+          } else if (k === '.') {
+            if (!state.amountStr.includes('.')) {
+              state.amountStr = state.amountStr ? state.amountStr + '.' : '0.';
+            }
+          } else if (state.amountStr.length < 6) {
+            state.amountStr = state.amountStr === '0' ? k : state.amountStr + k;
+          }
+          renderSendDrawer();
+        });
+      });
+
+      $('sendSubmitBtn').addEventListener('click', submitTransfer);
+
+      document.querySelectorAll('#txFilterSeg .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.txFilter = btn.dataset.filter;
+          renderTransactions();
+        });
+      });
+
+      $('sortInvestBtn').addEventListener('click', () => {
+        state.investSorted = !state.investSorted;
+        renderInvestments();
+      });
+
+      $('periodInvestBtn').addEventListener('click', () => {
+        state.investMode = state.investMode === 'month' ? 'year' : 'month';
+        renderInvestments();
+      });
+
+      document.querySelectorAll('.nav-btn[data-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn[data-nav]').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+        });
+      });
+
+      // Initial render
+      renderTheme();
+      renderTimeframeMeta(state.tf);
+      renderChart(state.points);
+      renderCardsOrder();
+      renderInvestments();
+      renderTransactions();
+      renderSendDrawer();
+
+      // Deterministic capture hook when ?capture=1
+      if (new URLSearchParams(window.location.search).get('capture') === '1') {
+        htmlEl.classList.add('is-capturing');
+
+        const easeOut = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+        const lerpArr = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+        const p1y = TIMEFRAMES['1y'].points;
+        const p6m = TIMEFRAMES['6m'].points;
+
+        window.__demoCapture = {
+          durationMs: 7500,
+          fps: 24,
+          seek(ms) {
+            const t = Math.max(0, Math.min(7500, ms));
+            const sendView = document.querySelector('.send-view');
+            const cardsView = document.querySelector('.cards-view');
+            const graphiteEl = document.querySelector('.metal-card[data-card="graphite"]');
+            const copperEl = document.querySelector('.metal-card[data-card="copper"]');
+            const emberEl = document.querySelector('.metal-card[data-card="ember"]');
+
+            // Clear inline overrides before applying phase state
+            sendView.style.opacity = '';
+            sendView.style.transform = '';
+            cardsView.style.opacity = '';
+            cardsView.style.transform = '';
+            graphiteEl.style.transform = '';
+            copperEl.style.transform = '';
+            emberEl.style.transform = '';
+            sentToast.style.opacity = '';
+            sentToast.style.transform = '';
+            document.querySelectorAll('#keypad .key-btn').forEach((k) => k.classList.remove('is-pressed'));
+
+            // Default baseline (0-1200ms): Dark hero cover frame
+            state.theme = 'dark';
+            state.tf = '1y';
+            state.totalBalance = 10120.5;
+            state.cards = { ember: 1220, graphite: 2480, copper: 6420.5 };
+            state.cardOrder = ['ember', 'graphite', 'copper'];
+            state.transactions = INITIAL_TX.slice();
+            state.sending = false;
+            state.recipient = 'Devon Park';
+            state.amountStr = '';
+            state.toastOpen = false;
+
+            let chartPts = p1y;
+
+            // Phase 2: 1200-2400ms morph timeframe to 6 month
+            if (t >= 1200 && t < 6700) {
+              state.tf = '6m';
+              const p = easeOut((t - 1200) / 650);
+              chartPts = lerpArr(p1y, p6m, p);
+            }
+
+            // Phase 3: 2400-3500ms swap Graphite card to front
+            if (t >= 2400 && t < 6700) {
+              const p = easeOut((t - 2400) / 500);
+              state.cardOrder = ['ember', 'copper', 'graphite'];
+              renderCardsOrder();
+              // Interpolate vertical shift for crisp frame-by-frame motion
+              if (p < 1) {
+                graphiteEl.style.transform = `translateY(${(-27 * (1 - p)).toFixed(1)}px) scale(${(0.96 + 0.04 * p).toFixed(3)})`;
+                copperEl.style.transform = `translateY(${(-27 * p).toFixed(1)}px) scale(${(1 - 0.04 * p).toFixed(3)})`;
+              }
+            }
+
+            // Phase 4: 3500-4900ms open Send money keypad, type $120, submit & show toast
+            if (t >= 3500 && t < 4550) {
+              state.sending = true;
+              const openP = easeOut((t - 3500) / 280);
+              if (openP < 1) {
+                sendView.style.opacity = String(openP.toFixed(3));
+                sendView.style.transform = `translateY(${(18 * (1 - openP)).toFixed(1)}px)`;
+                cardsView.style.opacity = String((1 - openP).toFixed(3));
+                cardsView.style.transform = `translateY(${(-14 * openP).toFixed(1)}px)`;
+              }
+              if (t >= 3820 && t < 4040) {
+                state.amountStr = '1';
+                document.querySelector('#keypad [data-key="1"]').classList.add('is-pressed');
+              } else if (t >= 4040 && t < 4240) {
+                state.amountStr = '12';
+                document.querySelector('#keypad [data-key="2"]').classList.add('is-pressed');
+              } else if (t >= 4240) {
+                state.amountStr = '120';
+                if (t < 4380) document.querySelector('#keypad [data-key="0"]').classList.add('is-pressed');
+              }
+            } else if (t >= 4550 && t < 6700) {
+              // Transfer submitted!
+              state.sending = false;
+              state.amountStr = '';
+              state.totalBalance = 10000.5;
+              state.cards.graphite = 2360;
+              state.transactions = [
+                { id: 't-new', name: 'Devon Park', time: 'Just now', amount: -120, type: 'out', icon: 'person', initials: 'DP' },
+                ...INITIAL_TX
+              ];
+              state.toastOpen = true;
+              state.toastTitle = 'Sent to Devon Park';
+              state.toastSub = '$120.00 · Arrives instantly';
+              const toastIn = easeOut((t - 4550) / 240);
+              sentToast.style.opacity = String(toastIn.toFixed(3));
+              sentToast.style.transform = `translate(-50%, ${(16 * (1 - toastIn)).toFixed(1)}px)`;
+            }
+
+            // Phase 5: 4900-6700ms Parchment Light mode
+            if (t >= 4900 && t < 6700) {
+              state.theme = 'light';
+            }
+
+            // Phase 6: 6700-7500ms Smooth return to dark cover state
+            if (t >= 6700) {
+              const p = easeOut((t - 6700) / 600);
+              state.theme = 'dark';
+              state.tf = '1y';
+              chartPts = lerpArr(p6m, p1y, p);
+              state.cardOrder = ['ember', 'graphite', 'copper'];
+              state.toastOpen = false;
+              sentToast.style.opacity = '0';
+            }
+
+            renderTheme();
+            renderTimeframeMeta(state.tf);
+            renderChart(chartPts);
+            renderCardsOrder();
+            renderTransactions();
+            renderSendDrawer();
+            renderToast();
+          }
+        };
+
+        window.__demoCapture.seek(0);
+      }
+    })();
+  </script>
+</body>
+</html>
