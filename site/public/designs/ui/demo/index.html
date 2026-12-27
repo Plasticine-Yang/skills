@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Primitives — Component Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.970 0.000 89.9);
+      --pd-color-surface: oklch(1.000 0.000 89.9);
+      --pd-color-surface-raised: oklch(0.985 0.000 89.9);
+      --pd-color-surface-recessed: oklch(0.952 0.000 89.9);
+      --pd-color-border: oklch(0.922 0.000 89.9);
+      --pd-color-border-strong: oklch(0.840 0.000 89.9);
+      --pd-color-ink: oklch(0.145 0.000 89.9);
+      --pd-color-ink-soft: oklch(0.205 0.000 89.9);
+      --pd-color-ink-muted: oklch(0.500 0.000 89.9);
+      --pd-color-mid-gray: oklch(0.556 0.000 89.9);
+      --pd-color-accent: oklch(0.145 0.000 89.9);
+      --pd-color-accent-ink: oklch(0.985 0.000 89.9);
+      --pd-color-danger: oklch(0.583 0.239 28.5);
+      --pd-color-danger-soft: oklch(0.962 0.022 25.0);
+      --pd-color-shadow-hair: oklch(0.205 0.000 89.9 / 0.045);
+      --pd-color-shadow-soft: oklch(0.000 0.000 0.0 / 0.07);
+      --pd-color-shadow-faint: oklch(0.000 0.000 0.0 / 0.05);
+
+      --pd-font-display: 'Geist', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-body: 'Geist', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+      --pd-radius-sm: 6px;
+      --pd-radius-md: 10px;
+      --pd-radius-lg: 18px;
+      --pd-radius-xl: 24px;
+
+      --pd-motion-fast: 120ms;
+      --pd-motion-base: 180ms;
+      --pd-motion-exit: 120ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      line-height: 1.43;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "ss01" on, "cv11" on;
+      overflow-x: hidden;
+    }
+
+    body.capture-mode *,
+    body.capture-mode *::before,
+    body.capture-mode *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--pd-color-ink);
+      outline-offset: 2px;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 204px minmax(0, 1fr);
+      width: 100%;
+      height: 100vh;
+      min-height: 720px;
+      max-height: 720px;
+      overflow: hidden;
+      background: var(--pd-color-bg);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--pd-color-surface-raised);
+      border-right: 1px solid var(--pd-color-border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 8px;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--pd-radius-sm);
+      background: var(--pd-color-ink);
+      color: var(--pd-color-accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-group {
+      margin-top: 14px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink-muted);
+      padding: 0 10px 6px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--pd-radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      text-align: left;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .nav-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-item:hover {
+      background: var(--pd-color-surface-recessed);
+      color: var(--pd-color-ink);
+    }
+
+    .nav-item.is-active {
+      background: var(--pd-color-surface);
+      color: var(--pd-color-ink);
+      box-shadow: 0 0 0 1px var(--pd-color-border), 0 1px 2px var(--pd-color-shadow-faint);
+    }
+
+    .nav-count {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-mid-gray);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sidebar-foot {
+      padding: 10px 10px 4px;
+      border-top: 1px solid var(--pd-color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .mono-chip {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: var(--pd-radius-sm);
+      background: var(--pd-color-surface-recessed);
+      color: var(--pd-color-ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Workspace */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+      padding: 14px 20px 16px;
+      gap: 12px;
+    }
+
+    .topbar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--pd-color-ink-muted);
+      white-space: nowrap;
+    }
+
+    .breadcrumb strong {
+      font-weight: 500;
+      color: var(--pd-color-ink);
+    }
+
+    .top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-shell {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: 248px;
+      height: 34px;
+      padding: 0 10px 0 12px;
+      border-radius: var(--pd-radius-lg);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .search-shell:focus-within {
+      border-color: var(--pd-color-ink);
+    }
+
+    .search-shell input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-size: 13px;
+      color: var(--pd-color-ink);
+      outline: none;
+    }
+
+    .search-shell input::placeholder {
+      color: var(--pd-color-ink-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--pd-radius-lg);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--pd-color-ink-soft);
+    }
+
+    .btn-secondary {
+      background: var(--pd-color-surface-recessed);
+      color: var(--pd-color-ink);
+    }
+
+    .btn-secondary:hover {
+      background: var(--pd-color-border);
+    }
+
+    .btn-outline {
+      background: var(--pd-color-surface);
+      color: var(--pd-color-ink);
+      border: 1px solid var(--pd-color-border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--pd-color-border-strong);
+    }
+
+    .btn-danger-outline {
+      background: var(--pd-color-surface);
+      color: var(--pd-color-danger);
+      border: 1px solid var(--pd-color-border);
+    }
+
+    .btn-danger-outline:hover {
+      border-color: var(--pd-color-danger);
+      background: var(--pd-color-danger-soft);
+    }
+
+    /* Segmented Tabs */
+    .tabs-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--pd-radius-lg);
+      background: var(--pd-color-surface-recessed);
+      align-self: flex-start;
+    }
+
+    .tab-btn {
+      padding: 6px 14px;
+      border-radius: var(--pd-radius-lg);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .tab-btn:hover {
+      color: var(--pd-color-ink);
+    }
+
+    .tab-btn.is-active {
+      background: var(--pd-color-ink);
+      color: var(--pd-color-accent-ink);
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(320px, 0.96fr);
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .card {
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-xl);
+      padding: 18px 20px;
+      box-shadow: 0 0 0 1px var(--pd-color-shadow-hair),
+                  0 1px 3px var(--pd-color-shadow-soft),
+                  0 1px 2px -1px var(--pd-color-shadow-faint);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .right-col {
+      display: grid;
+      grid-template-rows: minmax(0, 1.00fr) minmax(0, 1.00fr);
+      gap: 14px;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-ink);
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--pd-radius-lg);
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .badge-solid {
+      background: var(--pd-color-ink-soft);
+      color: var(--pd-color-accent-ink);
+    }
+
+    .badge-soft {
+      background: var(--pd-color-surface-recessed);
+      color: var(--pd-color-ink-soft);
+    }
+
+    .badge-outline {
+      background: transparent;
+      color: var(--pd-color-ink);
+      border: 1px solid var(--pd-color-border);
+    }
+
+    .badge-danger {
+      background: var(--pd-color-danger-soft);
+      color: var(--pd-color-danger);
+    }
+
+    /* Main Panel Views */
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      height: 100%;
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .stage-panel.is-switching {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .hero-block h1 {
+      font-family: var(--pd-font-display);
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.048em;
+      color: var(--pd-color-ink);
+      max-width: 14ch;
+    }
+
+    .hero-block p {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--pd-color-ink-muted);
+      max-width: 48ch;
+      line-height: 1.5;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 12px 0;
+      border-top: 1px solid var(--pd-color-border);
+      border-bottom: 1px solid var(--pd-color-border);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .stat-val {
+      margin-top: 4px;
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--pd-color-ink);
+    }
+
+    .stat-note {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .recessed-bay {
+      background: var(--pd-color-bg);
+      border-radius: var(--pd-radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bay-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .token-preview {
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      color: var(--pd-color-ink-soft);
+      background: var(--pd-color-surface);
+      padding: 8px 12px;
+      border-radius: var(--pd-radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Command List (Right Top) */
+    .cmd-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow-y: auto;
+      padding-right: 2px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: var(--pd-radius-md);
+      text-align: left;
+      flex-shrink: 0;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .cmd-row:hover {
+      background: var(--pd-color-surface-recessed);
+    }
+
+    .cmd-row.is-selected {
+      background: var(--pd-color-ink);
+      color: var(--pd-color-accent-ink);
+    }
+
+    .cmd-row.is-selected .cmd-meta {
+      color: var(--pd-color-border);
+    }
+
+    .cmd-name {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .cmd-meta {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .empty-state {
+      padding: 20px 12px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--pd-color-ink-muted);
+      background: var(--pd-color-bg);
+      border-radius: var(--pd-radius-md);
+    }
+
+    /* Validation Card (Right Bottom) */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--pd-radius-lg);
+      background: var(--pd-color-bg);
+      border: 1px solid transparent;
+      font-size: 13px;
+      color: var(--pd-color-ink);
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .text-input:focus {
+      background: var(--pd-color-surface);
+      border-color: var(--pd-color-ink);
+      outline: none;
+    }
+
+    .text-input.is-invalid {
+      background: var(--pd-color-surface);
+      border-color: var(--pd-color-danger);
+      color: var(--pd-color-ink);
+    }
+
+    .field-error {
+      font-size: 11.5px;
+      color: var(--pd-color-danger);
+      min-height: 16px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .field-error.is-hidden {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+
+    .field-ok {
+      font-size: 11.5px;
+      color: var(--pd-color-ink-muted);
+      min-height: 16px;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    /* Index table inside stage tab */
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .index-tile {
+      background: var(--pd-color-bg);
+      border-radius: var(--pd-radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .index-tile:hover {
+      background: var(--pd-color-surface-recessed);
+      transform: translateY(-1px);
+    }
+
+    .index-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .index-tile p {
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 20px;
+      background: var(--pd-color-ink);
+      color: var(--pd-color-accent-ink);
+      padding: 9px 15px;
+      border-radius: var(--pd-radius-lg);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px var(--pd-color-shadow-soft);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .toast.is-open {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div>
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.2" fill="currentColor"/>
+              <rect x="9" y="2.5" width="4.5" height="4.5" rx="1.2" fill="currentColor" fill-opacity="0.45"/>
+              <rect x="2.5" y="9" width="4.5" height="4.5" rx="1.2" fill="currentColor" fill-opacity="0.45"/>
+              <rect x="9" y="9" width="4.5" height="4.5" rx="1.2" fill="currentColor"/>
+            </svg>
+          </span>
+          <span>Primitives</span>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Workspace</div>
+          <nav class="nav-list" aria-label="Sections">
+            <button type="button" class="nav-item is-active" data-tab="overview">
+              <span class="nav-item-left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                Overview
+              </span>
+              <span class="nav-count">48</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="controls">
+              <span class="nav-item-left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="15" cy="12" r="1.5"/></svg>
+                Controls
+              </span>
+              <span class="nav-count">14</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="index">
+              <span class="nav-item-left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                Command Index
+              </span>
+              <span class="nav-count">9</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="validation">
+              <span class="nav-item-left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+                Validation
+              </span>
+              <span class="nav-count">1</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Foundations</div>
+          <div class="nav-list">
+            <button type="button" class="nav-item" data-pick-cmd="button">
+              <span class="nav-item-left">Pill Radius</span>
+              <span class="nav-count">18px</span>
+            </button>
+            <button type="button" class="nav-item" data-pick-cmd="card">
+              <span class="nav-item-left">Card Radius</span>
+              <span class="nav-count">24px</span>
+            </button>
+            <button type="button" class="nav-item" data-pick-cmd="input">
+              <span class="nav-item-left">Hairline</span>
+              <span class="nav-count">1px</span>
+            </button>
+            <button type="button" class="nav-item" data-pick-cmd="alert">
+              <span class="nav-item-left">Error Token</span>
+              <span class="nav-count">danger</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-foot">
+        <span>Release</span>
+        <span class="mono-chip">v2.4.0</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb" aria-label="Breadcrumb">
+          <span>Primitives</span>
+          <span aria-hidden="true">/</span>
+          <span>Workbench</span>
+          <span aria-hidden="true">/</span>
+          <strong id="crumbCurrent">Overview</strong>
+        </div>
+
+        <div class="top-actions">
+          <label class="search-shell" aria-label="Filter primitives">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="globalSearch" type="text" placeholder="Filter primitives..." autocomplete="off" />
+            <span class="mono-chip">⌘K</span>
+          </label>
+          <button type="button" class="btn btn-outline" id="resetBtn">Reset</button>
+          <button type="button" class="btn btn-primary" id="publishBtn">Publish</button>
+        </div>
+      </header>
+
+      <div class="tabs-bar" role="tablist" aria-label="Workbench views">
+        <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="controls">Controls</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="index">Command Index</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="validation">Validation</button>
+      </div>
+
+      <section class="grid">
+        <!-- Left Main Workbench Card -->
+        <article class="card">
+          <div class="stage-panel" id="stagePanel"></div>
+        </article>
+
+        <!-- Right Column -->
+        <div class="right-col">
+          <!-- Command Filter Card -->
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Command Registry</h2>
+                <p class="card-sub">Live filter synced with top search</p>
+              </div>
+              <span class="badge badge-soft" id="matchCount">9 items</span>
+            </div>
+            <div class="cmd-list" id="cmdList" role="listbox" aria-label="Primitive entries"></div>
+          </article>
+
+          <!-- Error Validation Card -->
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Form Validation</h2>
+                <p class="card-sub">Red reserved strictly for errors</p>
+              </div>
+              <span class="badge badge-danger" id="formBadge">1 error</span>
+            </div>
+
+            <form class="form-stack" id="alertForm" novalidate>
+              <div>
+                <div class="field">
+                  <label for="slugInput">
+                    <span>Namespace</span>
+                    <span class="mono-chip">required</span>
+                  </label>
+                  <input class="text-input" id="slugInput" type="text" value="design-system" autocomplete="off" />
+                </div>
+
+                <div class="field" style="margin-top: 8px;">
+                  <label for="emailInput">
+                    <span>Alert email</span>
+                    <span class="mono-chip">error state</span>
+                  </label>
+                  <input class="text-input is-invalid" id="emailInput" type="email" value="ops@invalid" autocomplete="off" aria-invalid="true" />
+                  <div class="field-error" id="emailError" role="alert">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+                    <span id="emailErrorText">Enter a valid production email address.</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="fixEmailBtn">Use valid email</button>
+                <button type="submit" class="btn btn-primary" id="verifyBtn">Validate</button>
+              </div>
+            </form>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    <span id="toastText">Snapshot published</span>
+  </div>
+
+  <script>
+    (() => {
+      const PRIMITIVES = [
+        { id: 'button', name: 'Button', group: 'Actions', radius: '18px', token: 'var(--pd-color-accent)', note: 'Dark ink inversion on paper surface.' },
+        { id: 'badge', name: 'Badge', group: 'Display', radius: '18px', token: 'var(--pd-color-ink-soft)', note: 'Solid, soft, and hairline capsule tags.' },
+        { id: 'card', name: 'Card', group: 'Layout', radius: '24px', token: 'var(--pd-radius-xl)', note: 'Hairline border with whisper 1px shadow.' },
+        { id: 'input', name: 'Input Field', group: 'Forms', radius: '18px', token: 'var(--pd-color-bg)', note: 'Recessed resting well with 1px focus ring.' },
+        { id: 'command', name: 'Command Search', group: 'Navigation', radius: '18px', token: 'var(--pd-font-mono)', note: 'Keyboard-ready live filtering trigger.' },
+        { id: 'tabs', name: 'Segmented Tabs', group: 'Navigation', radius: '18px', token: 'var(--pd-motion-base)', note: 'High-contrast active pill indicator.' },
+        { id: 'breadcrumb', name: 'Breadcrumb', group: 'Navigation', radius: '6px', token: 'var(--pd-color-mid-gray)', note: 'Pure typographic hierarchy without chrome.' },
+        { id: 'alert', name: 'Destructive Alert', group: 'Feedback', radius: '10px', token: 'var(--pd-color-danger)', note: 'Sole chromatic hue for error contexts.' },
+        { id: 'toast', name: 'Status Toast', group: 'Feedback', radius: '18px', token: 'var(--pd-color-accent-ink)', note: 'Ephemeral bottom-right confirmation pill.' }
+      ];
+
+      const TAB_LABELS = {
+        overview: 'Overview',
+        controls: 'Controls',
+        index: 'Command Index',
+        validation: 'Validation'
+      };
+
+      const state = {
+        tab: 'overview',
+        query: '',
+        selectedId: 'button',
+        email: 'ops@invalid',
+        emailError: 'Enter a valid production email address.',
+        clicks: 0
+      };
+
+      const els = {
+        stage: document.getElementById('stagePanel'),
+        cmdList: document.getElementById('cmdList'),
+        matchCount: document.getElementById('matchCount'),
+        search: document.getElementById('globalSearch'),
+        crumb: document.getElementById('crumbCurrent'),
+        emailInput: document.getElementById('emailInput'),
+        slugInput: document.getElementById('slugInput'),
+        emailError: document.getElementById('emailError'),
+        emailErrorText: document.getElementById('emailErrorText'),
+        formBadge: document.getElementById('formBadge'),
+        fixBtn: document.getElementById('fixEmailBtn'),
+        toast: document.getElementById('toast'),
+        toastText: document.getElementById('toastText')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toastText.textContent = msg;
+        els.toast.classList.add('is-open');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('is-open'), 2200);
+      }
+
+      function filteredItems() {
+        const q = state.query.trim().toLowerCase();
+        if (!q) return PRIMITIVES;
+        return PRIMITIVES.filter(item =>
+          item.name.toLowerCase().includes(q) ||
+          item.group.toLowerCase().includes(q) ||
+          item.token.toLowerCase().includes(q)
+        );
+      }
+
+      function renderCmdList() {
+        const all = filteredItems();
+        const items = state.query.trim() ? all : all.slice(0, 4);
+        els.matchCount.textContent = `${all.length} item${all.length === 1 ? '' : 's'}`;
+        if (!all.length) {
+          els.cmdList.innerHTML = `<div class="empty-state">No primitives match "${state.query}".</div>`;
+          return;
+        }
+        els.cmdList.innerHTML = items.map(item => `
+          <button type="button" class="cmd-row ${item.id === state.selectedId ? 'is-selected' : ''}" data-cmd-id="${item.id}" role="option" aria-selected="${item.id === state.selectedId}">
+            <div>
+              <div class="cmd-name">${item.name}</div>
+              <div class="cmd-meta">${item.group} · ${item.radius}</div>
+            </div>
+            <span class="cmd-meta">${item.id === 'alert' ? 'error' : 'ready'}</span>
+          </button>
+        `).join('');
+        els.cmdList.querySelectorAll('[data-cmd-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedId = btn.dataset.cmdId;
+            renderCmdList();
+            renderStage();
+          });
+        });
+      }
+
+      function renderStage() {
+        const active = PRIMITIVES.find(p => p.id === state.selectedId) || PRIMITIVES[0];
+        els.crumb.textContent = TAB_LABELS[state.tab];
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const on = btn.dataset.tab === state.tab;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-selected', String(on));
+        });
+        document.querySelectorAll('.sidebar .nav-item[data-tab]').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.tab === state.tab);
+        });
+
+        if (state.tab === 'overview') {
+          els.stage.innerHTML = `
+            <div class="hero-block">
+              <h1>Primitives built for quiet speed.</h1>
+              <p>Achromatic pill geometry, crisp 1px hairline frames, and Geist tracking — reserving chromatic red strictly for broken validation states.</p>
+            </div>
+
+            <div class="stat-row">
+              <div>
+                <div class="stat-label">Primitives</div>
+                <div class="stat-val">48</div>
+                <div class="stat-note">Zero external CSS</div>
+              </div>
+              <div>
+                <div class="stat-label">AA Contrast</div>
+                <div class="stat-val">19.8:1</div>
+                <div class="stat-note">Ink on Paper surface</div>
+              </div>
+              <div>
+                <div class="stat-label">Color Hues</div>
+                <div class="stat-val">01</div>
+                <div class="stat-note">Error red only</div>
+              </div>
+            </div>
+
+            <div class="recessed-bay">
+              <div class="bay-row">
+                <div>
+                  <div class="card-title">Live Specimen · ${active.name}</div>
+                  <div class="card-sub">${active.note}</div>
+                </div>
+                <div class="badge-group">
+                  <span class="badge badge-solid">Solid</span>
+                  <span class="badge badge-soft">Soft</span>
+                  <span class="badge badge-outline">Outline</span>
+                </div>
+              </div>
+              <div class="bay-row">
+                <div class="btn-group">
+                  <button type="button" class="btn btn-primary" data-specimen="Primary">Primary action</button>
+                  <button type="button" class="btn btn-secondary" data-specimen="Secondary">Secondary</button>
+                  <button type="button" class="btn btn-outline" data-specimen="Outline">Outline</button>
+                  <button type="button" class="btn btn-danger-outline" data-specimen="Revoke">Revoke key</button>
+                </div>
+              </div>
+              <div class="token-preview">
+                <span>${active.token}</span>
+                <span class="mono-chip">radius ${active.radius}</span>
+              </div>
+            </div>
+          `;
+        } else if (state.tab === 'controls') {
+          els.stage.innerHTML = `
+            <div class="card-head" style="margin-bottom:0">
+              <div>
+                <h2 class="card-title" style="font-size:22px;letter-spacing:-0.03em">Buttons & Capsule Matrix</h2>
+                <p class="card-sub">Every interactive control shares 18px pill geometry and 120ms tonal inversion.</p>
+              </div>
+              <span class="badge badge-solid">${state.clicks} clicks</span>
+            </div>
+
+            <div class="recessed-bay">
+              <div class="card-sub" style="font-weight:500;color:var(--pd-color-ink)">Primary / Tonal / Hairline</div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-primary" data-specimen="Create token">Create token</button>
+                <button type="button" class="btn btn-secondary" data-specimen="Duplicate">Duplicate</button>
+                <button type="button" class="btn btn-outline" data-specimen="Copy JSON">Copy JSON</button>
+                <button type="button" class="btn btn-danger-outline" data-specimen="Delete">Delete</button>
+              </div>
+            </div>
+
+            <div class="recessed-bay">
+              <div class="card-sub" style="font-weight:500;color:var(--pd-color-ink)">Badge Taxonomy</div>
+              <div class="badge-group">
+                <span class="badge badge-solid">Production</span>
+                <span class="badge badge-soft">Achromatic</span>
+                <span class="badge badge-outline">Draft v2</span>
+                <span class="badge badge-danger">Validation failed</span>
+              </div>
+            </div>
+
+            <div class="token-preview">
+              <span>transition: background-color 120ms cubic-bezier(0.22, 1, 0.36, 1)</span>
+              <span class="mono-chip">18px</span>
+            </div>
+          `;
+        } else if (state.tab === 'index') {
+          const items = filteredItems().slice(0, 6);
+          els.stage.innerHTML = `
+            <div class="card-head" style="margin-bottom:0">
+              <div>
+                <h2 class="card-title" style="font-size:22px;letter-spacing:-0.03em">Command Index</h2>
+                <p class="card-sub">${state.query ? `Showing results for "${state.query}"` : 'Select a primitive to inspect its semantic token.'}</p>
+              </div>
+              <span class="mono-chip">${items.length} shown</span>
+            </div>
+            <div class="index-grid">
+              ${items.map(item => `
+                <button type="button" class="index-tile" data-pick-tile="${item.id}">
+                  <div class="index-tile-top">
+                    <span>${item.name}</span>
+                    <span class="mono-chip">${item.radius}</span>
+                  </div>
+                  <p>${item.note}</p>
+                </button>
+              `).join('') || `<div class="empty-state" style="grid-column:span 2">No matches found. Clear the filter to view all entries.</div>`}
+            </div>
+          `;
+          els.stage.querySelectorAll('[data-pick-tile]').forEach(tile => {
+            tile.addEventListener('click', () => {
+              state.selectedId = tile.dataset.pickTile;
+              renderCmdList();
+              showToast(`Selected ${tile.dataset.pickTile}`);
+            });
+          });
+        } else {
+          const invalid = Boolean(state.emailError);
+          els.stage.innerHTML = `
+            <div class="card-head" style="margin-bottom:0">
+              <div>
+                <h2 class="card-title" style="font-size:22px;letter-spacing:-0.03em">Error State Policy</h2>
+                <p class="card-sub">Semantic danger token appears strictly on invalid inputs and destructive confirmations.</p>
+              </div>
+              <span class="badge ${invalid ? 'badge-danger' : 'badge-solid'}">${invalid ? 'Error active' : 'All valid'}</span>
+            </div>
+            <div class="recessed-bay">
+              <div class="bay-row">
+                <div>
+                  <div class="card-title">Alert email check</div>
+                  <div class="card-sub">${invalid ? state.emailError : 'Destination address verified and ready.'}</div>
+                </div>
+                <span class="mono-chip">${state.email || 'empty'}</span>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-primary" id="stageFixBtn">Apply valid address</button>
+                <button type="button" class="btn btn-danger-outline" id="stageBreakBtn">Trigger error state</button>
+              </div>
+            </div>
+            <div class="token-preview">
+              <span>--pd-color-danger: oklch(0.583 0.239 28.5)</span>
+              <span class="mono-chip">sole hue</span>
+            </div>
+          `;
+          document.getElementById('stageFixBtn')?.addEventListener('click', () => applyEmail('team@primitives.dev'));
+          document.getElementById('stageBreakBtn')?.addEventListener('click', () => applyEmail('ops@invalid'));
+        }
+
+        els.stage.querySelectorAll('[data-specimen]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.clicks += 1;
+            showToast(`Triggered ${btn.dataset.specimen}`);
+            if (state.tab === 'controls') renderStage();
+          });
+        });
+      }
+
+      function validateEmail(val) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val.trim());
+      }
+
+      function applyEmail(val) {
+        state.email = val;
+        els.emailInput.value = val;
+        if (validateEmail(val)) {
+          state.emailError = '';
+          els.emailInput.classList.remove('is-invalid');
+          els.emailInput.setAttribute('aria-invalid', 'false');
+          els.emailError.classList.add('is-hidden');
+          els.formBadge.className = 'badge badge-solid';
+          els.formBadge.textContent = 'Valid';
+        } else {
+          state.emailError = 'Enter a valid production email address.';
+          els.emailInput.classList.add('is-invalid');
+          els.emailInput.setAttribute('aria-invalid', 'true');
+          els.emailErrorText.textContent = state.emailError;
+          els.emailError.classList.remove('is-hidden');
+          els.formBadge.className = 'badge badge-danger';
+          els.formBadge.textContent = '1 error';
+        }
+        if (state.tab === 'validation') renderStage();
+      }
+
+      function setTab(tab) {
+        if (state.tab === tab) return;
+        state.tab = tab;
+        renderStage();
+      }
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => setTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('[data-pick-cmd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedId = btn.dataset.pickCmd;
+          renderCmdList();
+          renderStage();
+        });
+      });
+
+      els.search.addEventListener('input', (e) => {
+        state.query = e.target.value;
+        renderCmdList();
+        if (state.tab === 'index') renderStage();
+      });
+
+      els.emailInput.addEventListener('input', (e) => applyEmail(e.target.value));
+      els.fixBtn.addEventListener('click', () => {
+        applyEmail('team@primitives.dev');
+        showToast('Email updated to valid format');
+      });
+      document.getElementById('alertForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        applyEmail(els.emailInput.value);
+        showToast(state.emailError ? 'Fix highlighted error field' : 'Validation passed');
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state.query = '';
+        els.search.value = '';
+        state.selectedId = 'button';
+        state.tab = 'overview';
+        applyEmail('ops@invalid');
+        renderCmdList();
+        renderStage();
+        showToast('Workbench reset');
+      });
+
+      document.getElementById('publishBtn').addEventListener('click', () => {
+        showToast('Design tokens snapshot ready');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          els.search.focus();
+        }
+      });
+
+      // Deterministic capture hook
+      const isCapture = new URLSearchParams(location.search).get('capture') === '1';
+      function seek(ms) {
+        const t = ((ms % 7000) + 7000) % 7000;
+        els.toast.classList.remove('is-open');
+        if (t < 1500) {
+          state.tab = 'overview';
+          state.query = '';
+          state.selectedId = 'button';
+          els.search.value = '';
+          applyEmail('ops@invalid');
+        } else if (t < 3300) {
+          state.tab = 'index';
+          state.query = t < 2300 ? 'bu' : 'ba';
+          state.selectedId = t < 2300 ? 'button' : 'badge';
+          els.search.value = state.query;
+          applyEmail('ops@invalid');
+        } else if (t < 5200) {
+          state.tab = 'validation';
+          state.query = '';
+          els.search.value = '';
+          applyEmail(t < 4300 ? 'team@primitives.dev' : 'ops@invalid');
+          if (t >= 3700 && t < 4200) {
+            els.toastText.textContent = 'Validation passed';
+            els.toast.classList.add('is-open');
+          }
+        } else {
+          state.tab = 'overview';
+          state.query = '';
+          state.selectedId = 'card';
+          els.search.value = '';
+          applyEmail('ops@invalid');
+        }
+        renderCmdList();
+        renderStage();
+      }
+
+      window.__demoCapture = { durationMs: 7000, fps: 24, seek };
+
+      if (isCapture) {
+        document.body.classList.add('capture-mode');
+        seek(0);
+      } else {
+        renderCmdList();
+        renderStage();
+      }
+    })();
+  </script>
+</body>
+</html>

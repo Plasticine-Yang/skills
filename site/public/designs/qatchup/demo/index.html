@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notelet — Quiet Check-ins</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.985 0.000 89.9);
+      --pd-color-surface: oklch(1.000 0.000 89.9);
+      --pd-color-surface-raised: oklch(0.967 0.001 286.4);
+      --pd-color-surface-recessed: oklch(0.947 0.004 286.3);
+      --pd-color-border: oklch(0.920 0.004 286.3);
+      --pd-color-border-strong: oklch(0.521 0.000 89.9);
+      --pd-color-fog: oklch(0.683 0.000 89.9);
+      --pd-color-ash: oklch(0.764 0.000 89.9);
+      --pd-color-mist: oklch(0.845 0.000 89.9);
+      --pd-color-ink: oklch(0.134 0.000 89.9);
+      --pd-color-ink-soft: oklch(0.252 0.000 89.9);
+      --pd-color-ink-muted: oklch(0.464 0.000 89.9);
+      --pd-color-accent: oklch(0.281 0.000 89.9);
+      --pd-color-accent-ink: oklch(0.985 0.000 89.9);
+      --pd-color-ring: oklch(0.180 0.005 286.0 / 0.055);
+      --pd-color-shadow-a: oklch(0.000 0.000 0.0 / 0.035);
+      --pd-color-shadow-b: oklch(0.280 0.010 265.0 / 0.055);
+      --pd-color-shadow-deep: oklch(0.260 0.010 265.0 / 0.08);
+      --pd-color-grid: oklch(0.920 0.004 286.3 / 0.55);
+
+      --pd-font-display: 'Inter', 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-body: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-script: 'Caveat', 'Kalam', 'Patrick Hand', cursive;
+
+      --pd-radius-sm: 12px;
+      --pd-radius-md: 16px;
+      --pd-radius-lg: 32px;
+      --pd-radius-full: 999px;
+
+      --pd-motion-fast: 150ms;
+      --pd-motion-base: 240ms;
+      --pd-motion-exit: 140ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--pd-color-bg);
+      background-image:
+        linear-gradient(to right, var(--pd-color-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--pd-color-grid) 1px, transparent 1px);
+      background-size: 44px 44px;
+      color: var(--pd-color-ink-soft);
+      font-family: var(--pd-font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "ss01" on, "cv11" on;
+      overflow-x: hidden;
+    }
+
+    body.capture-mode *,
+    body.capture-mode *::before,
+    body.capture-mode *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--pd-color-ink);
+      outline-offset: 2px;
+    }
+
+    .page {
+      max-width: 1120px;
+      min-height: 720px;
+      height: 100vh;
+      max-height: 760px;
+      margin: 0 auto;
+      padding: 0 36px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Top Nav */
+    .topbar {
+      height: 64px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .wordmark-sm {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--pd-color-ink);
+    }
+
+    .center-glyph {
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      color: var(--pd-color-ink);
+      line-height: 1;
+    }
+
+    .nav-right {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 18px;
+    }
+
+    .text-link {
+      font-size: 14px;
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .text-link:hover {
+      color: var(--pd-color-ink);
+    }
+
+    .pill-dark {
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 20px;
+      border-radius: var(--pd-radius-full);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .pill-dark:hover {
+      background: var(--pd-color-ink);
+    }
+
+    .pill-dark:active {
+      transform: translateY(1px);
+    }
+
+    .pill-light {
+      background: var(--pd-color-surface-raised);
+      color: var(--pd-color-accent);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--pd-radius-full);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .pill-light:hover {
+      background: var(--pd-color-surface-recessed);
+    }
+
+    .pill-light.is-selected {
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 12px 0 18px;
+    }
+
+    .hero h1 {
+      font-family: var(--pd-font-display);
+      font-size: 48px;
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: -0.032em;
+      color: var(--pd-color-ink);
+    }
+
+    .hero p {
+      margin-top: 10px;
+      font-size: 16px;
+      color: var(--pd-color-ink-muted);
+      letter-spacing: -0.01em;
+    }
+
+    /* Main Split Composition */
+    .desk {
+      display: grid;
+      grid-template-columns: 348px minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+      flex: 1;
+      max-height: 416px;
+    }
+
+    .float-card {
+      background: var(--pd-color-surface);
+      border-radius: var(--pd-radius-lg);
+      box-shadow:
+        0 0 0 1px var(--pd-color-ring),
+        0 2px 3px var(--pd-color-shadow-a),
+        0 10px 26px var(--pd-color-shadow-b),
+        0 1px 1px var(--pd-color-shadow-a);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .letter-card {
+      padding: 28px 34px 24px;
+      justify-content: space-between;
+      box-shadow:
+        0 0 0 1px var(--pd-color-ring),
+        0 2px 4px var(--pd-color-shadow-a),
+        0 22px 54px -18px var(--pd-color-shadow-deep),
+        0 1px 1px var(--pd-color-shadow-a);
+    }
+
+    .list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 8px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .friend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .friend-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: var(--pd-radius-md);
+      text-align: left;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .friend-row:hover {
+      background: var(--pd-color-surface-raised);
+    }
+
+    .friend-row.is-active {
+      background: var(--pd-color-surface-raised);
+      box-shadow: inset 0 0 0 1px var(--pd-color-border);
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface-recessed);
+      color: var(--pd-color-ink);
+      font-size: 13px;
+      font-weight: 500;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .friend-row.is-active .avatar {
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+    }
+
+    .friend-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .friend-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .friend-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      letter-spacing: -0.015em;
+    }
+
+    .friend-time {
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+      white-space: nowrap;
+    }
+
+    .friend-snippet {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--pd-color-ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Right Letter View */
+    .letter-body-wrap {
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .letter-body-wrap.is-swapping {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .letter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--pd-color-border);
+    }
+
+    .sender {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sender-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      letter-spacing: -0.015em;
+    }
+
+    .sender-sub {
+      font-size: 13px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .stamp-pill {
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+      background: var(--pd-color-surface-raised);
+      padding: 5px 12px;
+      border-radius: var(--pd-radius-full);
+    }
+
+    .letter-text {
+      margin-top: 22px;
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.58;
+      letter-spacing: -0.012em;
+      color: var(--pd-color-ink-soft);
+      max-width: 50ch;
+    }
+
+    /* Single Handwritten Signature Accent */
+    .signature {
+      margin-top: 20px;
+      font-family: var(--pd-font-script);
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--pd-color-border-strong);
+      letter-spacing: -0.01em;
+    }
+
+    .reply-zone {
+      padding-top: 18px;
+      border-top: 1px solid var(--pd-color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .reply-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reply-status {
+      font-size: 13px;
+      color: var(--pd-color-ink-muted);
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    /* Footer line */
+    .footer-whisper {
+      padding-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .whisper-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="wordmark-sm">NL</div>
+      <div class="center-glyph" aria-label="Notelet">N.</div>
+      <nav class="nav-right" aria-label="Utility navigation">
+        <button type="button" class="text-link" id="archiveBtn">Archive</button>
+        <button type="button" class="pill-dark" id="composeBtn">Send a note</button>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Small letters from close friends.</h1>
+      <p>No feeds, no counters — just quiet paper check-ins kept between people you know.</p>
+    </section>
+
+    <main class="desk">
+      <!-- Left Check-in Stack -->
+      <aside class="float-card" aria-label="Recent check-ins">
+        <div class="list-head">
+          <span>This week</span>
+          <span id="unreadMeta">4 notes</span>
+        </div>
+        <div class="friend-list" id="friendList" role="listbox" aria-label="Friends"></div>
+      </aside>
+
+      <!-- Right Floating Letter Card -->
+      <article class="float-card letter-card" aria-live="polite">
+        <div class="letter-body-wrap" id="letterWrap">
+          <div class="letter-head">
+            <div class="sender">
+              <div class="avatar" id="senderAvatar">ML</div>
+              <div>
+                <div class="sender-name" id="senderName">Maya Lin</div>
+                <div class="sender-sub" id="senderPlace">Kyoto · Rainy evening</div>
+              </div>
+            </div>
+            <span class="stamp-pill" id="senderTime">2 hours ago</span>
+          </div>
+
+          <p class="letter-text" id="letterBody"></p>
+          <div class="signature" id="letterSig"></div>
+        </div>
+
+        <div class="reply-zone">
+          <div class="reply-pills" id="replyPills" role="group" aria-label="Quick replies">
+            <button type="button" class="pill-light" data-reply="Coffee soon">Coffee soon</button>
+            <button type="button" class="pill-light" data-reply="Thinking of you">Thinking of you</button>
+            <button type="button" class="pill-light" data-reply="Call Sunday">Call Sunday</button>
+          </div>
+          <button type="button" class="pill-dark" id="sendReplyBtn">Send reply</button>
+        </div>
+      </article>
+    </main>
+
+    <footer class="footer-whisper">
+      <div class="whisper-dots">
+        <svg width="20" height="10" viewBox="0 0 20 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M1 8c3-6 7-6 9-1s6 4 9-5"/></svg>
+        <span id="statusLine">Quiet circle · Delivered once each evening at 19:00</span>
+      </div>
+      <span>Paper Edition · Monochrome</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const NOTES = [
+        {
+          id: 'maya',
+          initials: 'ML',
+          name: 'Maya Lin',
+          place: 'Kyoto · Rainy evening',
+          time: '2h ago',
+          snippet: 'Found the quiet bookshop near the river.',
+          body: 'Finally walked past the cedar bookshop you mentioned last winter. Bought two essays on slow architecture and drank roasted barley tea while the rain tapped on the skylight. Let us save a slow Sunday morning soon.',
+          sig: 'with tea & rain, maya'
+        },
+        {
+          id: 'theo',
+          initials: 'TP',
+          name: 'Theo Park',
+          place: 'Portland · Crisp morning',
+          time: '6h ago',
+          snippet: 'Baked sourdough that actually rose cleanly.',
+          body: 'Three months of stubborn flatbreads finally paid off — the crust crackled right out of the oven. Wrapped half a loaf for the neighbors and kept the warm heel with salted butter. Tell me how your studio week went.',
+          sig: 'warmly from the kitchen, theo'
+        },
+        {
+          id: 'clara',
+          initials: 'CS',
+          name: 'Clara Sato',
+          place: 'Lisbon · Late sun',
+          time: 'Yesterday',
+          snippet: 'Left my phone on the shelf all Saturday.',
+          body: 'Took the tram up before noon with only a folded map and a paper notebook. Sketched two tiled doorways, missed the bus back, and walked home smiling. Turns out silence has a very gentle rhythm.',
+          sig: 'drawn in pencil, clara'
+        },
+        {
+          id: 'owen',
+          initials: 'OH',
+          name: 'Owen Hale',
+          place: 'Chicago · Windy dusk',
+          time: '2d ago',
+          snippet: 'Finished repairing the old walnut lamp.',
+          body: 'Found a braided linen cord that matched the brass socket almost perfectly. The reading corner feels calm again now that the light pools softly across the oak desk. Hope you are getting real rest lately.',
+          sig: 'good night from the desk, owen'
+        }
+      ];
+
+      const state = {
+        activeId: 'maya',
+        selectedReply: '',
+        sentMap: {}
+      };
+
+      const els = {
+        list: document.getElementById('friendList'),
+        avatar: document.getElementById('senderAvatar'),
+        name: document.getElementById('senderName'),
+        place: document.getElementById('senderPlace'),
+        time: document.getElementById('senderTime'),
+        body: document.getElementById('letterBody'),
+        sig: document.getElementById('letterSig'),
+        sendBtn: document.getElementById('sendReplyBtn'),
+        status: document.getElementById('statusLine')
+      };
+
+      function renderList() {
+        els.list.innerHTML = NOTES.map(n => `
+          <button type="button" class="friend-row ${n.id === state.activeId ? 'is-active' : ''}" data-note="${n.id}" role="option" aria-selected="${n.id === state.activeId}">
+            <span class="avatar">${n.initials}</span>
+            <span class="friend-meta">
+              <span class="friend-top">
+                <span class="friend-name">${n.name}</span>
+                <span class="friend-time">${state.sentMap[n.id] ? 'Replied' : n.time}</span>
+              </span>
+              <span class="friend-snippet">${n.snippet}</span>
+            </span>
+          </button>
+        `).join('');
+
+        els.list.querySelectorAll('[data-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeId = btn.dataset.note;
+            state.selectedReply = state.sentMap[state.activeId] || '';
+            renderList();
+            renderLetter();
+          });
+        });
+      }
+
+      function renderLetter() {
+        const note = NOTES.find(n => n.id === state.activeId) || NOTES[0];
+        els.avatar.textContent = note.initials;
+        els.name.textContent = note.name;
+        els.place.textContent = note.place;
+        els.time.textContent = note.time;
+        els.body.textContent = note.body;
+        els.sig.textContent = note.sig;
+
+        const sent = state.sentMap[note.id];
+        document.querySelectorAll('#replyPills [data-reply]').forEach(btn => {
+          btn.classList.toggle('is-selected', btn.dataset.reply === state.selectedReply);
+        });
+
+        if (sent) {
+          els.sendBtn.textContent = 'Sent quietly';
+          els.status.textContent = `Replied "${sent}" to ${note.name}`;
+        } else {
+          els.sendBtn.textContent = 'Send reply';
+          els.status.textContent = 'Quiet circle · Delivered once each evening at 19:00';
+        }
+      }
+
+      document.querySelectorAll('#replyPills [data-reply]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedReply = btn.dataset.reply;
+          delete state.sentMap[state.activeId];
+          renderLetter();
+          renderList();
+        });
+      });
+
+      els.sendBtn.addEventListener('click', () => {
+        const reply = state.selectedReply || 'Coffee soon';
+        state.selectedReply = reply;
+        state.sentMap[state.activeId] = reply;
+        renderList();
+        renderLetter();
+      });
+
+      document.getElementById('composeBtn').addEventListener('click', () => {
+        els.status.textContent = 'Evening draft box opens at 19:00 — pick a friend to whisper back.';
+      });
+
+      document.getElementById('archiveBtn').addEventListener('click', () => {
+        els.status.textContent = 'Archive · 18 kept letters from the past season';
+      });
+
+      const isCapture = new URLSearchParams(location.search).get('capture') === '1';
+      function seek(ms) {
+        const t = ((ms % 7000) + 7000) % 7000;
+        if (t < 1600) {
+          state.activeId = 'maya';
+          state.selectedReply = '';
+          state.sentMap = {};
+        } else if (t < 3300) {
+          state.activeId = 'theo';
+          state.selectedReply = '';
+          state.sentMap = {};
+        } else if (t < 5200) {
+          state.activeId = 'theo';
+          state.selectedReply = 'Coffee soon';
+          state.sentMap = t >= 4100 ? { theo: 'Coffee soon' } : {};
+        } else {
+          state.activeId = 'maya';
+          state.selectedReply = '';
+          state.sentMap = {};
+        }
+        renderList();
+        renderLetter();
+      }
+
+      window.__demoCapture = { durationMs: 7000, fps: 24, seek };
+
+      if (isCapture) {
+        document.body.classList.add('capture-mode');
+        seek(0);
+      } else {
+        renderList();
+        renderLetter();
+      }
+    })();
+  </script>
+</body>
+</html>
