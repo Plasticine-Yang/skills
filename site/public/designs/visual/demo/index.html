@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monograph No. 14 — Print Systems for Quiet Software</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Semantic tokens mirrored strictly from site/public/designs/visual/DESIGN.md */
+      --pd-color-bg: oklch(0.973 0.003 106.4);
+      --pd-color-surface: oklch(1.000 0.000 89.9);
+      --pd-color-surface-raised: oklch(1.000 0.000 89.9);
+      --pd-color-surface-recessed: oklch(0.925 0.019 103.4);
+      --pd-color-border: oklch(0.855 0.011 106.6);
+      --pd-color-border-strong: oklch(0.455 0.021 110.8);
+      --pd-color-ink: oklch(0.000 0.000 0.0);
+      --pd-color-ink-muted: oklch(0.438 0.019 111.1);
+      --pd-color-accent: oklch(0.291 0.011 107.0);
+      --pd-color-accent-ink: oklch(1.000 0.000 89.9);
+      --pd-color-highlight: oklch(0.953 0.174 106.5);
+      --pd-color-sage: oklch(0.674 0.026 109.7);
+      --pd-color-moss: oklch(0.736 0.021 110.0);
+      --pd-color-khaki: oklch(0.716 0.068 104.1);
+
+      --pd-font-display: 'Instrument Serif', 'Fraunces', 'Iowan Old Style', Georgia, serif;
+      --pd-font-body: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+      --pd-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+      --pd-radius-sm: 3px;
+      --pd-radius-md: 8px;
+      --pd-radius-lg: 12px;
+
+      --pd-motion-fast: 140ms;
+      --pd-motion-base: 240ms;
+      --pd-motion-exit: 140ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Runtime animated parameters driven by CSS transitions or capture seek(ms) */
+      --hl-progress: 0;
+      --drawer-progress: 0;
+      --content-shift: 0px;
+      --content-opacity: 1;
+      --plate-shift: 0px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body.capture-mode *,
+    body.capture-mode *::before,
+    body.capture-mode *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: var(--pd-font-mono);
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--pd-color-ink);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* ---------- Top Navigation Bar ---------- */
+    .topbar {
+      height: 52px;
+      border-bottom: 1px solid var(--pd-color-border);
+      background-color: var(--pd-color-bg);
+      position: relative;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--pd-font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      justify-self: start;
+    }
+
+    .brand-mark {
+      width: 16px;
+      height: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark span {
+      display: block;
+      background-color: var(--pd-color-ink);
+    }
+
+    .brand-mark span:nth-child(2) {
+      background-color: transparent;
+      border: 1px solid var(--pd-color-ink);
+    }
+
+    .brand-mark span:nth-child(3) {
+      background-color: var(--pd-color-sage);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      padding: 6px 10px;
+      border-radius: var(--pd-radius-sm);
+      color: var(--pd-color-ink-muted);
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active {
+      color: var(--pd-color-ink);
+      background-color: var(--pd-color-surface-recessed);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-self: end;
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      border-radius: var(--pd-radius-sm);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      border-color: var(--pd-color-accent);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--pd-color-ink);
+      border-color: var(--pd-color-ink);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--pd-color-ink);
+      border-color: var(--pd-color-ink);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--pd-color-surface-recessed);
+    }
+
+    .btn-ghost[aria-pressed="true"] {
+      background-color: var(--pd-color-surface);
+      border-color: var(--pd-color-border-strong);
+    }
+
+    .btn-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 0;
+      background-color: var(--pd-color-ink);
+      display: inline-block;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .btn-ghost[aria-pressed="true"] .btn-dot {
+      background-color: var(--pd-color-accent);
+    }
+
+    /* ---------- Cover / Above-the-Fold Band (fits 1280x720 cleanly) ---------- */
+    .cover-band {
+      padding-top: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--pd-color-border);
+      position: relative;
+    }
+
+    .cover-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.56fr) minmax(300px, 0.94fr);
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    /* Left Poster Column */
+    .poster-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-right: 12px;
+      position: relative;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--pd-color-border);
+      margin-bottom: 14px;
+    }
+
+    .eyebrow-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .tag-olive {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--pd-color-ink-muted);
+      background-color: var(--pd-color-surface-recessed);
+      border: 1px solid var(--pd-color-khaki);
+      border-radius: var(--pd-radius-sm);
+    }
+
+    .poster-stage {
+      opacity: var(--content-opacity);
+      transform: translate3d(0, var(--content-shift), 0);
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .hero-title {
+      font-family: var(--pd-font-display);
+      font-weight: 400;
+      font-size: clamp(56px, 6.4vw, 82px);
+      line-height: 0.93;
+      letter-spacing: -0.035em;
+      margin: 0 0 18px 0;
+      color: var(--pd-color-ink);
+      max-width: 11.4ch;
+    }
+
+    .hero-title em {
+      font-style: italic;
+    }
+
+    .hl-word {
+      position: relative;
+      display: inline-block;
+      z-index: 0;
+      padding: 0 4px;
+      margin: 0 -4px;
+    }
+
+    .hl-word::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: 6%;
+      height: 44%;
+      background-color: var(--pd-color-highlight);
+      z-index: -1;
+      border-radius: 2px;
+      transform-origin: left center;
+      transform: scaleX(var(--hl-progress));
+      transition: transform 420ms var(--pd-motion-ease);
+    }
+
+    /* Decorative black + yellow editorial bar cluster (Instance #2 of yellow) */
+    .accent-bars {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .accent-bar-black {
+      display: block;
+      width: 64px;
+      height: 2px;
+      background-color: var(--pd-color-ink);
+    }
+
+    .accent-bar-yellow {
+      display: block;
+      width: 44px;
+      height: 4px;
+      background-color: var(--pd-color-highlight);
+    }
+
+    .hero-deck {
+      font-family: var(--pd-font-mono);
+      font-size: 13px;
+      line-height: 1.56;
+      color: var(--pd-color-ink-muted);
+      max-width: 56ch;
+      margin: 0 0 16px 0;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero-colophon-line {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      letter-spacing: -0.01em;
+    }
+
+    /* Right Chapter Index Column */
+    .index-col {
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .index-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--pd-color-border);
+      background-color: var(--pd-color-surface);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      letter-spacing: -0.01em;
+    }
+
+    .index-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .index-item {
+      border-bottom: 1px solid var(--pd-color-border);
+      flex: 1;
+      display: flex;
+    }
+
+    .index-item:last-child {
+      border-bottom: none;
+    }
+
+    .index-btn {
+      width: 100%;
+      background-color: transparent;
+      border: none;
+      padding: 10px 15px;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      color: var(--pd-color-ink);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .index-btn:hover {
+      background-color: var(--pd-color-bg);
+    }
+
+    .index-btn.is-active {
+      background-color: var(--pd-color-surface-recessed);
+    }
+
+    .index-num {
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Active chapter tiny yellow square (Instance #3 of yellow) */
+    .index-indicator {
+      width: 6px;
+      height: 6px;
+      display: inline-block;
+      background-color: transparent;
+      border: 1px solid var(--pd-color-border-strong);
+      flex-shrink: 0;
+    }
+
+    .index-btn.is-active .index-indicator {
+      background-color: var(--pd-color-highlight);
+      border-color: var(--pd-color-ink);
+    }
+
+    .index-btn.is-active .index-num {
+      color: var(--pd-color-ink);
+    }
+
+    .index-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .index-title {
+      font-family: var(--pd-font-display);
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-ink);
+    }
+
+    .index-sub {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .index-page {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      font-variant-numeric: tabular-nums;
+      align-self: start;
+      padding-top: 2px;
+    }
+
+    .index-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--pd-color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      background-color: var(--pd-color-bg);
+    }
+
+    /* ---------- Bottom Plates Strip (peeks / lands cleanly inside 1280x720) ---------- */
+    .plates-band {
+      padding: 16px 0 64px;
+    }
+
+    .section-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      letter-spacing: -0.01em;
+    }
+
+    .section-rule-meta {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plates-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .plate-card {
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      color: inherit;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .plate-card:hover {
+      border-color: var(--pd-color-ink);
+    }
+
+    .plate-card.is-active {
+      border-color: var(--pd-color-ink);
+    }
+
+    .plate-art {
+      height: 88px;
+      position: relative;
+      border-bottom: 1px solid var(--pd-color-border);
+      overflow: hidden;
+      background-color: var(--pd-color-bg);
+    }
+
+    /* Plate 01: Checkerboard transparency proof frame */
+    .art-checker {
+      background-color: var(--pd-color-surface);
+      background-image:
+        linear-gradient(45deg, var(--pd-color-surface-recessed) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--pd-color-surface-recessed) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--pd-color-surface-recessed) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--pd-color-surface-recessed) 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .specimen-glyph {
+      font-family: var(--pd-font-display);
+      font-size: 60px;
+      line-height: 1;
+      color: var(--pd-color-ink);
+      letter-spacing: -0.05em;
+      transform: translate3d(0, var(--plate-shift), 0);
+    }
+
+    .reg-line-h,
+    .reg-line-v {
+      position: absolute;
+      background-color: var(--pd-color-border-strong);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .reg-line-h { left: 16px; right: 16px; top: 50%; height: 1px; }
+    .reg-line-v { top: 14px; bottom: 14px; left: 50%; width: 1px; }
+
+    /* Featured plate tiny registration bar (Instance #4 of yellow) */
+    .plate-card.is-active .plate-art::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 44px;
+      height: 4px;
+      background-color: var(--pd-color-highlight);
+    }
+
+    /* Plate 02: Dark carbon proof sheet */
+    .art-carbon {
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .proof-lines {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      height: 36px;
+      align-items: end;
+    }
+
+    .proof-lines span {
+      display: block;
+      background-color: var(--pd-color-border);
+      opacity: 0.85;
+    }
+
+    .proof-lines span:nth-child(1) { height: 28%; }
+    .proof-lines span:nth-child(2) { height: 52%; }
+    .proof-lines span:nth-child(3) { height: 84%; }
+    .proof-lines span:nth-child(4) { height: 64%; }
+    .proof-lines span:nth-child(5) { height: 96%; background-color: var(--pd-color-surface); }
+    .proof-lines span:nth-child(6) { height: 42%; }
+
+    .proof-caption-dark {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--pd-color-border);
+      letter-spacing: -0.01em;
+    }
+
+    /* Plate 03: Geometric rule sheet */
+    .art-rules {
+      background-color: var(--pd-color-surface-recessed);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .ratio-box {
+      border: 1px solid var(--pd-color-ink);
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--pd-color-surface);
+      font-family: var(--pd-font-display);
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .ratio-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ratio-bar {
+      height: 1px;
+      background-color: var(--pd-color-ink);
+    }
+
+    .ratio-bar.mid { width: 72%; background-color: var(--pd-color-border-strong); }
+    .ratio-bar.short { width: 46%; background-color: var(--pd-color-khaki); height: 2px; }
+    .ratio-meta {
+      font-size: 10px;
+      color: var(--pd-color-ink-muted);
+      line-height: 1.4;
+    }
+
+    .plate-body {
+      padding: 10px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .plate-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plate-title {
+      font-family: var(--pd-font-display);
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-ink);
+    }
+
+    /* ---------- Below-the-Fold Split Specimen Section ---------- */
+    .split-band {
+      padding: 56px 0 80px;
+      border-top: 1px solid var(--pd-color-border);
+    }
+
+    .split-heading-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .split-heading {
+      font-family: var(--pd-font-display);
+      font-size: clamp(36px, 4.4vw, 56px);
+      font-weight: 400;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      margin: 8px 0 0 0;
+    }
+
+    .split-intro {
+      max-width: 44ch;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--pd-color-ink-muted);
+      margin: 0;
+    }
+
+    .split-panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .panel-light {
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      padding: 24px;
+    }
+
+    .panel-dark {
+      background-color: var(--pd-color-accent);
+      border: 1px solid var(--pd-color-border-strong);
+      border-radius: var(--pd-radius-md);
+      padding: 24px;
+      color: var(--pd-color-accent-ink);
+    }
+
+    .panel-kicker {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .panel-dark .panel-kicker {
+      color: var(--pd-color-border);
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .spec-table td {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--pd-color-border);
+      vertical-align: baseline;
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .spec-table td:last-child {
+      text-align: right;
+      color: var(--pd-color-ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .proof-quote {
+      font-family: var(--pd-font-display);
+      font-size: 38px;
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+      margin: 12px 0 24px;
+      color: var(--pd-color-accent-ink);
+    }
+
+    .proof-meter {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--pd-color-border-strong);
+      font-size: 11px;
+      color: var(--pd-color-border);
+    }
+
+    .proof-meter strong {
+      display: block;
+      color: var(--pd-color-accent-ink);
+      font-weight: 500;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    /* ---------- Dark Footer ---------- */
+    .footer {
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      padding: 56px 0;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr auto;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .footer-title {
+      font-family: var(--pd-font-display);
+      font-size: 30px;
+      line-height: 1;
+      margin: 0 0 10px 0;
+      font-weight: 400;
+    }
+
+    .footer-copy {
+      font-size: 12px;
+      color: var(--pd-color-border);
+      max-width: 34ch;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .footer-col h3 {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--pd-color-moss);
+      margin: 0 0 12px 0;
+      letter-spacing: -0.01em;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--pd-color-accent-ink);
+    }
+
+    .footer-btn {
+      background-color: var(--pd-color-surface);
+      color: var(--pd-color-ink);
+      border-color: var(--pd-color-surface);
+    }
+
+    .footer-btn:hover {
+      background-color: var(--pd-color-surface-recessed);
+      border-color: var(--pd-color-surface-recessed);
+    }
+
+    /* ---------- Editorial Note Drawer (Flat print sheet, zero shadow) ---------- */
+    .drawer-scrim {
+      position: fixed;
+      inset: 0;
+      background-color: oklch(0.000 0.000 0.0 / 0.22);
+      z-index: 40;
+      opacity: var(--drawer-progress);
+      pointer-events: none;
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .drawer-scrim.is-open {
+      pointer-events: auto;
+    }
+
+    .note-drawer {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      bottom: 16px;
+      width: min(440px, calc(100vw - 32px));
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-ink);
+      border-radius: var(--pd-radius-lg);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translate3d(calc((1 - var(--drawer-progress)) * 112%), 0, 0);
+      opacity: calc(0.15 + 0.85 * var(--drawer-progress));
+      pointer-events: none;
+      transition: transform var(--pd-motion-base) var(--pd-motion-ease),
+                  opacity var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .note-drawer.is-open {
+      pointer-events: auto;
+    }
+
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--pd-color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--pd-color-bg);
+    }
+
+    .drawer-eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      letter-spacing: -0.01em;
+    }
+
+    .drawer-close {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--pd-radius-sm);
+      border: 1px solid var(--pd-color-border-strong);
+      background-color: transparent;
+      color: var(--pd-color-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .drawer-close:hover {
+      background-color: var(--pd-color-surface-recessed);
+    }
+
+    .drawer-body {
+      padding: 22px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .drawer-chapter {
+      font-family: var(--pd-font-display);
+      font-size: 38px;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      margin: 0;
+      color: var(--pd-color-ink);
+    }
+
+    .drawer-note-text {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--pd-color-ink-muted);
+      margin: 0;
+    }
+
+    .drawer-spec-box {
+      background-color: var(--pd-color-bg);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      padding: 14px 16px;
+    }
+
+    .drawer-spec-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      margin: 0 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .drawer-kv {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 12px;
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .drawer-kv strong {
+      color: var(--pd-color-ink);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .drawer-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--pd-color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      background-color: var(--pd-color-bg);
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 980px) {
+      .cover-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .poster-col {
+        padding-right: 0;
+      }
+      .plates-grid {
+        grid-template-columns: 1fr;
+      }
+      .split-panels {
+        grid-template-columns: 1fr;
+      }
+      .split-heading-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 18px;
+      }
+      .topbar-inner {
+        grid-template-columns: auto 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+      .hero-title {
+        font-size: 56px;
+      }
+      .hero-colophon-line {
+        display: none;
+      }
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#cover" class="brand" aria-label="Monograph No. 14 Home">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span>Monograph / 14</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary sections">
+        <a href="#cover" class="nav-link is-active">Cover</a>
+        <a href="#plates" class="nav-link">Plates</a>
+        <a href="#specimen" class="nav-link">Specimen</a>
+        <a href="#colophon" class="nav-link">Colophon</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="navHighlightBtn" class="btn btn-ghost" aria-pressed="false">
+          <span class="btn-dot" aria-hidden="true"></span>
+          <span>Highlight</span>
+        </button>
+        <button type="button" id="navNoteBtn" class="btn btn-primary">Read Note</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Above-the-fold Magazine Cover -->
+    <section id="cover" class="cover-band">
+      <div class="container cover-grid">
+        <div class="poster-col">
+          <div class="eyebrow-row">
+            <span class="eyebrow-meta" id="chapterEyebrow">Monograph No. 14 &middot; Autumn Issue</span>
+            <span class="tag-olive" id="chapterTag">Ch. 01 / Quiet Grids</span>
+          </div>
+
+          <div class="poster-stage" id="posterStage">
+            <h1 class="hero-title" id="heroTitle">
+              Print systems<br>
+              for <span class="hl-word"><em>quiet</em></span><br>
+              software.
+            </h1>
+
+            <div class="accent-bars" aria-hidden="true">
+              <span class="accent-bar-black"></span>
+              <span class="accent-bar-yellow"></span>
+            </div>
+
+            <p class="hero-deck" id="heroDeck">
+              An annual field journal on warm paper canvases, hairline grids, high-contrast serif headlines, and restrained monospaced marginalia for calm digital tools.
+            </p>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" id="heroNoteBtn" class="btn btn-primary">Read Note</button>
+            <button type="button" id="heroHighlightBtn" class="btn btn-ghost" aria-pressed="false">Toggle Marker</button>
+            <span class="hero-colophon-line" id="heroMetaLine">pp. 04&ndash;21 &middot; Proofed in 12-col</span>
+          </div>
+        </div>
+
+        <aside class="index-col" aria-label="Chapter index">
+          <div class="index-header">
+            <span>Index / Chapters</span>
+            <span id="indexCount">01 &mdash; 04</span>
+          </div>
+          <ul class="index-list" id="chapterList">
+            <li class="index-item">
+              <button type="button" class="index-btn is-active" data-chapter="0">
+                <span class="index-num"><span class="index-indicator" aria-hidden="true"></span>01</span>
+                <span class="index-copy">
+                  <span class="index-title">Quiet Grids</span>
+                  <span class="index-sub">Hairlines over drop shadows</span>
+                </span>
+                <span class="index-page">p.04</span>
+              </button>
+            </li>
+            <li class="index-item">
+              <button type="button" class="index-btn" data-chapter="1">
+                <span class="index-num"><span class="index-indicator" aria-hidden="true"></span>02</span>
+                <span class="index-copy">
+                  <span class="index-title">Paper Luminance</span>
+                  <span class="index-sub">Calibrating warm cream grounds</span>
+                </span>
+                <span class="index-page">p.22</span>
+              </button>
+            </li>
+            <li class="index-item">
+              <button type="button" class="index-btn" data-chapter="2">
+                <span class="index-num"><span class="index-indicator" aria-hidden="true"></span>03</span>
+                <span class="index-copy">
+                  <span class="index-title">Mono Marginalia</span>
+                  <span class="index-sub">Notes tuned like proof sheets</span>
+                </span>
+                <span class="index-page">p.46</span>
+              </button>
+            </li>
+            <li class="index-item">
+              <button type="button" class="index-btn" data-chapter="3">
+                <span class="index-num"><span class="index-indicator" aria-hidden="true"></span>04</span>
+                <span class="index-copy">
+                  <span class="index-title">One Marker Rule</span>
+                  <span class="index-sub">Why yellow appears four times</span>
+                </span>
+                <span class="index-page">p.70</span>
+              </button>
+            </li>
+          </ul>
+          <div class="index-footer">
+            <span>Format: 210 &times; 297 mm</span>
+            <span>Edition: 1,200 copies</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Bottom Specimen Plates Grid -->
+    <section id="plates" class="plates-band">
+      <div class="container">
+        <div class="section-bar">
+          <span class="section-label">Specimen Plates / Issue 14</span>
+          <span class="section-rule-meta" id="platesMeta">Active plate: Fig. 01 &mdash; Registration Grid</span>
+        </div>
+
+        <div class="plates-grid" id="platesGrid">
+          <button type="button" class="plate-card is-active" data-chapter="0">
+            <div class="plate-art art-checker">
+              <span class="reg-line-h" aria-hidden="true"></span>
+              <span class="reg-line-v" aria-hidden="true"></span>
+              <span class="specimen-glyph" aria-hidden="true">Aa</span>
+            </div>
+            <div class="plate-body">
+              <div class="plate-meta">
+                <span>Fig. 01 / Proof Frame</span>
+                <span>p.04</span>
+              </div>
+              <div class="plate-title">Serif at poster scale</div>
+            </div>
+          </button>
+
+          <button type="button" class="plate-card" data-chapter="1">
+            <div class="plate-art art-carbon">
+              <div class="proof-lines" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="proof-caption-dark">
+                <span>L 0.973 &rarr; 0.291</span>
+                <span>Carbon Contrast 13:1</span>
+              </div>
+            </div>
+            <div class="plate-body">
+              <div class="plate-meta">
+                <span>Fig. 02 / Ink Density</span>
+                <span>p.22</span>
+              </div>
+              <div class="plate-title">Dark panels without glare</div>
+            </div>
+          </button>
+
+          <button type="button" class="plate-card" data-chapter="2">
+            <div class="plate-art art-rules">
+              <div class="ratio-box" aria-hidden="true">14</div>
+              <div class="ratio-stack">
+                <span class="ratio-bar" aria-hidden="true"></span>
+                <span class="ratio-bar mid" aria-hidden="true"></span>
+                <span class="ratio-bar short" aria-hidden="true"></span>
+                <span class="ratio-meta">Scale 12 / 15 / 22 / 82px<br>Radius 3px &middot; 8px</span>
+              </div>
+            </div>
+            <div class="plate-body">
+              <div class="plate-meta">
+                <span>Fig. 03 / Rhythm Study</span>
+                <span>p.46</span>
+              </div>
+              <div class="plate-title">Baseline and measure</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Below-the-fold Split Feature Section -->
+    <section id="specimen" class="split-band">
+      <div class="container">
+        <div class="split-heading-row">
+          <div>
+            <span class="section-label">Production Sheet / Specification</span>
+            <h2 class="split-heading">Restraint rendered<br>in exact numbers.</h2>
+          </div>
+          <p class="split-intro">
+            Every surface skips elevation shadows in favor of 1px hairline rules, warm tonal separation, and strict contrast floors across body and marginalia.
+          </p>
+        </div>
+
+        <div class="split-panels">
+          <div class="panel-light">
+            <div class="panel-kicker">
+              <span>Type &amp; Surface Contract</span>
+              <span>Vellum Canvas</span>
+            </div>
+            <table class="spec-table">
+              <tbody>
+                <tr>
+                  <td>Ground (Vellum)</td>
+                  <td>oklch(0.973 0.003 106.4)</td>
+                </tr>
+                <tr>
+                  <td>Card Surface (Paper)</td>
+                  <td>oklch(1.000 0.000 89.9)</td>
+                </tr>
+                <tr>
+                  <td>Muted Ink vs. Ground</td>
+                  <td>7.22 : 1 (WCAG AAA)</td>
+                </tr>
+                <tr>
+                  <td>Carbon Fill vs. Paper</td>
+                  <td>14.04 : 1</td>
+                </tr>
+                <tr>
+                  <td>Border Radius Pair</td>
+                  <td>3px Controls / 8px Cards</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel-dark">
+            <div class="panel-kicker">
+              <span>Press Proof Excerpt</span>
+              <span>No. 14 / 2026</span>
+            </div>
+            <p class="proof-quote">&ldquo;When a single yellow stroke carries all emphasis, the entire page exhales.&rdquo;</p>
+            <div class="proof-meter">
+              <div><strong>4 max</strong>Marks / view</div>
+              <div><strong>0 px</strong>Drop shadow</div>
+              <div><strong>82 px</strong>Display peak</div>
+              <div><strong>140 ms</strong>Key feedback</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="colophon" class="footer">
+    <div class="container footer-grid">
+      <div>
+        <h2 class="footer-title">Monograph No. 14</h2>
+        <p class="footer-copy">Typeset in Instrument Serif and IBM Plex Mono on a flat warm-paper grid. Issued quarterly for quiet interface craft.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Archive</h3>
+        <ul>
+          <li><a href="#cover">Issue 14 &mdash; Quiet Software</a></li>
+          <li><a href="#plates">Specimen Plates</a></li>
+          <li><a href="#specimen">Production Sheet</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Colophon</h3>
+        <ul>
+          <li>Flat 1px Hairline System</li>
+          <li>Zero Elevation Shadows</li>
+          <li>Single Highlighter Rule</li>
+        </ul>
+      </div>
+      <div>
+        <button type="button" id="footerNoteBtn" class="btn footer-btn">Open Note</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Editorial Note Drawer -->
+  <div class="drawer-scrim" id="drawerScrim" aria-hidden="true"></div>
+  <aside class="note-drawer" id="noteDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-head">
+      <span class="drawer-eyebrow" id="drawerEyebrow">Editorial Note &middot; Ch. 01</span>
+      <button type="button" id="drawerCloseBtn" class="drawer-close" aria-label="Close editorial note">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M3 3l8 8M11 3l-8 8"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <h2 class="drawer-chapter" id="drawerTitle">Quiet Grids</h2>
+      <p class="drawer-note-text" id="drawerBody">
+        We removed every drop shadow from the prototype and relied strictly on 1px hairline divisions in Ash and Olive Char. The instant the page stopped hovering in mid-air, the poster serif felt heavier, calmer, and closer to ink pressed into cotton stock.
+      </p>
+
+      <div class="drawer-spec-box">
+        <div class="drawer-spec-title">
+          <span>Typesetting Parameters</span>
+          <span id="drawerPlateRef">Fig. 01</span>
+        </div>
+        <div class="drawer-kv" id="drawerParams">
+          <span>Display Tracking</span><strong>-0.035 em</strong>
+          <span>Line Height (Poster)</span><strong>0.94</strong>
+          <span>Mono Body Measure</span><strong>56 ch</strong>
+          <span>Paper Contrast Floor</span><strong>7.22 : 1</strong>
+          <span>Highlighter Budget</span><strong>4 marks / screen</strong>
+        </div>
+      </div>
+
+      <p class="drawer-note-text">
+        Marginalia note: yellow never colors text glyphs or fills large cards. It behaves purely as a reader&rsquo;s proof marker resting underneath a chosen word or registration rule.
+      </p>
+    </div>
+
+    <div class="drawer-foot">
+      <span id="drawerPageInfo">Pages 04&ndash;21</span>
+      <button type="button" id="drawerNextBtn" class="btn btn-primary">Next Chapter</button>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const chapters = [
+        {
+          id: 0,
+          eyebrow: 'Monograph No. 14 \u00b7 Autumn Issue',
+          tag: 'Ch. 01 / Quiet Grids',
+          titleHtml: 'Print systems<br>for <span class="hl-word"><em>quiet</em></span><br>software.',
+          deck: 'An annual field journal on warm paper canvases, hairline grids, high-contrast serif headlines, and restrained monospaced marginalia for calm digital tools.',
+          meta: 'pp. 04\u201321 \u00b7 Proofed in 12-col',
+          plateMeta: 'Active plate: Fig. 01 \u2014 Registration Grid',
+          drawerEyebrow: 'Editorial Note \u00b7 Ch. 01',
+          drawerTitle: 'Quiet Grids',
+          drawerBody: 'We removed every drop shadow from the prototype and relied strictly on 1px hairline divisions in Ash and Olive Char. The instant the page stopped hovering in mid-air, the poster serif felt heavier, calmer, and closer to ink pressed into cotton stock.',
+          drawerPlateRef: 'Fig. 01',
+          drawerPage: 'Pages 04\u201321',
+          params: [
+            ['Display Tracking', '-0.035 em'],
+            ['Line Height (Poster)', '0.94'],
+            ['Mono Body Measure', '56 ch'],
+            ['Paper Contrast Floor', '7.22 : 1'],
+            ['Highlighter Budget', '4 marks / screen']
+          ]
+        },
+        {
+          id: 1,
+          eyebrow: 'Monograph No. 14 \u00b7 Chapter Proof',
+          tag: 'Ch. 02 / Paper Luminance',
+          titleHtml: 'Warm cream,<br>measured in<br><span class="hl-word"><em>luminance</em></span>.',
+          deck: 'Shifting ground tone from stark white to Vellum L 0.973 eliminates screen glare while preserving crisp 19.4:1 contrast beneath pure editorial ink.',
+          meta: 'pp. 22\u201345 \u00b7 Density Study',
+          plateMeta: 'Active plate: Fig. 02 \u2014 Carbon Proof Sheet',
+          drawerEyebrow: 'Editorial Note \u00b7 Ch. 02',
+          drawerTitle: 'Paper Luminance',
+          drawerBody: 'Pure white canvases behave like backlights. Vellum holds a barely perceptible warm olive bias (hue 106.4\u00b0) that pairs naturally with Carbon surfaces and keeps high-contrast serif stems crisp across long reading sessions.',
+          drawerPlateRef: 'Fig. 02',
+          drawerPage: 'Pages 22\u201345',
+          params: [
+            ['Vellum Lightness', 'oklch(0.973)'],
+            ['Carbon Panel Fill', 'oklch(0.291)'],
+            ['Carbon vs. Paper', '14.04 : 1'],
+            ['Warm Neutral Hue', '106.4\u00b0'],
+            ['Muted Ink Floor', '7.22 : 1']
+          ]
+        },
+        {
+          id: 2,
+          eyebrow: 'Monograph No. 14 \u00b7 Marginalia',
+          tag: 'Ch. 03 / Mono Marginalia',
+          titleHtml: 'Every label<br>reads like a<br><span class="hl-word"><em>margin note</em></span>.',
+          deck: 'Pairing delicate display serifs with tightly set monospaced metadata turns navigation, specs, and indices into an approachable archival catalog.',
+          meta: 'pp. 46\u201369 \u00b7 Rhythm Study',
+          plateMeta: 'Active plate: Fig. 03 \u2014 Baseline & Measure',
+          drawerEyebrow: 'Editorial Note \u00b7 Ch. 03',
+          drawerTitle: 'Mono Marginalia',
+          drawerBody: 'Monospace tabular numerals align page references and typesetting parameters vertically with zero jitter. By reserving serif strictly for 22px+ headlines, each register keeps an unambiguous editorial role.',
+          drawerPlateRef: 'Fig. 03',
+          drawerPage: 'Pages 46\u201369',
+          params: [
+            ['UI Font Size', '12px \u2013 15px'],
+            ['Control Radius', '3 px'],
+            ['Card Radius', '8 px'],
+            ['Drawer Radius', '12 px'],
+            ['Numeral Style', 'tabular-nums']
+          ]
+        },
+        {
+          id: 3,
+          eyebrow: 'Monograph No. 14 \u00b7 Accent Rule',
+          tag: 'Ch. 04 / One Marker Rule',
+          titleHtml: 'Four yellow<br>marks and<br><span class="hl-word"><em>nothing</em></span> else.',
+          deck: 'A single vivid highlighter tone carries enough visual charge to anchor the whole composition when rationed strictly to bars, ticks, and underlines.',
+          meta: 'pp. 70\u201388 \u00b7 Final Proof',
+          plateMeta: 'Active plate: Fig. 01 \u2014 Marker Discipline',
+          drawerEyebrow: 'Editorial Note \u00b7 Ch. 04',
+          drawerTitle: 'One Marker Rule',
+          drawerBody: 'Never place yellow on button fills or body text foregrounds. Used as a thin proofreader wash behind a key serif word, it delivers immediate hierarchy while preserving the quiet monochrome mood.',
+          drawerPlateRef: 'Fig. 01',
+          drawerPage: 'Pages 70\u201388',
+          params: [
+            ['Marker Token', 'oklch(0.953 0.174 106.5)'],
+            ['Ink over Marker', '18.14 : 1'],
+            ['Stroke Height', '2 px \u2013 4 px'],
+            ['Sweep Duration', '420 ms'],
+            ['Easing Curve', 'cubic-bezier(0.22,1,0.36,1)']
+          ]
+        }
+      ];
+
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const isCapture = params.get('capture') === '1';
+
+      const els = {
+        eyebrow: document.getElementById('chapterEyebrow'),
+        tag: document.getElementById('chapterTag'),
+        title: document.getElementById('heroTitle'),
+        deck: document.getElementById('heroDeck'),
+        meta: document.getElementById('heroMetaLine'),
+        posterStage: document.getElementById('posterStage'),
+        indexCount: document.getElementById('indexCount'),
+        platesMeta: document.getElementById('platesMeta'),
+        navHighlightBtn: document.getElementById('navHighlightBtn'),
+        heroHighlightBtn: document.getElementById('heroHighlightBtn'),
+        navNoteBtn: document.getElementById('navNoteBtn'),
+        heroNoteBtn: document.getElementById('heroNoteBtn'),
+        footerNoteBtn: document.getElementById('footerNoteBtn'),
+        drawer: document.getElementById('noteDrawer'),
+        scrim: document.getElementById('drawerScrim'),
+        drawerClose: document.getElementById('drawerCloseBtn'),
+        drawerNext: document.getElementById('drawerNextBtn'),
+        drawerEyebrow: document.getElementById('drawerEyebrow'),
+        drawerTitle: document.getElementById('drawerTitle'),
+        drawerBody: document.getElementById('drawerBody'),
+        drawerPlateRef: document.getElementById('drawerPlateRef'),
+        drawerParams: document.getElementById('drawerParams'),
+        drawerPage: document.getElementById('drawerPageInfo'),
+        chapterBtns: Array.from(document.querySelectorAll('.index-btn')),
+        plateCards: Array.from(document.querySelectorAll('.plate-card'))
+      };
+
+      let activeChapter = 0;
+      let highlightOn = false;
+      let noteOpen = false;
+
+      function renderChapter(idx) {
+        if (activeChapter === idx && els.title.dataset.rendered === String(idx)) return;
+        activeChapter = idx;
+        const ch = chapters[idx];
+
+        els.eyebrow.textContent = ch.eyebrow;
+        els.tag.textContent = ch.tag;
+        els.title.innerHTML = ch.titleHtml;
+        els.title.dataset.rendered = String(idx);
+        els.deck.textContent = ch.deck;
+        els.meta.textContent = ch.meta;
+        els.indexCount.textContent = `0${idx + 1} \u2014 04`;
+        els.platesMeta.textContent = ch.plateMeta;
+
+        els.drawerEyebrow.textContent = ch.drawerEyebrow;
+        els.drawerTitle.textContent = ch.drawerTitle;
+        els.drawerBody.textContent = ch.drawerBody;
+        els.drawerPlateRef.textContent = ch.drawerPlateRef;
+        els.drawerPage.textContent = ch.drawerPage;
+        els.drawerParams.innerHTML = ch.params
+          .map(([k, v]) => `<span>${k}</span><strong>${v}</strong>`)
+          .join('');
+
+        els.chapterBtns.forEach((btn, i) => {
+          btn.classList.toggle('is-active', i === idx);
+          btn.setAttribute('aria-current', i === idx ? 'true' : 'false');
+        });
+
+        const plateIdx = Math.min(idx, els.plateCards.length - 1);
+        els.plateCards.forEach((card, i) => {
+          card.classList.toggle('is-active', i === plateIdx);
+        });
+      }
+
+      function setHighlight(on) {
+        highlightOn = on;
+        root.style.setProperty('--hl-progress', on ? '1' : '0');
+        els.navHighlightBtn.setAttribute('aria-pressed', String(on));
+        els.heroHighlightBtn.setAttribute('aria-pressed', String(on));
+      }
+
+      function setNoteOpen(open) {
+        noteOpen = open;
+        els.drawer.classList.toggle('is-open', open);
+        els.scrim.classList.toggle('is-open', open);
+        els.drawer.setAttribute('aria-hidden', String(!open));
+        els.scrim.setAttribute('aria-hidden', String(!open));
+        root.style.setProperty('--drawer-progress', open ? '1' : '0');
+      }
+
+      // Initial render (mark initial dataset key)
+      els.title.dataset.rendered = '0';
+      setHighlight(false);
+      setNoteOpen(false);
+
+      // Interactive listeners
+      els.chapterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.chapter);
+          if (!isCapture) {
+            root.style.setProperty('--content-opacity', '0');
+            root.style.setProperty('--content-shift', '8px');
+            window.setTimeout(() => {
+              renderChapter(idx);
+              root.style.setProperty('--content-opacity', '1');
+              root.style.setProperty('--content-shift', '0px');
+            }, 110);
+          } else {
+            renderChapter(idx);
+          }
+        });
+      });
+
+      els.plateCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.dataset.chapter);
+          renderChapter(idx);
+        });
+      });
+
+      [els.navHighlightBtn, els.heroHighlightBtn].forEach((btn) => {
+        btn.addEventListener('click', () => setHighlight(!highlightOn));
+      });
+
+      [els.navNoteBtn, els.heroNoteBtn, els.footerNoteBtn].forEach((btn) => {
+        btn.addEventListener('click', () => setNoteOpen(true));
+      });
+
+      els.drawerClose.addEventListener('click', () => setNoteOpen(false));
+      els.scrim.addEventListener('click', () => setNoteOpen(false));
+
+      els.drawerNext.addEventListener('click', () => {
+        renderChapter((activeChapter + 1) % chapters.length);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && noteOpen) setNoteOpen(false);
+      });
+
+      // Easing utilities for deterministic capture choreography
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+      const easeInOutCubic = (t) => {
+        const x = clamp01(t);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+
+      // Deterministic 7-second capture choreography (?capture=1)
+      // 0-1200ms:    Clean static magazine cover (Ch. 01)
+      // 1200-2800ms: Bright yellow #fff347 highlighter sweep across headline keyword
+      // 2800-4500ms: Switch to Chapter 02 with smooth fade + vertical slide & plate focus
+      // 4500-6100ms: Open Editorial Note drawer with mono specs
+      // 6100-7000ms: Close drawer & smoothly return to Ch. 01 resting cover
+      function seek(ms) {
+        const t = ((ms % 7000) + 7000) % 7000;
+
+        let chapter = 0;
+        let hl = 0;
+        let drawer = 0;
+        let contentOpacity = 1;
+        let contentShift = 0;
+        let plateShift = 0;
+
+        if (t < 1200) {
+          // Static opening magazine cover frame
+          chapter = 0;
+          hl = 0;
+          drawer = 0;
+        } else if (t < 2800) {
+          // Smooth highlighter brush stroke from left to right
+          chapter = 0;
+          hl = easeOutCubic((t - 1200) / 1150);
+          drawer = 0;
+        } else if (t < 4500) {
+          // Smooth cross-fade & slide into Chapter 02
+          const local = t - 2800;
+          if (local < 260) {
+            const p = easeInOutCubic(local / 260);
+            chapter = 0;
+            hl = 1 - p;
+            contentOpacity = 1 - p;
+            contentShift = -10 * p;
+          } else if (local < 680) {
+            const p = easeOutCubic((local - 260) / 420);
+            chapter = 1;
+            hl = easeOutCubic((local - 380) / 620);
+            contentOpacity = p;
+            contentShift = 12 * (1 - p);
+            plateShift = -4 * p;
+          } else {
+            chapter = 1;
+            hl = easeOutCubic(Math.min(1, (local - 380) / 620));
+            contentOpacity = 1;
+            contentShift = 0;
+            plateShift = -4;
+          }
+          drawer = 0;
+        } else if (t < 6100) {
+          // Slide in Editorial Note drawer cleanly
+          chapter = 1;
+          hl = 1;
+          drawer = easeOutCubic((t - 4500) / 460);
+          plateShift = -4;
+        } else {
+          // Close drawer and seamlessly settle back to cover Ch. 01
+          const local = t - 6100;
+          drawer = 1 - easeInOutCubic(local / 380);
+          if (local < 440) {
+            chapter = 1;
+            hl = 1;
+            contentOpacity = 1;
+            contentShift = 0;
+          } else if (local < 660) {
+            const p = easeInOutCubic((local - 440) / 220);
+            chapter = 1;
+            hl = 1 - p;
+            contentOpacity = 1 - p;
+            contentShift = -8 * p;
+          } else {
+            const p = easeOutCubic((local - 660) / 240);
+            chapter = 0;
+            hl = 0;
+            contentOpacity = p;
+            contentShift = 8 * (1 - p);
+          }
+          plateShift = 0;
+        }
+
+        renderChapter(chapter);
+        root.style.setProperty('--hl-progress', hl.toFixed(4));
+        root.style.setProperty('--drawer-progress', drawer.toFixed(4));
+        root.style.setProperty('--content-opacity', contentOpacity.toFixed(4));
+        root.style.setProperty('--content-shift', `${contentShift.toFixed(2)}px`);
+        root.style.setProperty('--plate-shift', `${plateShift.toFixed(2)}px`);
+
+        const drawerVisible = drawer > 0.01;
+        els.drawer.classList.toggle('is-open', drawerVisible);
+        els.scrim.classList.toggle('is-open', drawerVisible);
+        els.drawer.setAttribute('aria-hidden', String(!drawerVisible));
+        els.scrim.setAttribute('aria-hidden', String(!drawerVisible));
+
+        const hlPressed = hl > 0.5;
+        els.navHighlightBtn.setAttribute('aria-pressed', String(hlPressed));
+        els.heroHighlightBtn.setAttribute('aria-pressed', String(hlPressed));
+      }
+
+      if (isCapture) {
+        document.body.classList.add('capture-mode');
+        seek(0);
+      } else {
+        // Live subtle default: highlight starts subtly ready on user toggle
+        setHighlight(true);
+      }
+
+      window.__demoCapture = {
+        durationMs: 7000,
+        fps: 24,
+        seek
+      };
+    })();
+  </script>
+</body>
+</html>
