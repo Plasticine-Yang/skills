@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doodlebox — Infinite Idea Zine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.967 0.005 95.1);
+      --pd-color-surface: oklch(1.000 0.000 89.9);
+      --pd-color-surface-raised: oklch(1.000 0.000 89.9);
+      --pd-color-surface-recessed: oklch(0.935 0.006 95.0);
+      --pd-color-border: oklch(0.000 0.000 0.0);
+      --pd-color-border-subtle: oklch(0.903 0.005 258.3);
+      --pd-color-ink: oklch(0.000 0.000 0.0);
+      --pd-color-ink-muted: oklch(0.321 0.000 89.9);
+      --pd-color-accent: oklch(0.193 0.111 287.0);
+      --pd-color-accent-ink: oklch(0.924 0.120 161.0);
+      --pd-color-mint: oklch(0.924 0.120 161.0);
+      --pd-color-aubergine: oklch(0.244 0.077 299.3);
+      --pd-color-sky: oklch(0.776 0.118 251.0);
+      --pd-color-pink: oklch(0.803 0.135 349.2);
+      --pd-color-peach: oklch(0.878 0.088 66.3);
+
+      --pd-font-display: 'Fraunces', 'DM Serif Display', 'Recoleta', Georgia, serif;
+      --pd-font-body: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+      --pd-radius-sm: 4px;
+      --pd-radius-md: 12px;
+      --pd-radius-lg: 16px;
+      --pd-radius-pill: 9999px;
+
+      --pd-motion-fast: 140ms;
+      --pd-motion-base: 240ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --swash-color: #99ffcc;
+      --swash-scale: 1;
+      --mascot-blink: 1;
+      --mascot-bob: 0px;
+      --confetti-shift: 0px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body.capture-mode *,
+    body.capture-mode *::before,
+    body.capture-mode *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .page {
+      height: 720px;
+      width: 100%;
+      background-color: var(--pd-color-bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 36px;
+    }
+
+    /* Confetti dots */
+    .confetti {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      transform: translateY(var(--confetti-shift));
+      transition: transform 320ms var(--pd-motion-ease);
+      z-index: 1;
+    }
+
+    /* Top Nav */
+    .topbar {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 5;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wordmark {
+      font-family: var(--pd-font-display);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      color: var(--pd-color-ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wordmark-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: var(--pd-color-mint);
+      border: 1.5px solid var(--pd-color-border);
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      text-decoration: none;
+      border-bottom: 1.5px solid transparent;
+      padding-bottom: 2px;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active {
+      border-bottom-color: var(--pd-color-border);
+    }
+
+    /* Pill Nav CTA */
+    .btn-nav-pill {
+      background-color: var(--pd-color-mint);
+      color: var(--pd-color-ink);
+      border: 1.5px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-pill);
+      padding: 8px 18px;
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .btn-nav-pill:hover { transform: translateY(-1px); }
+    .btn-nav-pill:active { transform: translateY(1px); }
+
+    /* Hero section */
+    .hero {
+      text-align: center;
+      padding: 2px 0 14px;
+      position: relative;
+      z-index: 4;
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      font-family: var(--pd-font-display);
+      font-size: 58px;
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.028em;
+      color: var(--pd-color-ink);
+      margin: 0 auto 12px;
+      max-width: 17ch;
+    }
+
+    .swash-word {
+      position: relative;
+      display: inline-block;
+      padding: 0 10px;
+      z-index: 0;
+    }
+
+    .swash-svg {
+      position: absolute;
+      inset: 2px -6px -2px -6px;
+      width: calc(100% + 12px);
+      height: calc(100% + 2px);
+      z-index: -1;
+      transform-origin: left center;
+      transform: scaleX(var(--swash-scale));
+      transition: transform 340ms var(--pd-motion-ease);
+    }
+
+    .swash-path {
+      fill: var(--swash-color);
+      transition: fill 260ms var(--pd-motion-ease);
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--pd-color-ink-muted);
+      max-width: 52ch;
+      margin: 0 auto 16px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn-mint {
+      background-color: var(--pd-color-mint);
+      color: var(--pd-color-ink);
+      border: 1.5px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      padding: 10px 18px;
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .btn-outline {
+      background-color: var(--pd-color-surface);
+      color: var(--pd-color-ink);
+      border: 1.5px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      padding: 10px 18px;
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .btn-mint:hover,
+    .btn-outline:hover { transform: translateY(-1px); }
+    .btn-mint:active,
+    .btn-outline:active { transform: translateY(1px); }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--pd-color-accent);
+      outline-offset: 2px;
+    }
+
+    /* Interactive Whiteboard Canvas */
+    .board-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 2px 0 18px;
+      z-index: 4;
+      min-height: 0;
+    }
+
+    .board-card {
+      width: 100%;
+      max-width: 1040px;
+      height: 342px;
+      background-color: var(--pd-color-surface);
+      border: 2px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .board-toolbar {
+      height: 48px;
+      border-bottom: 1.5px solid var(--pd-color-border);
+      background-color: var(--pd-color-bg);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .tpl-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tpl-btn {
+      padding: 5px 14px;
+      border-radius: var(--pd-radius-pill);
+      border: 1.5px solid var(--pd-color-border);
+      background-color: var(--pd-color-surface);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .tpl-btn.is-active {
+      background-color: var(--swash-color);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sticker-label {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .swash-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--pd-color-border);
+      cursor: pointer;
+      padding: 0;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .swash-dot.is-active {
+      transform: scale(1.18);
+      outline: 2px solid var(--pd-color-accent);
+      outline-offset: 2px;
+    }
+
+    .board-surface {
+      flex: 1;
+      position: relative;
+      background-color: var(--pd-color-surface);
+      background-image: radial-gradient(#d8d8d0 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      padding: 20px 28px;
+      overflow: hidden;
+    }
+
+    .tpl-panel {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tpl-panel.is-active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Template 1: Mindmap */
+    .mindmap-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 920px;
+    }
+
+    .mindmap-wires {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hub-node {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 146px;
+      height: 146px;
+      border-radius: 9999px;
+      background-color: var(--swash-color);
+      border: 2px solid var(--pd-color-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      transition: background-color 260ms var(--pd-motion-ease);
+    }
+
+    .hub-badge {
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      margin-bottom: 6px;
+    }
+
+    .hub-title {
+      font-family: var(--pd-font-display);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--pd-color-ink);
+    }
+
+    .idea-node {
+      position: absolute;
+      width: 184px;
+      background-color: var(--pd-color-surface);
+      border: 1.8px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      padding: 12px 14px;
+    }
+
+    .node-k {
+      display: inline-block;
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      border: 1.2px solid var(--pd-color-border);
+      margin-bottom: 6px;
+    }
+
+    .node-title {
+      font-family: var(--pd-font-display);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 3px;
+    }
+
+    .node-desc {
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+      line-height: 1.35;
+    }
+
+    /* Template 2: Storyboard */
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      width: 100%;
+      max-width: 900px;
+      padding-left: 72px;
+    }
+
+    .story-frame {
+      border: 1.8px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-lg);
+      background-color: var(--pd-color-surface);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .story-art {
+      height: 148px;
+      border-bottom: 1.5px solid var(--pd-color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .story-body {
+      padding: 12px 14px;
+    }
+
+    .story-step {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .story-name {
+      font-family: var(--pd-font-display);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .story-note {
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    /* Template 3: Zine Grid */
+    .zine-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.9fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+      width: 100%;
+      height: 100%;
+      max-width: 900px;
+      padding-left: 72px;
+    }
+
+    .zine-tile {
+      border: 1.8px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-lg);
+      padding: 14px 16px;
+      background-color: var(--pd-color-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .zine-tile.is-tall {
+      grid-row: 1 / 3;
+      background-color: var(--pd-color-bg);
+    }
+
+    .zine-big {
+      font-family: var(--pd-font-display);
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 0.98;
+      letter-spacing: -0.028em;
+    }
+
+    .swatch-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      height: 44px;
+    }
+
+    .swatch-strip span {
+      border-radius: 8px;
+      border: 1.5px solid var(--pd-color-border);
+    }
+
+    .zine-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      border: 1.4px solid var(--pd-color-border);
+      background-color: var(--swash-color);
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    /* Corner winking blue mascot */
+    .mascot {
+      position: absolute;
+      left: 30px;
+      bottom: 18px;
+      width: 136px;
+      height: 136px;
+      z-index: 8;
+      transform: translateY(var(--mascot-bob));
+      pointer-events: none;
+    }
+
+    .mascot-eye-right {
+      transform-origin: 83px 68px;
+      transform: scaleY(var(--mascot-blink));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Confetti dots -->
+    <span class="confetti" style="top:86px;left:88px;width:12px;height:12px;background:#ff99cc;"></span>
+    <span class="confetti" style="top:138px;left:162px;width:8px;height:8px;background:#7bbbff;"></span>
+    <span class="confetti" style="top:96px;right:126px;width:14px;height:14px;background:#ffcc99;"></span>
+    <span class="confetti" style="top:164px;right:208px;width:10px;height:10px;background:#99ffcc;border:1px solid #000;"></span>
+    <span class="confetti" style="top:212px;left:108px;width:9px;height:9px;background:#ffcc99;"></span>
+    <span class="confetti" style="bottom:32px;right:48px;width:13px;height:13px;background:#ff99cc;"></span>
+    <span class="confetti" style="bottom:78px;right:82px;width:9px;height:9px;background:#7bbbff;"></span>
+
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="#top">
+          <span class="wordmark-dot" aria-hidden="true"></span>
+          <span>Doodlebox</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a class="nav-link is-active" href="#top">Templates</a>
+          <a class="nav-link" href="#board">Stickers</a>
+          <a class="nav-link" href="#board">Zine Notes</a>
+        </nav>
+        <button class="btn-nav-pill" id="navOpenBtn" type="button">Open Canvas</button>
+      </div>
+    </header>
+
+    <section class="hero" id="top">
+      <div class="container">
+        <h1 class="hero-title">
+          Turn rough ideas into
+          <span class="swash-word">playable<svg class="swash-svg" viewBox="0 0 230 70" preserveAspectRatio="none" aria-hidden="true"><path class="swash-path" d="M8 20 C52 6, 174 8, 220 18 C228 24, 226 52, 214 58 C166 66, 54 64, 10 56 C2 48, 2 28, 8 20 Z"/></svg></span>
+          zines
+        </h1>
+        <p class="hero-sub">
+          A flat pastel whiteboard built like a hand-drawn booklet. Pick a board layout, swap your marker swash, and pin ideas together with crisp ink outlines.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-mint" id="nextTplBtn" type="button">Switch Template</button>
+          <button class="btn-outline" id="nextSwashBtn" type="button">Swap Swash</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="board-wrap container" id="board">
+      <div class="board-card">
+        <div class="board-toolbar">
+          <div class="tpl-tabs" role="tablist" aria-label="Whiteboard templates">
+            <button class="tpl-btn is-active" type="button" role="tab" aria-selected="true" data-tpl="mindmap">Mindmap</button>
+            <button class="tpl-btn" type="button" role="tab" aria-selected="false" data-tpl="storyboard">Storyboard</button>
+            <button class="tpl-btn" type="button" role="tab" aria-selected="false" data-tpl="zine">Zine Grid</button>
+          </div>
+          <div class="toolbar-right">
+            <span class="sticker-label">highlight swash</span>
+            <button class="swash-dot is-active" type="button" data-swash="#99ffcc" style="background:#99ffcc;" aria-label="Mint swash"></button>
+            <button class="swash-dot" type="button" data-swash="#ff99cc" style="background:#ff99cc;" aria-label="Pink swash"></button>
+            <button class="swash-dot" type="button" data-swash="#ffcc99" style="background:#ffcc99;" aria-label="Peach swash"></button>
+          </div>
+        </div>
+
+        <div class="board-surface">
+          <!-- Template 1: Mindmap -->
+          <div class="tpl-panel is-active" data-panel="mindmap">
+            <div class="mindmap-stage">
+              <svg class="mindmap-wires" viewBox="0 0 920 280" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M460 140 C370 140, 340 58, 250 58" fill="none" stroke="#7bbbff" stroke-width="5" stroke-linecap="round"/>
+                <path d="M460 140 C370 140, 340 220, 260 220" fill="none" stroke="#ff99cc" stroke-width="5" stroke-linecap="round"/>
+                <path d="M460 140 C550 140, 580 58, 670 58" fill="none" stroke="#ffcc99" stroke-width="5" stroke-linecap="round"/>
+                <path d="M460 140 C550 140, 580 220, 670 220" fill="none" stroke="#99ffcc" stroke-width="5" stroke-linecap="round"/>
+              </svg>
+
+              <div class="hub-node">
+                <span class="hub-badge">ISSUE 12</span>
+                <div class="hub-title">Spring<br>Zine</div>
+              </div>
+
+              <div class="idea-node" style="left:82px;top:14px;">
+                <span class="node-k" style="background:#7bbbff;">01 / VOICE</span>
+                <div class="node-title">Chunky Serif</div>
+                <div class="node-desc">Tight tracking headlines with warm paper contrast.</div>
+              </div>
+
+              <div class="idea-node" style="left:82px;bottom:14px;">
+                <span class="node-k" style="background:#ff99cc;">02 / STICKER</span>
+                <div class="node-title">Wink Mascot</div>
+                <div class="node-desc">Blue bubble wearing pink studio headphones.</div>
+              </div>
+
+              <div class="idea-node" style="right:62px;top:14px;">
+                <span class="node-k" style="background:#ffcc99;">03 / PRINT</span>
+                <div class="node-title">Zero Shadows</div>
+                <div class="node-desc">Solid 1.8px ink frames keep everything flat.</div>
+              </div>
+
+              <div class="idea-node" style="right:62px;bottom:14px;">
+                <span class="node-k" style="background:#99ffcc;">04 / FLOW</span>
+                <div class="node-title">Mint Swash</div>
+                <div class="node-desc">One bright stroke behind the lead verb.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Template 2: Storyboard -->
+          <div class="tpl-panel" data-panel="storyboard">
+            <div class="story-grid">
+              <article class="story-frame">
+                <div class="story-art" style="background:#e9fff4;">
+                  <svg width="110" height="90" viewBox="0 0 110 90" aria-hidden="true">
+                    <rect x="14" y="16" width="82" height="58" rx="10" fill="#99ffcc" stroke="#000" stroke-width="2.5"/>
+                    <path d="M28 56 Q52 24 82 48" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="38" cy="34" r="6" fill="#fff" stroke="#000" stroke-width="2"/>
+                  </svg>
+                </div>
+                <div class="story-body">
+                  <div class="story-step">PANEL 01</div>
+                  <div class="story-name">Rough Sketch</div>
+                  <div class="story-note">Drop three loud shapes on cream paper.</div>
+                </div>
+              </article>
+
+              <article class="story-frame">
+                <div class="story-art" style="background:#fff2f8;">
+                  <svg width="110" height="90" viewBox="0 0 110 90" aria-hidden="true">
+                    <circle cx="44" cy="45" r="24" fill="#ff99cc" stroke="#000" stroke-width="2.5"/>
+                    <rect x="52" y="28" width="42" height="34" rx="8" fill="#fff" stroke="#000" stroke-width="2.5"/>
+                    <line x1="62" y1="40" x2="84" y2="40" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="62" y1="50" x2="78" y2="50" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="story-body">
+                  <div class="story-step">PANEL 02</div>
+                  <div class="story-name">Ink Pass</div>
+                  <div class="story-note">Trace outlines thick and keep edges flat.</div>
+                </div>
+              </article>
+
+              <article class="story-frame">
+                <div class="story-art" style="background:#fff7ec;">
+                  <svg width="110" height="90" viewBox="0 0 110 90" aria-hidden="true">
+                    <polygon points="55,14 68,38 94,42 74,58 80,82 55,69 30,82 36,58 16,42 42,38" fill="#ffcc99" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>
+                    <circle cx="55" cy="50" r="8" fill="#7bbbff" stroke="#000" stroke-width="2"/>
+                  </svg>
+                </div>
+                <div class="story-body">
+                  <div class="story-step">PANEL 03</div>
+                  <div class="story-name">Paste &amp; Ship</div>
+                  <div class="story-note">Add confetti dots and export the zine.</div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Template 3: Zine Grid -->
+          <div class="tpl-panel" data-panel="zine">
+            <div class="zine-grid">
+              <div class="zine-tile is-tall">
+                <span class="zine-badge">SPECIMEN SHEET</span>
+                <div class="zine-big">Aa<br>Bb<br>Zz</div>
+                <div class="node-desc">Bold rounded serif paired with quiet grotesque UI labels.</div>
+              </div>
+              <div class="zine-tile">
+                <div class="node-title">Pastel Quartet</div>
+                <div class="swatch-strip" aria-label="Color palette strip">
+                  <span style="background:#99ffcc;"></span>
+                  <span style="background:#ff99cc;"></span>
+                  <span style="background:#7bbbff;"></span>
+                  <span style="background:#ffcc99;"></span>
+                </div>
+              </div>
+              <div class="zine-tile" style="background:#160042;color:#99ffcc;">
+                <span style="font-family:var(--pd-font-mono);font-size:11px;">COUNTERWEIGHT</span>
+                <div class="node-title" style="color:#ffffff;">Plum Ink</div>
+                <div style="font-size:12px;color:#99ffcc;">17.15:1 on cream</div>
+              </div>
+              <div class="zine-tile" style="grid-column:2 / 4;flex-direction:row;align-items:center;gap:16px;">
+                <div>
+                  <div class="node-title">Paper Margin Rule</div>
+                  <div class="node-desc">Flat cream canvas + solid black frames. Zero shadows anywhere.</div>
+                </div>
+                <span class="zine-badge" style="white-space:nowrap;">READY TO PRINT</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Corner Winking Blue Mascot -->
+      <svg class="mascot" viewBox="0 0 150 150" aria-hidden="true">
+        <!-- Headphone band -->
+        <path d="M36 68 C36 30, 114 30, 114 68" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+        <!-- Speech bubble body -->
+        <path d="M75 34 C106 34, 128 53, 128 79 C128 105, 106 123, 75 123 C65 123, 56 121, 48 117 L28 130 L34 106 C26 98, 22 89, 22 79 C22 53, 44 34, 75 34 Z" fill="#7bbbff" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
+        <!-- Pink Headphones -->
+        <rect x="14" y="59" width="18" height="32" rx="9" fill="#ff99cc" stroke="#000" stroke-width="3"/>
+        <rect x="118" y="59" width="18" height="32" rx="9" fill="#ff99cc" stroke="#000" stroke-width="3"/>
+        <!-- Left eye -->
+        <circle cx="60" cy="70" r="5" fill="#000"/>
+        <circle cx="58.5" cy="68" r="1.6" fill="#fff"/>
+        <!-- Right eye (winks!) -->
+        <ellipse class="mascot-eye-right" cx="89" cy="70" rx="5.2" ry="5.2" fill="#000"/>
+        <!-- Blush cheeks -->
+        <ellipse cx="48" cy="83" rx="6.5" ry="4" fill="#ff99cc"/>
+        <ellipse cx="101" cy="83" rx="6.5" ry="4" fill="#ff99cc"/>
+        <!-- Smile -->
+        <path d="M62 85 Q75 97 88 85" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Sparkle -->
+        <path d="M124 22 L127 30 L135 33 L127 36 L124 44 L121 36 L113 33 L121 30 Z" fill="#ffcc99" stroke="#000" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const isCapture = params.get('capture') === '1';
+
+      const TEMPLATES = ['mindmap', 'storyboard', 'zine'];
+      const SWASHES = ['#99ffcc', '#ff99cc', '#ffcc99'];
+
+      const els = {
+        tplBtns: [...document.querySelectorAll('.tpl-btn')],
+        panels: [...document.querySelectorAll('.tpl-panel')],
+        swashDots: [...document.querySelectorAll('.swash-dot')],
+        nextTplBtn: document.getElementById('nextTplBtn'),
+        nextSwashBtn: document.getElementById('nextSwashBtn'),
+        navOpenBtn: document.getElementById('navOpenBtn'),
+      };
+
+      let tplIdx = 0;
+      let swashIdx = 0;
+
+      function applyTemplate(idx) {
+        tplIdx = ((idx % TEMPLATES.length) + TEMPLATES.length) % TEMPLATES.length;
+        const name = TEMPLATES[tplIdx];
+        els.tplBtns.forEach((btn) => {
+          const active = btn.dataset.tpl === name;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        els.panels.forEach((panel) => {
+          panel.classList.toggle('is-active', panel.dataset.panel === name);
+        });
+      }
+
+      function applySwash(idx) {
+        swashIdx = ((idx % SWASHES.length) + SWASHES.length) % SWASHES.length;
+        const color = SWASHES[swashIdx];
+        root.style.setProperty('--swash-color', color);
+        els.swashDots.forEach((dot) => {
+          dot.classList.toggle('is-active', dot.dataset.swash === color);
+        });
+      }
+
+      els.tplBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => applyTemplate(idx));
+      });
+
+      els.swashDots.forEach((dot, idx) => {
+        dot.addEventListener('click', () => applySwash(idx));
+      });
+
+      els.nextTplBtn.addEventListener('click', () => applyTemplate(tplIdx + 1));
+      els.nextSwashBtn.addEventListener('click', () => applySwash(swashIdx + 1));
+      els.navOpenBtn.addEventListener('click', () => applyTemplate(tplIdx + 1));
+
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+
+      // Deterministic 7-second capture choreography
+      // 0-1100ms:    Mindmap + Mint swash cover
+      // 1100-2500ms: Mascot wink + swap swash to Pink
+      // 2500-4300ms: Switch to Storyboard + Peach swash
+      // 4300-5900ms: Switch to Zine Grid + Mint swash
+      // 5900-7000ms: Return to Mindmap + Mint cover
+      function seek(ms) {
+        const t = ((ms % 7000) + 7000) % 7000;
+        let tIdx = 0;
+        let sIdx = 0;
+        let blink = 1;
+        let bob = 0;
+        let confetti = 0;
+        let swashScale = 1;
+
+        if (t < 1100) {
+          tIdx = 0;
+          sIdx = 0;
+        } else if (t < 2500) {
+          tIdx = 0;
+          sIdx = 1;
+          const p = (t - 1100) / 1400;
+          if (t > 1250 && t < 1750) {
+            blink = Math.max(0.14, 1 - 0.86 * Math.sin(((t - 1250) / 500) * Math.PI));
+          }
+          swashScale = 0.88 + 0.12 * easeOut((t - 1100) / 420);
+          bob = -6 * Math.sin(p * Math.PI);
+          confetti = -4 * Math.sin(p * Math.PI);
+        } else if (t < 4300) {
+          tIdx = 1;
+          sIdx = 2;
+          const p = (t - 2500) / 1800;
+          swashScale = 0.86 + 0.14 * easeOut((t - 2500) / 450);
+          bob = -5 * Math.sin(p * Math.PI);
+          confetti = 4 * Math.sin(p * Math.PI);
+        } else if (t < 5900) {
+          tIdx = 2;
+          sIdx = 0;
+          const p = (t - 4300) / 1600;
+          if (t > 4700 && t < 5150) {
+            blink = Math.max(0.14, 1 - 0.86 * Math.sin(((t - 4700) / 450) * Math.PI));
+          }
+          bob = -6 * Math.sin(p * Math.PI);
+          confetti = -3 * Math.sin(p * Math.PI);
+        } else {
+          tIdx = 0;
+          sIdx = 0;
+          const p = (t - 5900) / 1100;
+          bob = -3 * Math.sin(p * Math.PI);
+        }
+
+        applyTemplate(tIdx);
+        applySwash(sIdx);
+        root.style.setProperty('--mascot-blink', blink.toFixed(3));
+        root.style.setProperty('--mascot-bob', `${bob.toFixed(2)}px`);
+        root.style.setProperty('--confetti-shift', `${confetti.toFixed(2)}px`);
+        root.style.setProperty('--swash-scale', swashScale.toFixed(3));
+      }
+
+      applyTemplate(0);
+      applySwash(0);
+
+      if (isCapture) {
+        document.body.classList.add('capture-mode');
+        seek(0);
+      }
+
+      window.__demoCapture = {
+        durationMs: 7000,
+        fps: 24,
+        seek,
+      };
+    })();
+  </script>
+</body>
+</html>

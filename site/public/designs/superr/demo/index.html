@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>parchi studio — craft notebooks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Geist:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.989 0.003 67.8);
+      --pd-color-surface: oklch(0.957 0.012 59.6);
+      --pd-color-surface-raised: oklch(1.000 0.000 89.9);
+      --pd-color-surface-recessed: oklch(0.928 0.016 58.0);
+      --pd-color-border: oklch(0.205 0.000 89.9);
+      --pd-color-border-subtle: oklch(0.820 0.012 62.0);
+      --pd-color-ink: oklch(0.235 0.041 66.8);
+      --pd-color-ink-muted: oklch(0.450 0.032 62.0);
+      --pd-color-accent: oklch(0.506 0.151 41.8);
+      --pd-color-accent-ink: oklch(0.989 0.003 67.8);
+      --pd-color-marker: oklch(0.708 0.194 44.3);
+      --pd-color-sienna: oklch(0.592 0.174 42.3);
+      --pd-color-sticker-sky: oklch(0.623 0.188 259.8);
+      --pd-color-sticker-pink: oklch(0.735 0.216 341.9);
+      --pd-color-sticker-sprout: oklch(0.723 0.192 149.6);
+      --pd-color-shadow-mist: oklch(0.798 0.001 67.8);
+
+      --pd-font-display: 'Fraunces', 'Recoleta', 'DM Serif Display', Georgia, serif;
+      --pd-font-body: 'Geist', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+      --pd-radius-sm: 8px;
+      --pd-radius-md: 12px;
+      --pd-radius-lg: 20px;
+      --pd-radius-band: 56px;
+
+      --pd-motion-fast: 140ms;
+      --pd-motion-base: 240ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Active notebook cover theme */
+      --nb-cover: #7a4c28;
+      --nb-spine: #5e381c;
+      --nb-band: #ff6f1e;
+      --nb-pencil: #3b82f6;
+      --nb-tilt: -5.5deg;
+      --nb-shift-y: 0px;
+      --sticker-pop: 1;
+      --underline-offset: 0;
+      --arrow-offset: 0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body.capture-mode *,
+    body.capture-mode *::before,
+    body.capture-mode *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .page {
+      min-height: 720px;
+      height: 100vh;
+      max-height: 720px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--pd-color-bg);
+      background-image:
+        radial-gradient(var(--pd-color-border-subtle) 0.8px, transparent 0.8px);
+      background-size: 28px 28px;
+      background-position: 0 0;
+    }
+
+    /* Subtle paper-dot wash */
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: rgba(253, 251, 249, 0.72);
+      pointer-events: none;
+    }
+
+    .topbar, .stage, .footer-band {
+      position: relative;
+      z-index: 2;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 36px;
+    }
+
+    /* Topbar */
+    .topbar {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--pd-color-ink);
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: var(--pd-font-display);
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      text-transform: lowercase;
+    }
+
+    .nav-meta {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nav-edition {
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+      letter-spacing: -0.01em;
+    }
+
+    /* Outlined pill button — never solid fill */
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-border);
+      border: 1.5px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-lg);
+      padding: 9px 22px;
+      font-family: var(--pd-font-display);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.1;
+      text-transform: lowercase;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .pill-btn:hover {
+      background-color: var(--pd-color-surface);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn:active {
+      transform: translateY(1px);
+    }
+
+    .pill-btn:focus-visible,
+    .swatch-pill:focus-visible,
+    .name-input:focus-visible {
+      outline: 2px solid var(--pd-color-accent);
+      outline-offset: 2px;
+    }
+
+    /* Main stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      min-height: 0;
+      padding: 6px 0 18px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    /* Left column */
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-right: 12px;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      color: var(--pd-color-accent);
+      font-weight: 500;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .eyebrow-dash {
+      width: 22px;
+      height: 2px;
+      background-color: var(--pd-color-marker);
+      display: inline-block;
+      border-radius: 2px;
+    }
+
+    .hero-title {
+      font-family: var(--pd-font-display);
+      font-size: 76px;
+      font-weight: 600;
+      line-height: 0.98;
+      letter-spacing: -0.028em;
+      color: var(--pd-color-ink);
+      margin: 0 0 16px 0;
+      text-transform: lowercase;
+    }
+
+    .marker-word {
+      position: relative;
+      display: inline-block;
+      color: var(--pd-color-ink);
+    }
+
+    .marker-underline-svg {
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      bottom: -8px;
+      width: calc(100% + 8px);
+      height: 18px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .marker-underline-path {
+      fill: none;
+      stroke: var(--pd-color-marker);
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      stroke-dasharray: 340;
+      stroke-dashoffset: var(--underline-offset);
+      transition: stroke-dashoffset 520ms var(--pd-motion-ease);
+    }
+
+    .hero-desc {
+      font-family: var(--pd-font-display);
+      font-size: 19px;
+      line-height: 1.46;
+      color: var(--pd-color-ink-muted);
+      margin: 6px 0 18px 0;
+      max-width: 44ch;
+    }
+
+    .inline-mark {
+      color: var(--pd-color-accent);
+      font-style: italic;
+      font-weight: 500;
+      position: relative;
+      display: inline-block;
+    }
+
+    .inline-mark::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 1px;
+      height: 2.5px;
+      background-color: var(--pd-color-marker);
+      border-radius: 2px;
+      transform: rotate(-1.2deg);
+    }
+
+    /* Interactive cover & name panel */
+    .craft-bar {
+      width: 100%;
+      max-width: 500px;
+      background-color: var(--pd-color-surface);
+      border: 1.5px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      padding: 14px 16px;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .craft-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .craft-label {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      text-transform: lowercase;
+    }
+
+    .swatch-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      background-color: var(--pd-color-bg);
+      border: 1.5px solid var(--pd-color-border-subtle);
+      border-radius: var(--pd-radius-lg);
+      font-family: var(--pd-font-display);
+      font-size: 13px;
+      color: var(--pd-color-ink);
+      text-transform: lowercase;
+      cursor: pointer;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .swatch-pill:hover {
+      border-color: var(--pd-color-border);
+    }
+
+    .swatch-pill.is-active {
+      border-color: var(--pd-color-border);
+      background-color: var(--pd-color-surface-raised);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      border: 1.2px solid var(--pd-color-border);
+      flex-shrink: 0;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .name-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 11px;
+      border: 1.5px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-sm);
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-display);
+      font-size: 15px;
+      text-transform: lowercase;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .preorder-note {
+      font-family: var(--pd-font-display);
+      font-size: 14px;
+      color: var(--pd-color-ink-muted);
+      text-transform: lowercase;
+    }
+
+    /* Right column — Physical Notebook Stage */
+    .notebook-stage {
+      position: relative;
+      height: 492px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .annotation {
+      position: absolute;
+      top: -6px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .annotation-text {
+      font-family: var(--pd-font-display);
+      font-style: italic;
+      font-size: 21px;
+      line-height: 1.1;
+      color: var(--pd-color-accent);
+      transform: rotate(3deg);
+      white-space: nowrap;
+      text-transform: lowercase;
+      margin-bottom: 2px;
+    }
+
+    .annotation-arrow {
+      width: 92px;
+      height: 50px;
+      margin-right: 40px;
+      margin-top: 2px;
+      overflow: visible;
+    }
+
+    .arrow-path {
+      fill: none;
+      stroke: var(--pd-color-border);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 180;
+      stroke-dashoffset: var(--arrow-offset);
+      transition: stroke-dashoffset 480ms var(--pd-motion-ease);
+    }
+
+    /* Tilted physical notebook object */
+    .notebook-rig {
+      position: relative;
+      width: 316px;
+      height: 404px;
+      transform: translateY(var(--nb-shift-y)) rotate(var(--nb-tilt));
+      transition: transform 420ms var(--pd-motion-ease);
+    }
+
+    /* Soft paper pages peeking on right edge */
+    .notebook-pages {
+      position: absolute;
+      top: 8px;
+      right: -13px;
+      bottom: 8px;
+      width: 24px;
+      background:
+        repeating-linear-gradient(
+          to right,
+          #fdfbf9 0px,
+          #fdfbf9 3px,
+          #e8dfd5 3px,
+          #e8dfd5 4px
+        );
+      border: 1.8px solid var(--pd-color-border);
+      border-radius: 0 12px 12px 0;
+      z-index: 1;
+    }
+
+    .notebook-cover {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px 18px 18px 14px;
+      background-color: var(--nb-cover);
+      border: 2px solid var(--pd-color-border);
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      z-index: 2;
+      transition: background-color 360ms var(--pd-motion-ease);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 28px 34px 44px;
+    }
+
+    /* Cloth spine */
+    .notebook-spine {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 30px;
+      background-color: var(--nb-spine);
+      border-right: 1.5px solid var(--pd-color-border);
+      transition: background-color 360ms var(--pd-motion-ease);
+    }
+
+    /* Stitch marks */
+    .notebook-spine::after {
+      content: "";
+      position: absolute;
+      top: 18px;
+      bottom: 18px;
+      left: 22px;
+      border-left: 1.5px dashed rgba(253, 251, 249, 0.45);
+    }
+
+    /* Elastic closure band */
+    .elastic-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 26px;
+      width: 16px;
+      background-color: var(--nb-band);
+      border-left: 1.5px solid var(--pd-color-border);
+      border-right: 1.5px solid var(--pd-color-border);
+      z-index: 3;
+      transition: background-color 360ms var(--pd-motion-ease);
+    }
+
+    /* Cover micro emboss */
+    .cover-stamp {
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(253, 251, 249, 0.85);
+      align-self: flex-start;
+      border: 1px solid rgba(253, 251, 249, 0.5);
+      border-radius: 4px;
+      padding: 3px 7px;
+      z-index: 4;
+    }
+
+    /* Laminated school name label sticker */
+    .name-label {
+      width: 212px;
+      background-color: var(--pd-color-surface-raised);
+      border: 1.8px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-sm);
+      padding: 12px 14px;
+      transform: rotate(2.4deg);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+      z-index: 4;
+      margin-right: 18px;
+    }
+
+    .label-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--pd-color-marker);
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+    }
+
+    .label-brand {
+      font-family: var(--pd-font-display);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pd-color-accent);
+      text-transform: lowercase;
+    }
+
+    .label-tag {
+      font-family: var(--pd-font-mono);
+      font-size: 9px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .label-field {
+      border-bottom: 1px dashed var(--pd-color-border-subtle);
+      padding: 4px 0;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .label-field:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .field-k {
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      color: var(--pd-color-ink-muted);
+      width: 38px;
+      flex-shrink: 0;
+    }
+
+    .field-v {
+      font-family: var(--pd-font-display);
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      text-transform: lowercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .field-v.is-small {
+      font-size: 14px;
+    }
+
+    .cover-bottom-note {
+      font-family: var(--pd-font-display);
+      font-style: italic;
+      font-size: 14px;
+      color: rgba(253, 251, 249, 0.9);
+      align-self: flex-start;
+      z-index: 4;
+      text-transform: lowercase;
+    }
+
+    /* Pencil resting alongside notebook */
+    .pencil-wrap {
+      position: absolute;
+      left: -34px;
+      bottom: 24px;
+      width: 24px;
+      height: 290px;
+      transform: rotate(-8deg);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Playful flat stickers */
+    .sticker {
+      position: absolute;
+      z-index: 5;
+      pointer-events: none;
+      transition: transform 320ms var(--pd-motion-ease);
+    }
+
+    .sticker-bolt {
+      top: 46px;
+      left: 34px;
+      width: 68px;
+      height: 68px;
+      transform: rotate(-14deg) scale(var(--sticker-pop));
+    }
+
+    .sticker-heart {
+      bottom: 34px;
+      right: 16px;
+      width: 78px;
+      height: 78px;
+      transform: rotate(11deg) scale(var(--sticker-pop));
+    }
+
+    .sticker-star {
+      top: 162px;
+      right: 2px;
+      width: 58px;
+      height: 58px;
+      transform: rotate(-9deg) scale(var(--sticker-pop));
+    }
+
+    .sticker-bear {
+      bottom: 8px;
+      left: 20px;
+      width: 66px;
+      height: 66px;
+      transform: rotate(-8deg) scale(var(--sticker-pop));
+    }
+
+    /* Footer rounded orange brand band */
+    .footer-band {
+      height: 64px;
+      background-color: var(--pd-color-marker);
+      border-radius: var(--pd-radius-band) var(--pd-radius-band) 0 0;
+      border-top: 1.5px solid var(--pd-color-border);
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--pd-color-ink);
+    }
+
+    .footer-signoff {
+      font-family: var(--pd-font-display);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      text-transform: lowercase;
+    }
+
+    .footer-meta {
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      color: var(--pd-color-ink);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#top" aria-label="parchi studio home">
+          <svg class="brand-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="10" fill="#fdfbf9" stroke="#171717" stroke-width="2"/>
+            <path d="M12 24.5V11.5C12 10.4 12.9 9.5 14 9.5C15.1 9.5 16 10.4 16 11.5V17.5H22.5C23.9 17.5 25 18.6 25 20V21.5C25 24 23 26 20.5 26H14C12.9 26 12 25.3 12 24.5Z" fill="#ff6f1e" stroke="#171717" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="20.5" cy="12" r="2.2" fill="#3b82f6" stroke="#171717" stroke-width="1.4"/>
+          </svg>
+          <span class="brand-name">parchi studio</span>
+        </a>
+        <div class="nav-meta">
+          <span class="nav-edition">autumn batch · no. 04</span>
+          <button class="pill-btn" id="navCtaBtn" type="button">make yours</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage" id="top">
+      <div class="container hero-grid">
+        <section class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dash" aria-hidden="true"></span>
+            <span>craft notebooks &amp; laminated labels</span>
+          </div>
+          <h1 class="hero-title">
+            meet your<br>
+            favorite <span class="marker-word">parchi<svg class="marker-underline-svg" viewBox="0 0 280 20" preserveAspectRatio="none" aria-hidden="true"><path class="marker-underline-path" d="M4 13 C62 6, 134 16, 204 8 C236 5, 258 12, 276 9"/></svg></span>
+          </h1>
+          <p class="hero-desc">
+            thread-sewn cream pages that open flat, paired with peelable name stickers so you
+            <span class="inline-mark">actually!</span> finish what you start.
+          </p>
+
+          <div class="craft-bar">
+            <div class="craft-row">
+              <span class="craft-label">cover cloth</span>
+              <div class="swatch-group" id="swatchGroup" role="group" aria-label="Notebook cover colorway">
+                <button class="swatch-pill is-active" type="button" data-cover="cocoa">
+                  <span class="swatch-dot" style="background:#7a4c28;"></span>cocoa
+                </button>
+                <button class="swatch-pill" type="button" data-cover="sky">
+                  <span class="swatch-dot" style="background:#3b82f6;"></span>sky blue
+                </button>
+                <button class="swatch-pill" type="button" data-cover="rose">
+                  <span class="swatch-dot" style="background:#ff66cf;"></span>rose pink
+                </button>
+                <button class="swatch-pill" type="button" data-cover="sprout">
+                  <span class="swatch-dot" style="background:#22c55e;"></span>sprout
+                </button>
+              </div>
+            </div>
+            <div class="name-row">
+              <label class="craft-label" for="nameInput" style="width:72px;flex-shrink:0;">name tag</label>
+              <input class="name-input" id="nameInput" type="text" maxlength="18" value="mira t." placeholder="type your name">
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="pill-btn" id="cycleBtn" type="button">peel a fresh label</button>
+            <span class="preorder-note">120gsm dotted paper · ships friday</span>
+          </div>
+        </section>
+
+        <section class="notebook-stage" aria-label="Interactive notebook preview">
+          <div class="annotation">
+            <span class="annotation-text" id="captionText">a warm cocoa parchi</span>
+            <svg class="annotation-arrow" viewBox="0 0 96 54" aria-hidden="true">
+              <path class="arrow-path" d="M84 4 C64 8, 38 14, 18 44 M18 44 L14 31 M18 44 L31 41"/>
+            </svg>
+          </div>
+
+          <!-- Decorative Sticker: Lightning Bolt -->
+          <svg class="sticker sticker-bolt" viewBox="0 0 72 72" aria-hidden="true">
+            <path d="M40 6 L14 40 H33 L26 66 L58 30 H39 Z" fill="#3b82f6" stroke="#171717" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="38" cy="24" r="2.2" fill="#fdfbf9"/>
+          </svg>
+
+          <!-- Decorative Sticker: Sparkle Star -->
+          <svg class="sticker sticker-star" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 6 L39 25 L58 32 L39 39 L32 58 L25 39 L6 32 L25 25 Z" fill="#22c55e" stroke="#171717" stroke-width="2.8" stroke-linejoin="round"/>
+            <circle cx="28" cy="30" r="2.2" fill="#171717"/>
+            <circle cx="36" cy="30" r="2.2" fill="#171717"/>
+            <path d="M29 36 Q32 39 35 36" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+
+          <div class="notebook-rig" id="notebookRig">
+            <!-- Colored Pencil -->
+            <svg class="pencil-wrap" viewBox="0 0 24 290" aria-hidden="true">
+              <rect x="4" y="28" width="16" height="218" rx="2" id="pencilBody" fill="#3b82f6" stroke="#171717" stroke-width="1.8"/>
+              <rect x="4" y="14" width="16" height="14" rx="2" fill="#d9d6cf" stroke="#171717" stroke-width="1.8"/>
+              <path d="M4 14 Q4 4 12 4 Q20 4 20 14 Z" fill="#ff66cf" stroke="#171717" stroke-width="1.8"/>
+              <line x1="9" y1="28" x2="9" y2="246" stroke="#171717" stroke-width="0.9" opacity="0.35"/>
+              <line x1="15" y1="28" x2="15" y2="246" stroke="#171717" stroke-width="0.9" opacity="0.35"/>
+              <polygon points="4,246 20,246 12,282" fill="#f3dfc1" stroke="#171717" stroke-width="1.8" stroke-linejoin="round"/>
+              <polygon points="9.2,269 14.8,269 12,282" fill="#171717"/>
+            </svg>
+
+            <div class="notebook-pages" aria-hidden="true"></div>
+            <div class="notebook-cover">
+              <div class="notebook-spine" aria-hidden="true"></div>
+              <div class="elastic-band" aria-hidden="true"></div>
+
+              <span class="cover-stamp" id="coverStamp">EDITION 04 · 120GSM</span>
+
+              <div class="name-label">
+                <div class="label-head">
+                  <span class="label-brand">parchi label</span>
+                  <span class="label-tag" id="labelRoll">NO. 19</span>
+                </div>
+                <div class="label-field">
+                  <span class="field-k">name</span>
+                  <span class="field-v" id="labelName">mira t.</span>
+                </div>
+                <div class="label-field">
+                  <span class="field-k">class</span>
+                  <span class="field-v is-small" id="labelClass">studio 04</span>
+                </div>
+                <div class="label-field">
+                  <span class="field-k">note</span>
+                  <span class="field-v is-small" id="labelNote">daily sketches</span>
+                </div>
+              </div>
+
+              <span class="cover-bottom-note">open flat · zero bleed</span>
+            </div>
+          </div>
+
+          <!-- Decorative Sticker: Bear Badge -->
+          <svg class="sticker sticker-bear" viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="22" cy="24" r="10" fill="#ff6f1e" stroke="#171717" stroke-width="2.6"/>
+            <circle cx="58" cy="24" r="10" fill="#ff6f1e" stroke="#171717" stroke-width="2.6"/>
+            <circle cx="40" cy="44" r="24" fill="#fdfbf9" stroke="#171717" stroke-width="2.6"/>
+            <ellipse cx="40" cy="50" rx="10" ry="7.5" fill="#f7efe9" stroke="#171717" stroke-width="1.8"/>
+            <circle cx="31" cy="40" r="2.8" fill="#171717"/>
+            <circle cx="49" cy="40" r="2.8" fill="#171717"/>
+            <circle cx="40" cy="47.5" r="2.6" fill="#171717"/>
+            <path d="M36 53 Q40 56 44 53" fill="none" stroke="#171717" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+
+          <!-- Decorative Sticker: Smiling Heart -->
+          <svg class="sticker sticker-heart" viewBox="0 0 84 80" aria-hidden="true">
+            <path d="M42 70 C42 70 10 50 10 27 C10 15 19 8 29 8 C35 8 39 12 42 17 C45 12 49 8 55 8 C65 8 74 15 74 27 C74 50 42 70 42 70 Z" fill="#ff66cf" stroke="#171717" stroke-width="2.8" stroke-linejoin="round"/>
+            <circle cx="31" cy="33" r="3" fill="#171717"/>
+            <circle cx="53" cy="33" r="3" fill="#171717"/>
+            <path d="M35 44 Q42 50 49 44" fill="none" stroke="#171717" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer-band">
+      <div class="container footer-inner">
+        <span class="footer-signoff">made for scribbled margins &amp; loud ideas.</span>
+        <span class="footer-meta">cream 120gsm · sewn spine · peelable sticker pack</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const isCapture = params.get('capture') === '1';
+
+      const COVERS = [
+        {
+          id: 'cocoa',
+          cover: '#7a4c28',
+          spine: '#5b361a',
+          band: '#ff6f1e',
+          pencil: '#3b82f6',
+          caption: 'a warm cocoa parchi',
+          stamp: 'EDITION 04 · 120GSM',
+          note: 'daily sketches',
+          tilt: -5.5,
+        },
+        {
+          id: 'sky',
+          cover: '#3b82f6',
+          spine: '#2563eb',
+          band: '#ff66cf',
+          pencil: '#ff6f1e',
+          caption: 'a big blue parchi',
+          stamp: 'CLOUD BLUE · DOTTED',
+          note: 'map & field notes',
+          tilt: 3.8,
+        },
+        {
+          id: 'rose',
+          cover: '#d948a5',
+          spine: '#b03084',
+          band: '#22c55e',
+          pencil: '#ff6f1e',
+          caption: 'cute pinks in cloth',
+          stamp: 'ROSE PRESS · LINED',
+          note: 'morning lists',
+          tilt: -3.2,
+        },
+        {
+          id: 'sprout',
+          cover: '#259d52',
+          spine: '#19753b',
+          band: '#ff6f1e',
+          pencil: '#ff66cf',
+          caption: 'fresh sprout grid',
+          stamp: 'SPROUT · 5MM GRID',
+          note: 'plant logs',
+          tilt: 4.5,
+        },
+      ];
+
+      const SAMPLE_NAMES = [
+        { name: 'mira t.', cls: 'studio 04', roll: 'NO. 19' },
+        { name: 'kai r.', cls: 'print lab', roll: 'NO. 27' },
+        { name: 'juno l.', cls: 'zine club', roll: 'NO. 08' },
+      ];
+
+      const els = {
+        swatches: [...document.querySelectorAll('.swatch-pill')],
+        nameInput: document.getElementById('nameInput'),
+        labelName: document.getElementById('labelName'),
+        labelClass: document.getElementById('labelClass'),
+        labelRoll: document.getElementById('labelRoll'),
+        labelNote: document.getElementById('labelNote'),
+        captionText: document.getElementById('captionText'),
+        coverStamp: document.getElementById('coverStamp'),
+        pencilBody: document.getElementById('pencilBody'),
+        cycleBtn: document.getElementById('cycleBtn'),
+        navCtaBtn: document.getElementById('navCtaBtn'),
+      };
+
+      let activeCoverIdx = 0;
+      let activeSampleIdx = 0;
+
+      function applyCover(idx) {
+        activeCoverIdx = ((idx % COVERS.length) + COVERS.length) % COVERS.length;
+        const c = COVERS[activeCoverIdx];
+        root.style.setProperty('--nb-cover', c.cover);
+        root.style.setProperty('--nb-spine', c.spine);
+        root.style.setProperty('--nb-band', c.band);
+        root.style.setProperty('--nb-tilt', `${c.tilt}deg`);
+        els.pencilBody.setAttribute('fill', c.pencil);
+        els.captionText.textContent = c.caption;
+        els.coverStamp.textContent = c.stamp;
+        els.labelNote.textContent = c.note;
+        els.swatches.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.cover === c.id);
+        });
+      }
+
+      function applyName(name, cls, roll) {
+        const clean = (name || 'your name').trim().toLowerCase();
+        els.labelName.textContent = clean || 'your name';
+        if (cls) els.labelClass.textContent = cls;
+        if (roll) els.labelRoll.textContent = roll;
+      }
+
+      els.swatches.forEach((btn, idx) => {
+        btn.addEventListener('click', () => applyCover(idx));
+      });
+
+      els.nameInput.addEventListener('input', (e) => {
+        applyName(e.target.value);
+      });
+
+      function cycleFreshLabel() {
+        applyCover(activeCoverIdx + 1);
+        activeSampleIdx = (activeSampleIdx + 1) % SAMPLE_NAMES.length;
+        const s = SAMPLE_NAMES[activeSampleIdx];
+        els.nameInput.value = s.name;
+        applyName(s.name, s.cls, s.roll);
+      }
+
+      els.cycleBtn.addEventListener('click', cycleFreshLabel);
+      els.navCtaBtn.addEventListener('click', () => {
+        els.nameInput.focus();
+        els.nameInput.select();
+      });
+
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+
+      // Deterministic 7-second capture choreography
+      // 0-1100ms:    Best static cover (cocoa, mira t.)
+      // 1100-2700ms: Switch to sky blue + draw marker arrow
+      // 2700-4300ms: Switch to rose pink + update sticker to kai r.
+      // 4300-5800ms: Switch to sprout + sticker pop wobble
+      // 5800-7000ms: Smoothly return to cocoa cover frame
+      function seek(ms) {
+        const t = ((ms % 7000) + 7000) % 7000;
+        let coverIdx = 0;
+        let sampleIdx = 0;
+        let tilt = COVERS[0].tilt;
+        let shiftY = 0;
+        let stickerPop = 1;
+        let underlineOffset = 0;
+        let arrowOffset = 0;
+
+        if (t < 1100) {
+          coverIdx = 0;
+          sampleIdx = 0;
+          tilt = COVERS[0].tilt;
+        } else if (t < 2700) {
+          coverIdx = 1;
+          sampleIdx = 0;
+          const p = easeOut((t - 1100) / 480);
+          tilt = COVERS[0].tilt + (COVERS[1].tilt - COVERS[0].tilt) * p;
+          shiftY = -6 * Math.sin(p * Math.PI);
+          underlineOffset = 340 * (1 - easeOut((t - 1100) / 620));
+          arrowOffset = 180 * (1 - easeOut((t - 1250) / 560));
+          stickerPop = 1 + 0.08 * Math.sin(p * Math.PI);
+        } else if (t < 4300) {
+          coverIdx = 2;
+          sampleIdx = 1;
+          const p = easeOut((t - 2700) / 480);
+          tilt = COVERS[1].tilt + (COVERS[2].tilt - COVERS[1].tilt) * p;
+          shiftY = -7 * Math.sin(p * Math.PI);
+          stickerPop = 1 + 0.09 * Math.sin(p * Math.PI);
+        } else if (t < 5800) {
+          coverIdx = 3;
+          sampleIdx = 2;
+          const p = easeOut((t - 4300) / 480);
+          tilt = COVERS[2].tilt + (COVERS[3].tilt - COVERS[2].tilt) * p;
+          shiftY = -6 * Math.sin(p * Math.PI);
+          stickerPop = 1 + 0.1 * Math.sin(p * Math.PI);
+        } else {
+          coverIdx = 0;
+          sampleIdx = 0;
+          const p = easeOut((t - 5800) / 560);
+          tilt = COVERS[3].tilt + (COVERS[0].tilt - COVERS[3].tilt) * p;
+          shiftY = -4 * Math.sin(p * Math.PI);
+        }
+
+        applyCover(coverIdx);
+        const s = SAMPLE_NAMES[sampleIdx];
+        els.nameInput.value = s.name;
+        applyName(s.name, s.cls, s.roll);
+
+        root.style.setProperty('--nb-tilt', `${tilt.toFixed(2)}deg`);
+        root.style.setProperty('--nb-shift-y', `${shiftY.toFixed(2)}px`);
+        root.style.setProperty('--sticker-pop', stickerPop.toFixed(3));
+        root.style.setProperty('--underline-offset', underlineOffset.toFixed(1));
+        root.style.setProperty('--arrow-offset', arrowOffset.toFixed(1));
+      }
+
+      applyCover(0);
+      applyName('mira t.', 'studio 04', 'NO. 19');
+
+      if (isCapture) {
+        document.body.classList.add('capture-mode');
+        seek(0);
+      }
+
+      window.__demoCapture = {
+        durationMs: 7000,
+        fps: 24,
+        seek,
+      };
+    })();
+  </script>
+</body>
+</html>

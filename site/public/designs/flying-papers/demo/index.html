@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paperplane — Print Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=JetBrains+Mono:wght@500;600&family=Syne:wght@800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.636 0.085 284.5);
+      --pd-color-surface: oklch(0.972 0.006 59.7);
+      --pd-color-surface-raised: oklch(0.990 0.003 60.0);
+      --pd-color-surface-recessed: oklch(0.515 0.091 283.5);
+      --pd-color-border: oklch(0.000 0.000 0.0);
+      --pd-color-ink: oklch(0.000 0.000 0.0);
+      --pd-color-ink-muted: oklch(0.218 0.000 89.9);
+      --pd-color-accent: oklch(0.218 0.000 89.9);
+      --pd-color-accent-ink: oklch(0.923 0.185 107.2);
+      --pd-color-lilac: oklch(0.515 0.091 283.5);
+      --pd-color-yellow: oklch(0.923 0.185 107.2);
+      --pd-color-butter: oklch(0.866 0.119 83.1);
+      --pd-color-pink: oklch(0.858 0.064 26.8);
+      --pd-color-matcha: oklch(0.808 0.074 125.1);
+      --pd-color-magenta: oklch(0.569 0.151 336.3);
+      --pd-color-red: oklch(0.572 0.171 23.1);
+
+      --pd-font-display: 'Syne', 'Anton', 'Arial Black', 'PingFang SC', sans-serif;
+      --pd-font-body: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+      --pd-radius-sm: 4px;
+      --pd-radius-md: 6px;
+      --pd-radius-pill: 100px;
+
+      --pd-motion-fast: 140ms;
+      --pd-motion-base: 260ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --mascot-peek: 0px;
+      --stamp-rot: 11deg;
+      --stamp-scale: 1;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 15px;
+      line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body.capture-mode *,
+    body.capture-mode *::before,
+    body.capture-mode *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .page {
+      height: 720px;
+      width: 100%;
+      background-color: var(--pd-color-bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 36px;
+    }
+
+    /* Confetti flat cardstock chips scattered on stage */
+    .chip {
+      position: absolute;
+      border-radius: 4px;
+      border: 2px solid var(--pd-color-border);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Top bar — zero shadow */
+    .topbar {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid var(--pd-color-border);
+      position: relative;
+      z-index: 5;
+      flex-shrink: 0;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wordmark {
+      font-family: var(--pd-font-display);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wordmark-pill {
+      background-color: var(--pd-color-yellow);
+      border: 2px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-pill);
+      padding: 2px 12px;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+      letter-spacing: 0.05em;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mono-tag {
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 6px 14px;
+      border: 2px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-pill);
+      background-color: var(--pd-color-surface);
+      color: var(--pd-color-ink);
+    }
+
+    /* Main Poster Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      position: relative;
+      z-index: 4;
+      min-height: 0;
+    }
+
+    .poster-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    /* Left poster typography */
+    .poster-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .hero-title {
+      font-family: var(--pd-font-display);
+      font-size: 90px;
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      color: var(--pd-color-ink);
+      margin: 0 0 18px 0;
+      text-transform: uppercase;
+    }
+
+    .highlight-block {
+      display: inline-block;
+      background-color: var(--pd-color-yellow);
+      color: var(--pd-color-ink);
+      border: 2.5px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      padding: 2px 16px 6px;
+      transform: rotate(-1.5deg);
+      margin: 6px 0;
+    }
+
+    .ticket-box {
+      background-color: var(--pd-color-lilac);
+      border: 2px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      padding: 12px 16px;
+      color: var(--pd-color-surface);
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      line-height: 1.45;
+      letter-spacing: 0.04em;
+      margin-bottom: 20px;
+      max-width: 480px;
+    }
+
+    .ticket-box strong {
+      color: var(--pd-color-yellow);
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    /* Gate Pill Button */
+    .btn-gate {
+      background-color: var(--pd-color-surface);
+      color: var(--pd-color-ink);
+      border: 2px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-pill);
+      padding: 12px 24px;
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .btn-gate:hover {
+      background-color: var(--pd-color-yellow);
+      transform: translateY(-1px);
+    }
+
+    .btn-ink {
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      border: 2px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-pill);
+      padding: 12px 24px;
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .btn-ink:hover { transform: translateY(-1px); }
+    .btn-gate:active,
+    .btn-ink:active { transform: translateY(1px); }
+
+    button:focus-visible {
+      outline: 2.5px solid var(--pd-color-yellow);
+      outline-offset: 2px;
+    }
+
+    .deck-status {
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+      letter-spacing: 0.03em;
+    }
+
+    /* Right column — Mascot + Cardstock Stack */
+    .deck-stage {
+      position: relative;
+      height: 492px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Paperplane cartoon mascot peeking behind cards */
+    .mascot-plane {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      width: 168px;
+      height: 118px;
+      z-index: 2;
+      transform: translateY(var(--mascot-peek)) rotate(-10deg);
+      transition: transform 320ms var(--pd-motion-ease);
+      pointer-events: none;
+    }
+
+    .card-stack {
+      position: relative;
+      width: 344px;
+      height: 368px;
+      margin-top: 44px;
+      cursor: pointer;
+    }
+
+    .riso-card {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--pd-radius-md);
+      border: 2.5px solid var(--pd-color-border);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--pd-color-ink);
+      overflow: hidden;
+      transition: transform 360ms var(--pd-motion-ease),
+                  opacity 280ms var(--pd-motion-ease);
+    }
+
+    .riso-card[data-color="yellow"] { background-color: var(--pd-color-yellow); }
+    .riso-card[data-color="pink"]   { background-color: var(--pd-color-pink); }
+    .riso-card[data-color="bone"]   { background-color: var(--pd-color-surface); }
+    .riso-card[data-color="matcha"] { background-color: var(--pd-color-matcha); }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--pd-color-border);
+      padding-bottom: 10px;
+    }
+
+    .card-no {
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .card-ink-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 2px solid var(--pd-color-border);
+    }
+
+    .card-art {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 132px;
+      border: 2px dashed var(--pd-color-border);
+      border-radius: var(--pd-radius-sm);
+      background-color: rgba(249, 245, 242, 0.35);
+    }
+
+    .card-title {
+      font-family: var(--pd-font-display);
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+      margin: 0 0 6px 0;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.38;
+      margin: 0;
+    }
+
+    /* Riso Stamp Badge */
+    .riso-stamp {
+      position: absolute;
+      top: 40px;
+      right: 10px;
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      background-color: var(--pd-color-surface);
+      border: 3px solid var(--stamp-color, #c94245);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 12;
+      transform: rotate(var(--stamp-rot)) scale(var(--stamp-scale));
+      transition: transform 280ms var(--pd-motion-ease),
+                  border-color 220ms var(--pd-motion-ease);
+      pointer-events: none;
+    }
+
+    .riso-stamp-inner {
+      width: 96px;
+      height: 96px;
+      border-radius: 9999px;
+      border: 1.8px dashed var(--stamp-color, #c94245);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--stamp-color, #c94245);
+      padding: 6px;
+    }
+
+    .stamp-kicker {
+      font-family: var(--pd-font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .stamp-main {
+      font-family: var(--pd-font-display);
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1;
+      margin: 2px 0;
+    }
+
+    /* Solid zero-shadow bottom strip */
+    .footer-strip {
+      height: 56px;
+      background-color: var(--pd-color-accent);
+      border-top: 2px solid var(--pd-color-border);
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 5;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--pd-color-surface);
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .footer-accent {
+      color: var(--pd-color-yellow);
+      font-weight: 600;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Decorative flat confetti chips -->
+    <span class="chip" style="top:96px;right:48px;width:24px;height:14px;background:#f8c1ba;transform:rotate(18deg);"></span>
+    <span class="chip" style="bottom:86px;left:42px;width:18px;height:18px;background:#b5c995;transform:rotate(-14deg);"></span>
+    <span class="chip" style="top:138px;left:47%;width:16px;height:16px;background:#f4ed36;transform:rotate(22deg);"></span>
+
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="wordmark">
+          <span>PAPERPLANE</span>
+          <span class="wordmark-pill">PRINT CLUB</span>
+        </div>
+        <div class="nav-right">
+          <span class="mono-tag">ISSUE 09 · RISO PRESS</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="container poster-grid">
+        <section class="poster-copy">
+          <h1 class="hero-title">
+            LOUD<br>
+            <span class="highlight-block">PAPER</span><br>
+            CLUB.
+          </h1>
+
+          <div class="ticket-box">
+            <strong>2-INK OVERPRINT</strong> · 240GSM STOCK · NO SHADOWS<br>
+            Flat violet stage, hard black strokes, and stacked riso tickets ready to stamp and swap.
+          </div>
+
+          <div class="cta-row">
+            <button class="btn-gate" id="flipBtn" type="button">FLIP NEXT CARD</button>
+            <button class="btn-ink" id="stampBtn" type="button">SWITCH STAMP</button>
+          </div>
+
+          <div class="deck-status" id="deckStatus">TOP SHEET: 01 / 04 · HI-VIS YELLOW · STAMP: PRESS OK</div>
+        </section>
+
+        <section class="deck-stage" aria-label="Interactive riso card stack">
+          <!-- Cheeky flat cartoon paperplane mascot -->
+          <svg class="mascot-plane" viewBox="0 0 180 120" aria-hidden="true">
+            <polygon points="10,64 166,14 118,108 82,78" fill="#f9f5f2" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
+            <polygon points="10,64 166,14 82,78" fill="#f4ed36" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
+            <polygon points="82,78 96,106 118,108" fill="#f8c1ba" stroke="#000" stroke-width="3.2" stroke-linejoin="round"/>
+            <circle cx="96" cy="48" r="5" fill="#000"/>
+            <circle cx="114" cy="44" r="5" fill="#000"/>
+            <path d="M98 59 Q107 65 115 57" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+
+          <!-- Interactive stacked cardstock deck -->
+          <div class="card-stack" id="cardStack" title="Click to flip top card">
+            <article class="riso-card" data-index="0" data-color="yellow">
+              <div class="card-top">
+                <span class="card-no">EDITION 01 / 04</span>
+                <span class="card-ink-dot" style="background:#000;"></span>
+              </div>
+              <div class="card-art">
+                <svg width="160" height="96" viewBox="0 0 160 96" aria-hidden="true">
+                  <rect x="14" y="14" width="60" height="68" rx="4" fill="#f9f5f2" stroke="#000" stroke-width="2.5"/>
+                  <rect x="82" y="24" width="64" height="48" rx="4" fill="#f8c1ba" stroke="#000" stroke-width="2.5"/>
+                  <circle cx="44" cy="48" r="16" fill="#000"/>
+                  <polygon points="114,34 132,62 96,62" fill="#f4ed36" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="card-title">BIG TYPE<br>ENERGY</h2>
+                <p class="card-desc">Oversized posters printed bold on thick matte yellow cardstock.</p>
+              </div>
+            </article>
+
+            <article class="riso-card" data-index="1" data-color="pink">
+              <div class="card-top">
+                <span class="card-no">EDITION 02 / 04</span>
+                <span class="card-ink-dot" style="background:#c94245;"></span>
+              </div>
+              <div class="card-art">
+                <svg width="160" height="96" viewBox="0 0 160 96" aria-hidden="true">
+                  <circle cx="52" cy="48" r="28" fill="#f4ed36" stroke="#000" stroke-width="2.5"/>
+                  <circle cx="106" cy="48" r="28" fill="#b5c995" stroke="#000" stroke-width="2.5"/>
+                  <rect x="66" y="34" width="28" height="28" fill="#f9f5f2" stroke="#000" stroke-width="2.5"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="card-title">ZINE<br>CONFESS</h2>
+                <p class="card-desc">Bubblegum ink cuts loud shapes with crisp black registration marks.</p>
+              </div>
+            </article>
+
+            <article class="riso-card" data-index="2" data-color="bone">
+              <div class="card-top">
+                <span class="card-no">EDITION 03 / 04</span>
+                <span class="card-ink-dot" style="background:#61609a;"></span>
+              </div>
+              <div class="card-art">
+                <svg width="160" height="96" viewBox="0 0 160 96" aria-hidden="true">
+                  <rect x="18" y="18" width="124" height="60" rx="4" fill="#8584bd" stroke="#000" stroke-width="2.5"/>
+                  <line x1="80" y1="8" x2="80" y2="88" stroke="#000" stroke-width="2"/>
+                  <line x1="8" y1="48" x2="152" y2="48" stroke="#000" stroke-width="2"/>
+                  <circle cx="80" cy="48" r="14" fill="#f4ed36" stroke="#000" stroke-width="2.5"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="card-title">INK<br>REGISTER</h2>
+                <p class="card-desc">Bone white proof sheet checked twice before the drum spins.</p>
+              </div>
+            </article>
+
+            <article class="riso-card" data-index="3" data-color="matcha">
+              <div class="card-top">
+                <span class="card-no">EDITION 04 / 04</span>
+                <span class="card-ink-dot" style="background:#1a1a1a;"></span>
+              </div>
+              <div class="card-art">
+                <svg width="160" height="96" viewBox="0 0 160 96" aria-hidden="true">
+                  <polygon points="80,10 100,40 136,48 100,56 80,86 60,56 24,48 60,40" fill="#f4ed36" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>
+                  <circle cx="80" cy="48" r="10" fill="#f8c1ba" stroke="#000" stroke-width="2.5"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="card-title">SATURDAY<br>DISPATCH</h2>
+                <p class="card-desc">Matcha sage edition bundled with folded posters and stickers.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Rotated Riso Print Stamp -->
+          <div class="riso-stamp" id="risoStamp" aria-hidden="true">
+            <div class="riso-stamp-inner">
+              <span class="stamp-kicker" id="stampKicker">RISO VERIFIED</span>
+              <span class="stamp-main" id="stampMain">PRESS OK</span>
+              <span class="stamp-kicker" id="stampCode">NO. 09-A</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer-strip">
+      <div class="container footer-inner">
+        <span>PAPERPLANE PRINT CLUB · DUSK VIOLET STAGE</span>
+        <span class="footer-accent">FLAT INK · 6PX CARDS · 100PX PILLS</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const isCapture = params.get('capture') === '1';
+
+      const CARD_LABELS = [
+        'HI-VIS YELLOW',
+        'BUBBLEGUM PINK',
+        'BONE WHITE',
+        'MATCHA CREAM',
+      ];
+
+      const STAMPS = [
+        { kicker: 'RISO VERIFIED', main: 'PRESS OK', code: 'NO. 09-A', color: '#c94245' },
+        { kicker: 'CLUB STAMP', main: 'RISO #09', code: 'INK: BLK', color: '#1a1a1a' },
+        { kicker: 'SMALL BATCH', main: 'LIMITED', code: 'ED. 120', color: '#61609a' },
+      ];
+
+      const POSES = [
+        { x: 0, y: 0, r: -2.2, s: 1.0, z: 4, o: 1 },
+        { x: 20, y: 12, r: 4.5, s: 0.96, z: 3, o: 1 },
+        { x: -16, y: 20, r: -6.5, s: 0.93, z: 2, o: 1 },
+        { x: 8, y: 26, r: 2.0, s: 0.9, z: 1, o: 1 },
+      ];
+
+      const cards = [...document.querySelectorAll('.riso-card')];
+      const els = {
+        flipBtn: document.getElementById('flipBtn'),
+        stampBtn: document.getElementById('stampBtn'),
+        cardStack: document.getElementById('cardStack'),
+        risoStamp: document.getElementById('risoStamp'),
+        stampKicker: document.getElementById('stampKicker'),
+        stampMain: document.getElementById('stampMain'),
+        stampCode: document.getElementById('stampCode'),
+        deckStatus: document.getElementById('deckStatus'),
+      };
+
+      let topCard = 0;
+      let stampIdx = 0;
+
+      function updateStatus() {
+        const s = STAMPS[stampIdx];
+        const no = String(topCard + 1).padStart(2, '0');
+        els.deckStatus.textContent = `TOP SHEET: ${no} / 04 · ${CARD_LABELS[topCard]} · STAMP: ${s.main}`;
+      }
+
+      function applyDeck(frontIdx) {
+        topCard = ((frontIdx % cards.length) + cards.length) % cards.length;
+        cards.forEach((card, i) => {
+          const rank = (i - topCard + cards.length) % cards.length;
+          const pose = POSES[rank];
+          card.style.zIndex = String(pose.z);
+          card.style.transform = `translate3d(${pose.x}px, ${pose.y}px, 0) rotate(${pose.r}deg) scale(${pose.s})`;
+          card.style.opacity = String(pose.o);
+        });
+        updateStatus();
+      }
+
+      function applyStamp(idx) {
+        stampIdx = ((idx % STAMPS.length) + STAMPS.length) % STAMPS.length;
+        const s = STAMPS[stampIdx];
+        els.risoStamp.style.setProperty('--stamp-color', s.color);
+        els.stampKicker.textContent = s.kicker;
+        els.stampMain.textContent = s.main;
+        els.stampCode.textContent = s.code;
+        updateStatus();
+      }
+
+      els.flipBtn.addEventListener('click', () => applyDeck(topCard + 1));
+      els.cardStack.addEventListener('click', () => applyDeck(topCard + 1));
+      els.stampBtn.addEventListener('click', () => applyStamp(stampIdx + 1));
+
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+
+      // Deterministic 7-second capture choreography
+      // 0-1100ms:    Best static cover (Yellow card, PRESS OK stamp)
+      // 1100-2700ms: Flip to Pink card + RISO #09 stamp
+      // 2700-4300ms: Flip to Bone card + LIMITED stamp
+      // 4300-5800ms: Flip to Matcha card + PRESS OK stamp
+      // 5800-7000ms: Return to Yellow card cover frame
+      function seek(ms) {
+        const t = ((ms % 7000) + 7000) % 7000;
+        let front = 0;
+        let sIdx = 0;
+        let peek = 0;
+        let stampScale = 1;
+        let stampRot = 11;
+
+        if (t < 1100) {
+          front = 0;
+          sIdx = 0;
+        } else if (t < 2700) {
+          front = 1;
+          sIdx = 1;
+          const p = easeOut((t - 1100) / 420);
+          peek = -10 * Math.sin(p * Math.PI);
+          stampScale = 1 + 0.14 * Math.sin(p * Math.PI);
+          stampRot = -8;
+        } else if (t < 4300) {
+          front = 2;
+          sIdx = 2;
+          const p = easeOut((t - 2700) / 420);
+          peek = -8 * Math.sin(p * Math.PI);
+          stampScale = 1 + 0.14 * Math.sin(p * Math.PI);
+          stampRot = 14;
+        } else if (t < 5800) {
+          front = 3;
+          sIdx = 0;
+          const p = easeOut((t - 4300) / 420);
+          peek = -12 * Math.sin(p * Math.PI);
+          stampScale = 1 + 0.12 * Math.sin(p * Math.PI);
+          stampRot = -5;
+        } else {
+          front = 0;
+          sIdx = 0;
+          stampRot = 11;
+        }
+
+        applyDeck(front);
+        applyStamp(sIdx);
+        root.style.setProperty('--mascot-peek', `${peek.toFixed(2)}px`);
+        root.style.setProperty('--stamp-scale', stampScale.toFixed(3));
+        root.style.setProperty('--stamp-rot', `${stampRot}deg`);
+      }
+
+      applyDeck(0);
+      applyStamp(0);
+
+      if (isCapture) {
+        document.body.classList.add('capture-mode');
+        seek(0);
+      }
+
+      window.__demoCapture = {
+        durationMs: 7000,
+        fps: 24,
+        seek,
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wisp — Friendly Digital Pocket</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.992 0.003 308.4);
+      --pd-color-surface: oklch(0.963 0.003 325.6);
+      --pd-color-surface-raised: oklch(0.992 0.003 308.4);
+      --pd-color-surface-recessed: oklch(0.932 0.003 308.4);
+      --pd-color-border: oklch(0.895 0.014 295.0);
+      --pd-color-ink: oklch(0.226 0.000 89.9);
+      --pd-color-ink-muted: oklch(0.455 0.028 296.0);
+      --pd-color-accent: oklch(0.346 0.072 294.4);
+      --pd-color-accent-ink: oklch(0.916 0.042 290.0);
+      --pd-color-lavender: oklch(0.916 0.042 290.0);
+      --pd-color-periwinkle: oklch(0.745 0.118 289.8);
+      --pd-color-cornflower: oklch(0.636 0.173 260.7);
+      --pd-color-butter: oklch(0.986 0.075 107.7);
+      --pd-color-blush: oklch(0.920 0.041 14.2);
+      --pd-color-mint: oklch(0.720 0.143 163.3);
+
+      --pd-font-display: 'DM Sans', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-body: 'DM Sans', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+      --pd-radius-sm: 16px;
+      --pd-radius-md: 24px;
+      --pd-radius-lg: 32px;
+      --pd-radius-pill: 100px;
+
+      --pd-motion-fast: 160ms;
+      --pd-motion-base: 280ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --ghost-bob: 0px;
+      --ghost-tilt: -4deg;
+    }
+
+    [data-theme="dark"] {
+      --pd-color-bg: oklch(0.346 0.072 294.4);
+      --pd-color-surface: oklch(0.292 0.064 294.0);
+      --pd-color-surface-raised: oklch(0.402 0.074 293.0);
+      --pd-color-surface-recessed: oklch(0.252 0.056 294.0);
+      --pd-color-border: oklch(0.470 0.070 293.0);
+      --pd-color-ink: oklch(0.992 0.003 308.4);
+      --pd-color-ink-muted: oklch(0.845 0.032 292.0);
+      --pd-color-accent: oklch(0.916 0.042 290.0);
+      --pd-color-accent-ink: oklch(0.346 0.072 294.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 15px;
+      line-height: 1.4;
+      letter-spacing: -0.025em;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body.capture-mode *,
+    body.capture-mode *::before,
+    body.capture-mode *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .page {
+      height: 720px;
+      width: 100%;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: background-color 320ms var(--pd-motion-ease),
+                  color 320ms var(--pd-motion-ease);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 36px;
+    }
+
+    /* Floating Pill Navigation */
+    .topbar {
+      padding: 20px 0 6px;
+      flex-shrink: 0;
+    }
+
+    .nav-shell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--pd-color-ink);
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--pd-radius-pill);
+      background-color: var(--pd-color-periwinkle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--pd-radius-pill);
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-border);
+    }
+
+    .nav-link {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--pd-color-ink);
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: var(--pd-radius-pill);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active {
+      background-color: var(--pd-color-surface-recessed);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-pill {
+      padding: 9px 16px;
+      border-radius: var(--pd-radius-pill);
+      border: 1px solid var(--pd-color-border);
+      background-color: var(--pd-color-surface);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .theme-pill:hover { transform: translateY(-1px); }
+
+    .btn-lavender {
+      padding: 10px 22px;
+      border-radius: var(--pd-radius-pill);
+      border: none;
+      background-color: var(--pd-color-lavender);
+      color: #3c315b;
+      box-shadow: 0 0 4px rgba(226, 223, 254, 0.9);
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      cursor: pointer;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .btn-lavender:hover { transform: translateY(-1px); }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--pd-color-periwinkle);
+      outline-offset: 2px;
+    }
+
+    /* Hero Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--pd-radius-pill);
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--pd-color-ink);
+      margin-bottom: 18px;
+    }
+
+    .mint-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--pd-color-mint);
+      display: inline-block;
+    }
+
+    .hero-title {
+      font-family: var(--pd-font-display);
+      font-size: 74px;
+      font-weight: 300;
+      line-height: 1.02;
+      letter-spacing: -0.032em;
+      color: var(--pd-color-ink);
+      margin: 0 0 18px 0;
+    }
+
+    .inline-ghost {
+      display: inline-block;
+      width: 58px;
+      height: 62px;
+      vertical-align: -10px;
+      margin: 0 -2px;
+      transform: translateY(var(--ghost-bob)) rotate(var(--ghost-tilt));
+      transition: transform 320ms var(--pd-motion-ease);
+    }
+
+    .hero-desc {
+      font-size: 17px;
+      font-weight: 300;
+      line-height: 1.45;
+      color: var(--pd-color-ink-muted);
+      max-width: 40ch;
+      margin: 0 0 24px 0;
+    }
+
+    .candy-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .candy-pill {
+      padding: 10px 20px;
+      border-radius: var(--pd-radius-pill);
+      border: 1.5px solid transparent;
+      color: #3c315b;
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      cursor: pointer;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .candy-pill:hover { transform: translateY(-1px); }
+
+    .candy-pill.is-active {
+      border-color: var(--pd-color-ink);
+    }
+
+    .candy-pill[data-pocket="passes"]   { background-color: var(--pd-color-lavender); }
+    .candy-pill[data-pocket="stickers"] { background-color: var(--pd-color-butter); }
+    .candy-pill[data-pocket="notes"]    { background-color: var(--pd-color-blush); }
+
+    .mode-note {
+      font-size: 13px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    /* Right column — Digital Pocket Card Stack */
+    .pocket-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pocket-shell {
+      width: 100%;
+      max-width: 452px;
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: background-color 320ms var(--pd-motion-ease),
+                  border-color 320ms var(--pd-motion-ease);
+    }
+
+    .pocket-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .pocket-label {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .pocket-count {
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      color: var(--pd-color-ink);
+      background-color: var(--pd-color-surface-recessed);
+      padding: 4px 12px;
+      border-radius: var(--pd-radius-pill);
+    }
+
+    .pocket-card {
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: background-color 320ms var(--pd-motion-ease),
+                  border-color 320ms var(--pd-motion-ease),
+                  transform 280ms var(--pd-motion-ease);
+    }
+
+    .card-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-badge {
+      padding: 5px 14px;
+      border-radius: var(--pd-radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      color: #3c315b;
+      background-color: var(--pd-color-lavender);
+    }
+
+    .card-metric {
+      font-size: 38px;
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--pd-color-ink);
+    }
+
+    .card-subtitle {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pocket-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: var(--pd-radius-sm);
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      font-size: 14px;
+      font-weight: 300;
+    }
+
+    .item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .item-right {
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    /* Footer Capsule Bar */
+    .footer-bar {
+      padding: 12px 0 22px;
+      flex-shrink: 0;
+    }
+
+    .footer-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      border-radius: var(--pd-radius-pill);
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .footer-accent-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1px solid var(--pd-color-border);
+      display: inline-block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="container nav-shell">
+        <a class="brand" href="#top">
+          <span class="brand-dot" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3C7.6 3 5 6.3 5 10.6V20L8.5 17.5L12 20L15.5 17.5L19 20V10.6C19 6.3 16.4 3 12 3Z" fill="#fdfcfe"/>
+              <circle cx="9.6" cy="10.2" r="1.4" fill="#3c315b"/>
+              <circle cx="14.4" cy="10.2" r="1.4" fill="#3c315b"/>
+            </svg>
+          </span>
+          <span>wisp</span>
+        </a>
+
+        <nav class="nav-pill" aria-label="Primary">
+          <a class="nav-link is-active" href="#top">Pockets</a>
+          <a class="nav-link" href="#top">Passes</a>
+          <a class="nav-link" href="#top">Stickers</a>
+          <a class="nav-link" href="#top">Sync</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button class="theme-pill" id="themeBtn" type="button" aria-pressed="false">
+            <span class="mini-swatch" id="themeDot" style="background:#3c315b;"></span>
+            <span id="themeLabel">Dusk mode</span>
+          </button>
+          <button class="btn-lavender" id="actionBtn" type="button">Get Wisp</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage" id="top">
+      <div class="container hero-grid">
+        <section class="hero-copy">
+          <div class="status-pill">
+            <span class="mint-dot" aria-hidden="true"></span>
+            <span id="statusText">Daylight paper · all pockets synced</span>
+          </div>
+
+          <h1 class="hero-title">
+            your friendly<br>
+            p<svg class="inline-ghost" viewBox="0 0 60 66" aria-hidden="true">
+              <path d="M30 4 C14 4, 5 16, 5 33 V58 C9 52, 16 52, 20 58 C24 52, 36 52, 40 58 C44 52, 51 52, 55 58 V33 C55 16, 46 4, 30 4 Z" fill="#ab9ff2"/>
+              <ellipse cx="22" cy="29" rx="3.4" ry="4.8" fill="#3c315b"/>
+              <ellipse cx="38" cy="29" rx="3.4" ry="4.8" fill="#3c315b"/>
+              <ellipse cx="16" cy="36" rx="3.6" ry="2.2" fill="#ffdadc" opacity="0.85"/>
+              <ellipse cx="44" cy="36" rx="3.6" ry="2.2" fill="#ffdadc" opacity="0.85"/>
+            </svg>cket for<br>
+            little things
+          </h1>
+
+          <p class="hero-desc">
+            Keep train passes, tiny notes, and pastel sticker packs tucked inside one calm pill-shaped pocket — airy by day, deep aubergine at dusk.
+          </p>
+
+          <div class="candy-row" role="group" aria-label="Pocket collections">
+            <button class="candy-pill is-active" type="button" data-pocket="passes">Passes</button>
+            <button class="candy-pill" type="button" data-pocket="stickers">Stickers</button>
+            <button class="candy-pill" type="button" data-pocket="notes">Notes</button>
+          </div>
+
+          <span class="mode-note">All capsules use 100px radii · whisper-light weight 300</span>
+        </section>
+
+        <section class="pocket-stage" aria-label="Interactive pocket preview">
+          <div class="pocket-shell">
+            <div class="pocket-head">
+              <span class="pocket-label" id="pocketLabel">Active pocket</span>
+              <span class="pocket-count" id="pocketCount">03 ITEMS</span>
+            </div>
+
+            <div class="pocket-card" id="pocketCard">
+              <div class="card-badge-row">
+                <span class="card-badge" id="cardBadge">Passes</span>
+                <span class="mint-dot" aria-hidden="true"></span>
+              </div>
+              <div>
+                <div class="card-metric" id="cardMetric">14 passes</div>
+                <div class="card-subtitle" id="cardSubtitle">Ready offline for quick tap entry</div>
+              </div>
+              <div class="item-list" id="itemList"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer-bar">
+      <div class="container">
+        <div class="footer-pill">
+          <span>wisp · dual-tone paper &amp; aubergine dusk</span>
+          <div class="footer-accent-group">
+            <span class="mini-swatch" style="background:#e2dffe;"></span>
+            <span class="mini-swatch" style="background:#ab9ff2;"></span>
+            <span class="mini-swatch" style="background:#ffffc4;"></span>
+            <span class="mini-swatch" style="background:#ffdadc;"></span>
+            <span class="mini-swatch" style="background:#3c315b;"></span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const html = document.documentElement;
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const isCapture = params.get('capture') === '1';
+
+      const POCKETS = {
+        passes: {
+          label: 'Passes',
+          badgeColor: '#e2dffe',
+          count: '03 ITEMS',
+          metric: '14 passes',
+          subtitle: 'Ready offline for quick tap entry',
+          items: [
+            { name: 'Morning Express', meta: 'ZONE 01', color: '#ab9ff2' },
+            { name: 'Botanic Garden', meta: 'ANNUAL', color: '#2ec08b' },
+            { name: 'Museum Late Night', meta: 'FRI 20:00', color: '#4a87f2' },
+          ],
+        },
+        stickers: {
+          label: 'Stickers',
+          badgeColor: '#ffffc4',
+          count: '03 PACKS',
+          metric: '42 stickers',
+          subtitle: 'Soft pastel seals tucked in one drawer',
+          items: [
+            { name: 'Buttercream Stars', meta: '16 PCS', color: '#ffffc4' },
+            { name: 'Lavender Ghosts', meta: '14 PCS', color: '#ab9ff2' },
+            { name: 'Blush Rainbows', meta: '12 PCS', color: '#ffdadc' },
+          ],
+        },
+        notes: {
+          label: 'Notes',
+          badgeColor: '#ffdadc',
+          count: '03 PINNED',
+          metric: '08 notes',
+          subtitle: 'Tiny reminders without cluttered folders',
+          items: [
+            { name: 'Buy cream paper stock', meta: 'TODAY', color: '#ffdadc' },
+            { name: 'Meet Kai at tea house', meta: '17:30', color: '#2ec08b' },
+            { name: 'Sketch autumn cover', meta: 'DRAFT', color: '#ab9ff2' },
+          ],
+        },
+      };
+
+      const POCKET_KEYS = ['passes', 'stickers', 'notes'];
+
+      const els = {
+        themeBtn: document.getElementById('themeBtn'),
+        themeDot: document.getElementById('themeDot'),
+        themeLabel: document.getElementById('themeLabel'),
+        statusText: document.getElementById('statusText'),
+        actionBtn: document.getElementById('actionBtn'),
+        candyBtns: [...document.querySelectorAll('.candy-pill')],
+        pocketCount: document.getElementById('pocketCount'),
+        cardBadge: document.getElementById('cardBadge'),
+        cardMetric: document.getElementById('cardMetric'),
+        cardSubtitle: document.getElementById('cardSubtitle'),
+        itemList: document.getElementById('itemList'),
+      };
+
+      let activePocket = 'passes';
+      let isDark = false;
+
+      function applyTheme(dark) {
+        isDark = Boolean(dark);
+        html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        els.themeBtn.setAttribute('aria-pressed', String(isDark));
+        els.themeLabel.textContent = isDark ? 'Paper mode' : 'Dusk mode';
+        els.themeDot.style.backgroundColor = isDark ? '#fdfcfe' : '#3c315b';
+        els.statusText.textContent = isDark
+          ? 'Aubergine dusk · all pockets synced'
+          : 'Daylight paper · all pockets synced';
+      }
+
+      function applyPocket(key) {
+        activePocket = POCKETS[key] ? key : 'passes';
+        const data = POCKETS[activePocket];
+        els.cardBadge.textContent = data.label;
+        els.cardBadge.style.backgroundColor = data.badgeColor;
+        els.pocketCount.textContent = data.count;
+        els.cardMetric.textContent = data.metric;
+        els.cardSubtitle.textContent = data.subtitle;
+        els.itemList.innerHTML = data.items
+          .map(
+            (it) => `<div class="pocket-item">
+              <span class="item-left">
+                <span class="item-dot" style="background:${it.color};border:1px solid #3c315b;"></span>
+                <span>${it.name}</span>
+              </span>
+              <span class="item-right">${it.meta}</span>
+            </div>`,
+          )
+          .join('');
+        els.candyBtns.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.pocket === activePocket);
+        });
+      }
+
+      els.themeBtn.addEventListener('click', () => applyTheme(!isDark));
+      els.candyBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyPocket(btn.dataset.pocket));
+      });
+      els.actionBtn.addEventListener('click', () => {
+        const nextIdx = (POCKET_KEYS.indexOf(activePocket) + 1) % POCKET_KEYS.length;
+        applyPocket(POCKET_KEYS[nextIdx]);
+      });
+
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+
+      // Deterministic 7-second capture choreography
+      // 0-1100ms:    Daylight Paper cover (Passes)
+      // 1100-2500ms: Switch to Stickers (Buttercream highlight)
+      // 2500-4500ms: Flip to Aubergine Dusk (Notes / Blush Mist)
+      // 4500-5900ms: Hold Aubergine Dusk (Passes / Ghost Lavender)
+      // 5900-7000ms: Return to Daylight Paper cover
+      function seek(ms) {
+        const t = ((ms % 7000) + 7000) % 7000;
+        let dark = false;
+        let pocket = 'passes';
+        let bob = 0;
+        let tilt = -4;
+
+        if (t < 1100) {
+          dark = false;
+          pocket = 'passes';
+        } else if (t < 2500) {
+          dark = false;
+          pocket = 'stickers';
+          const p = (t - 1100) / 1400;
+          bob = -7 * Math.sin(p * Math.PI);
+          tilt = -4 + 9 * Math.sin(p * Math.PI);
+        } else if (t < 4500) {
+          dark = true;
+          pocket = 'notes';
+          const p = easeOut((t - 2500) / 500);
+          bob = -8 * Math.sin(p * Math.PI);
+          tilt = 4;
+        } else if (t < 5900) {
+          dark = true;
+          pocket = 'passes';
+          const p = (t - 4500) / 1400;
+          bob = -5 * Math.sin(p * Math.PI);
+          tilt = -6;
+        } else {
+          dark = false;
+          pocket = 'passes';
+          tilt = -4;
+        }
+
+        applyTheme(dark);
+        applyPocket(pocket);
+        root.style.setProperty('--ghost-bob', `${bob.toFixed(2)}px`);
+        root.style.setProperty('--ghost-tilt', `${tilt.toFixed(2)}deg`);
+      }
+
+      applyTheme(false);
+      applyPocket('passes');
+
+      if (isCapture) {
+        document.body.classList.add('capture-mode');
+        seek(0);
+      }
+
+      window.__demoCapture = {
+        durationMs: 7000,
+        fps: 24,
+        seek,
+      };
+    })();
+  </script>
+</body>
+</html>
