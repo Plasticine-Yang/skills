@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THE CHRONICLE — Vol. XII Digital Broadsheet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.903 0.006 59.6);
+      --pd-color-surface: oklch(0.830 0.014 71.3);
+      --pd-color-surface-raised: oklch(0.927 0.007 67.7);
+      --pd-color-surface-recessed: oklch(0.790 0.015 70.8);
+      --pd-color-border: oklch(0.683 0.014 71.3);
+      --pd-color-border-strong: oklch(0.230 0.004 106.7);
+      --pd-color-ink: oklch(0.230 0.004 106.7);
+      --pd-color-ink-muted: oklch(0.397 0.011 67.5);
+      --pd-color-accent: oklch(0.548 0.173 37.0);
+      --pd-color-accent-ink: oklch(0.985 0.003 75.0);
+      --pd-color-pure-black: oklch(0.000 0.000 0.0);
+
+      --pd-font-display: 'Playfair Display', 'Bodoni Moda', 'Didot', Georgia, serif;
+      --pd-font-body: 'Source Serif 4', 'Newsreader', 'Iowan Old Style', Georgia, serif;
+      --pd-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+      --pd-radius-sm: 3px;
+      --pd-radius-md: 8px;
+      --pd-radius-lg: 12px;
+
+      --pd-motion-fast: 140ms;
+      --pd-motion-base: 240ms;
+      --pd-motion-exit: 140ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --stamp-scale: 1;
+      --stamp-rotate: -3deg;
+      --spread-opacity: 1;
+      --spread-shift: 0px;
+      --banner-shift: 0px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 15px;
+      line-height: 1.38;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body.capture-mode *,
+    body.capture-mode *::before,
+    body.capture-mode *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    button {
+      font-family: var(--pd-font-body);
+      cursor: pointer;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--pd-color-ink);
+      outline-offset: 2px;
+    }
+
+    .sheet {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 28px 20px;
+      min-height: 720px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- Masthead Bar ---------- */
+    .masthead {
+      height: 46px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      border-bottom: 1px solid var(--pd-color-border-strong);
+      gap: 12px;
+    }
+
+    .masthead-left {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .masthead-title {
+      font-family: var(--pd-font-body);
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink);
+    }
+
+    .masthead-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .issue-tab {
+      background: transparent;
+      border: 1px solid var(--pd-color-border-strong);
+      border-radius: var(--pd-radius-sm);
+      padding: 3px 9px;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .issue-tab:hover {
+      background-color: var(--pd-color-surface);
+    }
+
+    .issue-tab.is-active {
+      background-color: var(--pd-color-ink);
+      color: var(--pd-color-bg);
+    }
+
+    .stamp-btn {
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      border: 1px solid var(--pd-color-accent);
+      border-radius: var(--pd-radius-sm);
+      padding: 3px 10px;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease), opacity var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .stamp-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ---------- Top 3-Column Strip ---------- */
+    .top-strip {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr 0.8fr;
+      border-bottom: 1px solid var(--pd-color-border-strong);
+      padding: 12px 0;
+      gap: 0;
+    }
+
+    .strip-col {
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .strip-col:first-child {
+      padding-left: 0;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .strip-col:nth-child(2) {
+      border-left: 1px solid var(--pd-color-border-strong);
+      border-right: 1px solid var(--pd-color-border-strong);
+      text-align: center;
+      align-items: center;
+    }
+
+    .strip-col:last-child {
+      padding-right: 0;
+      align-items: flex-end;
+    }
+
+    .mini-plate {
+      width: 110px;
+      height: 76px;
+      border: 1px solid var(--pd-color-border-strong);
+      background-color: var(--pd-color-surface);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .strip-teaser-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+
+    .strip-teaser-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--pd-color-ink);
+    }
+
+    .badge-new {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: var(--pd-radius-sm);
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      line-height: 1.2;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .strip-teaser-copy {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .center-kicker {
+      font-family: var(--pd-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .center-display {
+      font-family: var(--pd-font-display);
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 0.84;
+      letter-spacing: -0.045em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink);
+      margin: 0;
+    }
+
+    .center-sub {
+      font-size: 12.5px;
+      color: var(--pd-color-ink-muted);
+      margin-top: 5px;
+    }
+
+    /* Perforated Stamp Seal */
+    .seal-card {
+      background-color: var(--pd-color-surface-raised);
+      border: 1.5px dashed var(--pd-color-border-strong);
+      border-radius: var(--pd-radius-lg);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: rotate(var(--stamp-rotate)) scale(var(--stamp-scale));
+      transition: transform var(--pd-motion-base) var(--pd-motion-ease), border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .seal-card.is-stamped {
+      border-color: var(--pd-color-accent);
+      box-shadow: -3px 3px 0 rgba(29, 29, 27, 0.14);
+    }
+
+    .seal-sun {
+      width: 44px;
+      height: 44px;
+      color: var(--pd-color-accent);
+      flex-shrink: 0;
+    }
+
+    .seal-meta {
+      text-align: left;
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      line-height: 1.38;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .seal-meta strong {
+      display: block;
+      color: var(--pd-color-ink);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ---------- Monumental Display Banner ---------- */
+    .banner-band {
+      background-color: var(--pd-color-ink);
+      color: var(--pd-color-bg);
+      margin: 12px 0;
+      padding: 10px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-top: 1px solid var(--pd-color-pure-black);
+      border-bottom: 1px solid var(--pd-color-pure-black);
+    }
+
+    .banner-word {
+      font-family: var(--pd-font-display);
+      font-weight: 900;
+      font-size: clamp(72px, 10.6vw, 134px);
+      line-height: 0.84;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      margin: 0;
+      white-space: nowrap;
+      transform: translateX(var(--banner-shift));
+      transition: transform var(--pd-motion-base) var(--pd-motion-ease);
+      user-select: none;
+    }
+
+    /* ---------- Main Three-Column Spread ---------- */
+    .spread {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.32fr 1.02fr 0.88fr;
+      border-top: 1px solid var(--pd-color-border-strong);
+      border-bottom: 1px solid var(--pd-color-border-strong);
+      padding: 16px 0;
+      opacity: var(--spread-opacity);
+      transform: translateY(var(--spread-shift));
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease), transform var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .spread-col {
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .spread-col:first-child {
+      padding-left: 0;
+    }
+
+    .spread-col:nth-child(2) {
+      border-left: 1px solid var(--pd-color-border-strong);
+      border-right: 1px solid var(--pd-color-border-strong);
+    }
+
+    .spread-col:last-child {
+      padding-right: 0;
+    }
+
+    .byline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--pd-color-ink-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--pd-color-border);
+      margin-bottom: 12px;
+    }
+
+    .lead-headline {
+      font-family: var(--pd-font-display);
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      margin: 0 0 12px;
+      color: var(--pd-color-ink);
+    }
+
+    .lead-copy {
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: var(--pd-color-ink);
+      margin: 0 0 10px;
+    }
+
+    .drop-cap {
+      float: left;
+      font-family: var(--pd-font-display);
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 0.78;
+      padding: 4px 8px 0 0;
+      color: var(--pd-color-ink);
+    }
+
+    .lead-copy-muted {
+      font-size: 13.5px;
+      line-height: 1.46;
+      color: var(--pd-color-ink-muted);
+      margin: 0;
+    }
+
+    .story-selector {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--pd-color-border);
+    }
+
+    .story-link {
+      background: transparent;
+      border: 0;
+      padding: 2px 0;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      border-bottom: 1px solid transparent;
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease), border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .story-link:hover {
+      color: var(--pd-color-ink);
+    }
+
+    .story-link.is-active {
+      color: var(--pd-color-ink);
+      border-bottom-color: var(--pd-color-accent);
+      font-weight: 500;
+    }
+
+    /* Engraved SVG Plate */
+    .plate-frame {
+      border: 1px solid var(--pd-color-border-strong);
+      background-color: var(--pd-color-surface);
+      padding: 0;
+      margin-bottom: 10px;
+      box-shadow: -4px 4px 0 rgba(29, 29, 27, 0.12);
+    }
+
+    .plate-svg {
+      display: block;
+      width: 100%;
+      height: 224px;
+    }
+
+    .plate-caption {
+      font-size: 13px;
+      line-height: 1.38;
+      color: var(--pd-color-ink);
+      margin: 0 0 4px;
+      font-style: italic;
+    }
+
+    .plate-credit {
+      font-family: var(--pd-font-mono);
+      font-size: 10.5px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    /* Right Bone Cream Inset Panel */
+    .inset-box {
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border-strong);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .inset-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--pd-color-border-strong);
+      margin-bottom: 10px;
+    }
+
+    .inset-label {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink);
+    }
+
+    .dispatch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .dispatch-item {
+      border-bottom: 1px solid var(--pd-color-border);
+    }
+
+    .dispatch-item:last-child {
+      border-bottom: 0;
+    }
+
+    .dispatch-btn {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 10px 0;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .dispatch-btn:hover {
+      transform: translateX(3px);
+    }
+
+    .dispatch-meta {
+      font-family: var(--pd-font-mono);
+      font-size: 10.5px;
+      color: var(--pd-color-ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dispatch-dot {
+      width: 6px;
+      height: 6px;
+      background-color: var(--pd-color-ink);
+      display: inline-block;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .dispatch-btn.is-active .dispatch-dot {
+      background-color: var(--pd-color-accent);
+    }
+
+    .dispatch-title {
+      font-family: var(--pd-font-body);
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.24;
+      color: var(--pd-color-ink);
+    }
+
+    .inset-foot {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--pd-color-border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--pd-font-mono);
+      font-size: 10.5px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .broadsheet-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    @media (max-width: 960px) {
+      .top-strip,
+      .spread {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .strip-col:nth-child(2),
+      .spread-col:nth-child(2) {
+        border-left: 0;
+        border-right: 0;
+        border-top: 1px solid var(--pd-color-border-strong);
+        border-bottom: 1px solid var(--pd-color-border-strong);
+        padding: 14px 0;
+      }
+      .strip-col,
+      .spread-col {
+        padding: 0;
+      }
+      .strip-col:last-child {
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header class="masthead">
+      <div class="masthead-left">
+        <span id="editionDate">VOL. XII &middot; AUTUMN</span>
+        <span>&bull;</span>
+        <span>AMSTERDAM</span>
+      </div>
+      <div class="masthead-title">The Chronicle</div>
+      <div class="masthead-right" role="group" aria-label="Switch issue">
+        <button type="button" class="issue-tab is-active" data-issue="0">XII</button>
+        <button type="button" class="issue-tab" data-issue="1">XI</button>
+        <button type="button" class="issue-tab" data-issue="2">X</button>
+        <button type="button" class="stamp-btn" id="stampToggle" aria-pressed="false">STAMP</button>
+      </div>
+    </header>
+
+    <section class="top-strip" aria-label="Issue highlights">
+      <div class="strip-col">
+        <svg class="mini-plate" viewBox="0 0 110 76" fill="none" aria-hidden="true">
+          <rect width="110" height="76" fill="var(--pd-color-surface)"/>
+          <path d="M12 64L38 22l22 28 16-20 22 34H12z" stroke="var(--pd-color-ink)" stroke-width="1.3" fill="var(--pd-color-bg)"/>
+          <circle cx="82" cy="18" r="7" stroke="var(--pd-color-accent)" stroke-width="1.5"/>
+          <path d="M8 64h94" stroke="var(--pd-color-ink)" stroke-width="1.4"/>
+          <path d="M22 64v-8M48 64v-5M74 64v-9" stroke="var(--pd-color-ink)" stroke-width="1"/>
+        </svg>
+        <div>
+          <div class="strip-teaser-head">
+            <span class="strip-teaser-title" id="teaserTitle">Woodblock Grids</span>
+            <span class="badge-new">NEW</span>
+          </div>
+          <p class="strip-teaser-copy" id="teaserCopy">On compressed headlines, handset margins, and the quiet discipline of one orange stamp.</p>
+        </div>
+      </div>
+
+      <div class="strip-col">
+        <span class="center-kicker" id="centerKicker">Digital Broadsheet &middot; No. 12</span>
+        <h2 class="center-display" id="centerDisplay">All Issues!</h2>
+        <span class="center-sub" id="centerSub">A curated ledger of print typography &amp; digital craft</span>
+      </div>
+
+      <div class="strip-col">
+        <button type="button" class="seal-card" id="sealCard" aria-label="Toggle issue stamp highlight">
+          <svg class="seal-sun" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <circle cx="24" cy="24" r="7" fill="currentColor"/>
+            <path d="M24 3v7M24 38v7M3 24h7M38 24h7M9 9l5 5M34 34l5 5M39 9l-5 5M14 34l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span class="seal-meta">
+            <strong id="sealCode">NO. 012</strong>
+            <span>ARCHIVE SEAL</span>
+            <span id="sealStatus">UNSTAMPED</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <div class="banner-band" role="banner">
+      <h1 class="banner-word" id="bannerWord">CHRONICLE</h1>
+    </div>
+
+    <main class="spread" id="spread">
+      <!-- Left Drop-Cap Lead Column -->
+      <article class="spread-col">
+        <div>
+          <div class="byline-row">
+            <span id="leadSection">Front Page &middot; Folio 01</span>
+            <span id="leadByline">By H. Vermeulen</span>
+          </div>
+          <h2 class="lead-headline" id="leadHeadline">The Return of Compressed Lead Type</h2>
+          <p class="lead-copy" id="leadBodyPrimary"></p>
+          <p class="lead-copy-muted" id="leadBodySecondary"></p>
+        </div>
+
+        <div class="story-selector" role="tablist" aria-label="Lead editions">
+          <button type="button" class="story-link is-active" data-issue="0">01 &middot; Lead Type</button>
+          <button type="button" class="story-link" data-issue="1">02 &middot; Rag Paper</button>
+          <button type="button" class="story-link" data-issue="2">03 &middot; Colophon</button>
+        </div>
+      </article>
+
+      <!-- Center Engraved SVG Plate -->
+      <figure class="spread-col" style="margin: 0;">
+        <div>
+          <div class="byline-row">
+            <span>Engraved Plate</span>
+            <span id="plateFig">Fig. XII.A</span>
+          </div>
+          <div class="plate-frame">
+            <svg class="plate-svg" id="plateSvg" viewBox="0 0 360 224" fill="none" aria-hidden="true">
+              <!-- Populated per issue -->
+            </svg>
+          </div>
+          <figcaption class="plate-caption" id="plateCaption"></figcaption>
+        </div>
+        <div class="plate-credit" id="plateCredit">Woodcut line study &middot; Flat parchment stock</div>
+      </figure>
+
+      <!-- Right Bone Cream Dispatch Box -->
+      <aside class="spread-col">
+        <div class="inset-box">
+          <div>
+            <div class="inset-head">
+              <span class="inset-label">Editor's Dispatches</span>
+              <span class="badge-new">INK</span>
+            </div>
+            <ul class="dispatch-list" id="dispatchList">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+
+          <div class="inset-foot">
+            <span id="footFolio">FOLIO 01&ndash;08</span>
+            <span>PRICE: ONE STAMP</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="broadsheet-foot">
+      <span>Matte Parchment &middot; Bone Cream &middot; Ember Seal</span>
+      <span id="footEdition">Printed digitally &middot; Edition XII</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const issues = [
+        {
+          date: 'VOL. XII · AUTUMN',
+          banner: 'CHRONICLE',
+          kicker: 'Digital Broadsheet · No. 12',
+          display: 'All Issues!',
+          sub: 'A curated ledger of print typography & digital craft',
+          teaserTitle: 'Woodblock Grids',
+          teaserCopy: 'On compressed headlines, handset margins, and the quiet discipline of one orange stamp.',
+          seal: 'NO. 012',
+          section: 'Front Page · Folio 01',
+          byline: 'By H. Vermeulen',
+          headline: 'The Return of Compressed Lead Type',
+          drop: 'W',
+          bodyPrimary: 'hen digital pages abandoned paper margins, they traded quiet weight for endless scroll. Yet a tight serif masthead set above crisp vertical rules still commands attention faster than any gradient banner.',
+          bodySecondary: 'Across twelve collected folios, our press pairs Bodoni display blocks with hairline column geometry—reserving a single ember-orange seal for the rare moment that deserves a hand stamp.',
+          fig: 'Fig. XII.A',
+          caption: 'Fig. XII.A — Elevation of the compressed banner frame and vertical folio margins.',
+          folio: 'FOLIO 01–08',
+          footEdition: 'Printed digitally · Edition XII',
+          dispatches: [
+            { tag: '01 · TYPE', title: 'Tracking below zero on poster display banners' },
+            { tag: '02 · STOCK', title: 'Why matte parchment outperforms bleached white' },
+            { tag: '03 · SEAL', title: 'One chromatic stamp keeps monochrome alive' }
+          ],
+          plate: `
+            <rect width="360" height="224" fill="var(--pd-color-surface)"/>
+            <rect x="20" y="20" width="320" height="184" stroke="var(--pd-color-ink)" stroke-width="1.2" fill="var(--pd-color-bg)"/>
+            <path d="M20 74h320M20 162h320M130 74v88M230 74v88" stroke="var(--pd-color-ink)" stroke-width="1"/>
+            <rect x="38" y="34" width="284" height="26" fill="var(--pd-color-ink)"/>
+            <path d="M52 47h256" stroke="var(--pd-color-bg)" stroke-width="3" stroke-dasharray="18 6"/>
+            <circle cx="180" cy="118" r="28" stroke="var(--pd-color-ink)" stroke-width="1.4" fill="none"/>
+            <circle cx="180" cy="118" r="14" stroke="var(--pd-color-accent)" stroke-width="2" fill="none"/>
+            <path d="M180 82v72M144 118h72" stroke="var(--pd-color-ink)" stroke-width="0.9"/>
+            <path d="M36 92h74M36 106h66M36 120h72M36 134h54M248 92h74M248 106h60M248 120h68M248 134h52" stroke="var(--pd-color-ink-muted)" stroke-width="1"/>
+            <path d="M40 182h140" stroke="var(--pd-color-ink)" stroke-width="1.2"/>
+            <rect x="278" y="174" width="42" height="16" fill="var(--pd-color-accent)"/>
+          `
+        },
+        {
+          date: 'VOL. XI · SUMMER',
+          banner: 'BROADSHEET',
+          kicker: 'Paper Monograph · No. 11',
+          display: 'Rag Stock!',
+          sub: 'Field notes on warm neutral contrast & flat ink elevation',
+          teaserTitle: 'Matte Luminance',
+          teaserCopy: 'Studying bone cream panels beside crisp near-black ink hairlines under daylight reading.',
+          seal: 'NO. 011',
+          section: 'Essay · Folio 04',
+          byline: 'By M. Lindqvist',
+          headline: 'Shadows Replaced by Hairline Rules',
+          drop: 'A',
+          bodyPrimary: 'matte drafting desk needs no floating drop shadow to tell you where one sheet stops and the next begins. On warm parchment, a single pixel of ink carries the exact structural certainty of a letterpress rule.',
+          bodySecondary: 'By alternating broadsheet parchment ground with bone-cream inset dispatch boxes, depth emerges purely through tonal stock rather than glossy blur.',
+          fig: 'Fig. XI.B',
+          caption: 'Fig. XI.B — Layered rag paper swatches aligned along the central gutter rule.',
+          folio: 'FOLIO 09–16',
+          footEdition: 'Printed digitally · Edition XI',
+          dispatches: [
+            { tag: '01 · PAPER', title: 'Balancing bone cream and parchment ink ratios' },
+            { tag: '02 · RULES', title: 'Vertical column dividers at 1px hairline weight' },
+            { tag: '03 · CROP', title: 'Sharp 0px corners preserve authentic print tone' }
+          ],
+          plate: `
+            <rect width="360" height="224" fill="var(--pd-color-surface)"/>
+            <rect x="28" y="28" width="160" height="168" fill="var(--pd-color-bg)" stroke="var(--pd-color-ink)" stroke-width="1.3"/>
+            <rect x="114" y="52" width="160" height="128" fill="var(--pd-color-surface-raised)" stroke="var(--pd-color-ink)" stroke-width="1.3"/>
+            <rect x="210" y="34" width="118" height="156" fill="var(--pd-color-ink)"/>
+            <path d="M226 60h86M226 80h74M226 100h82M226 120h62" stroke="var(--pd-color-bg)" stroke-width="1.2"/>
+            <circle cx="294" cy="156" r="14" stroke="var(--pd-color-accent)" stroke-width="2" fill="none"/>
+            <circle cx="294" cy="156" r="5" fill="var(--pd-color-accent)"/>
+            <path d="M46 56h50M46 72h42M46 146h52M46 162h40" stroke="var(--pd-color-ink-muted)" stroke-width="1"/>
+          `
+        },
+        {
+          date: 'VOL. X · SPRING',
+          banner: 'ARCHIVIST',
+          kicker: 'Collector Issue · No. 10',
+          display: 'Colophon!',
+          sub: 'Postal seals, numbered folios & enduring print marks',
+          teaserTitle: 'The Ember Seal',
+          teaserCopy: 'Why a perforated stamp carries more authority than a page full of colored buttons.',
+          seal: 'NO. 010',
+          section: 'Archive · Folio 07',
+          byline: 'By E. Novak',
+          headline: 'One Stamp Seals the Whole Edition',
+          drop: 'M',
+          bodyPrimary: 'onochrome pages invite calm reading, yet a reader always seeks a single anchor for the eye. One ember-orange postal seal perched beside the masthead marks the current issue with unmistakable warmth.',
+          bodySecondary: 'Restraint is what keeps the seal vivid: repeat it across twelve boxes and the ink turns noisy; place it twice and the broadsheet feels hand-numbered.',
+          fig: 'Fig. X.C',
+          caption: 'Fig. X.C — Sunburst registration seal geometry and dashed perforation pitch.',
+          folio: 'FOLIO 17–24',
+          footEdition: 'Printed digitally · Edition X',
+          dispatches: [
+            { tag: '01 · MARK', title: 'Perforated borders echo collectible press stamps' },
+            { tag: '02 · INDEX', title: 'Sequential folio numbers anchor archival memory' },
+            { tag: '03 · PACE', title: 'Balanced three-column rhythm avoids clutter' }
+          ],
+          plate: `
+            <rect width="360" height="224" fill="var(--pd-color-surface)"/>
+            <rect x="74" y="26" width="212" height="172" rx="10" fill="var(--pd-color-surface-raised)" stroke="var(--pd-color-ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
+            <circle cx="180" cy="112" r="52" stroke="var(--pd-color-ink)" stroke-width="1.2" fill="none"/>
+            <circle cx="180" cy="112" r="36" stroke="var(--pd-color-accent)" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+            <circle cx="180" cy="112" r="14" fill="var(--pd-color-accent)"/>
+            <path d="M180 48v24M180 152v24M116 112h24M220 112h24M135 67l17 17M208 140l17 17M225 67l-17 17M152 140l-17 17" stroke="var(--pd-color-ink)" stroke-width="1.4" stroke-linecap="round"/>
+          `
+        }
+      ];
+
+      const isCapture = new URLSearchParams(location.search).get('capture') === '1';
+      const root = document.documentElement;
+      const els = {
+        issueTabs: [...document.querySelectorAll('.issue-tab')],
+        storyLinks: [...document.querySelectorAll('.story-link')],
+        editionDate: document.getElementById('editionDate'),
+        bannerWord: document.getElementById('bannerWord'),
+        centerKicker: document.getElementById('centerKicker'),
+        centerDisplay: document.getElementById('centerDisplay'),
+        centerSub: document.getElementById('centerSub'),
+        teaserTitle: document.getElementById('teaserTitle'),
+        teaserCopy: document.getElementById('teaserCopy'),
+        sealCode: document.getElementById('sealCode'),
+        sealStatus: document.getElementById('sealStatus'),
+        sealCard: document.getElementById('sealCard'),
+        stampToggle: document.getElementById('stampToggle'),
+        leadSection: document.getElementById('leadSection'),
+        leadByline: document.getElementById('leadByline'),
+        leadHeadline: document.getElementById('leadHeadline'),
+        leadBodyPrimary: document.getElementById('leadBodyPrimary'),
+        leadBodySecondary: document.getElementById('leadBodySecondary'),
+        plateFig: document.getElementById('plateFig'),
+        plateSvg: document.getElementById('plateSvg'),
+        plateCaption: document.getElementById('plateCaption'),
+        dispatchList: document.getElementById('dispatchList'),
+        footFolio: document.getElementById('footFolio'),
+        footEdition: document.getElementById('footEdition')
+      };
+
+      let activeIssue = 0;
+      let activeDispatch = 0;
+      let stamped = false;
+
+      function renderDispatches(issue) {
+        els.dispatchList.innerHTML = '';
+        issue.dispatches.forEach((item, idx) => {
+          const li = document.createElement('li');
+          li.className = 'dispatch-item';
+          li.innerHTML = `
+            <button type="button" class="dispatch-btn${idx === activeDispatch ? ' is-active' : ''}">
+              <span class="dispatch-meta"><span class="dispatch-dot" aria-hidden="true"></span><span>${item.tag}</span></span>
+              <span class="dispatch-title">${item.title}</span>
+            </button>
+          `;
+          li.querySelector('button').addEventListener('click', () => {
+            activeDispatch = idx;
+            renderDispatches(issue);
+          });
+          els.dispatchList.appendChild(li);
+        });
+      }
+
+      function renderIssue(index) {
+        activeIssue = index;
+        const issue = issues[index];
+        els.issueTabs.forEach((btn, i) => btn.classList.toggle('is-active', i === index));
+        els.storyLinks.forEach((btn, i) => btn.classList.toggle('is-active', i === index));
+        els.editionDate.textContent = issue.date;
+        els.bannerWord.textContent = issue.banner;
+        els.centerKicker.textContent = issue.kicker;
+        els.centerDisplay.textContent = issue.display;
+        els.centerSub.textContent = issue.sub;
+        els.teaserTitle.textContent = issue.teaserTitle;
+        els.teaserCopy.textContent = issue.teaserCopy;
+        els.sealCode.textContent = issue.seal;
+        els.leadSection.textContent = issue.section;
+        els.leadByline.textContent = issue.byline;
+        els.leadHeadline.textContent = issue.headline;
+        els.leadBodyPrimary.innerHTML = `<span class="drop-cap">${issue.drop}</span>${issue.bodyPrimary}`;
+        els.leadBodySecondary.textContent = issue.bodySecondary;
+        els.plateFig.textContent = issue.fig;
+        els.plateSvg.innerHTML = issue.plate;
+        els.plateCaption.textContent = issue.caption;
+        els.footFolio.textContent = issue.folio;
+        els.footEdition.textContent = issue.footEdition;
+        renderDispatches(issue);
+      }
+
+      function setStamped(val) {
+        stamped = val;
+        els.sealCard.classList.toggle('is-stamped', val);
+        els.stampToggle.setAttribute('aria-pressed', String(val));
+        els.sealStatus.textContent = val ? 'STAMPED' : 'UNSTAMPED';
+        root.style.setProperty('--stamp-rotate', val ? '0deg' : '-3deg');
+        root.style.setProperty('--stamp-scale', val ? '1.04' : '1');
+      }
+
+      [...els.issueTabs, ...els.storyLinks].forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeDispatch = 0;
+          renderIssue(Number(btn.dataset.issue));
+        });
+      });
+
+      els.sealCard.addEventListener('click', () => setStamped(!stamped));
+      els.stampToggle.addEventListener('click', () => setStamped(!stamped));
+
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+      const easeInOutCubic = (t) => {
+        const x = clamp01(t);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+
+      function seek(ms) {
+        const t = ((ms % 7000) + 7000) % 7000;
+        let idx = 0;
+        let isStamped = false;
+        let stampScale = 1;
+        let stampRotate = -3;
+        let opacity = 1;
+        let shift = 0;
+        let bannerShift = 0;
+        let dispatchIdx = 0;
+
+        if (t < 1300) {
+          idx = 0;
+          isStamped = false;
+        } else if (t < 2900) {
+          const p = easeOutCubic((t - 1300) / 550);
+          idx = 0;
+          isStamped = p > 0.25;
+          stampScale = 1.15 - 0.11 * p;
+          stampRotate = -10 + 10 * p;
+        } else if (t < 5200) {
+          const local = t - 2900;
+          isStamped = true;
+          stampScale = 1.04;
+          stampRotate = 0;
+          if (local < 260) {
+            const p = easeInOutCubic(local / 260);
+            idx = 0;
+            opacity = 1 - p;
+            shift = -10 * p;
+            bannerShift = -16 * p;
+          } else if (local < 680) {
+            const p = easeOutCubic((local - 260) / 420);
+            idx = 1;
+            opacity = p;
+            shift = 10 * (1 - p);
+            bannerShift = 16 * (1 - p);
+          } else {
+            idx = 1;
+            opacity = 1;
+            shift = 0;
+            bannerShift = 0;
+            dispatchIdx = local > 1200 ? 1 : 0;
+          }
+        } else {
+          const local = t - 5200;
+          if (local < 800) {
+            idx = 1;
+            isStamped = true;
+            dispatchIdx = 1;
+          } else if (local < 1150) {
+            const p = easeInOutCubic((local - 800) / 350);
+            idx = 1;
+            isStamped = p < 0.5;
+            opacity = 1 - p;
+            shift = -8 * p;
+            bannerShift = -12 * p;
+          } else {
+            const p = easeOutCubic((local - 1150) / 650);
+            idx = 0;
+            isStamped = false;
+            opacity = p;
+            shift = 8 * (1 - p);
+            bannerShift = 12 * (1 - p);
+          }
+        }
+
+        activeDispatch = dispatchIdx;
+        renderIssue(idx);
+        els.sealCard.classList.toggle('is-stamped', isStamped);
+        els.stampToggle.setAttribute('aria-pressed', String(isStamped));
+        els.sealStatus.textContent = isStamped ? 'STAMPED' : 'UNSTAMPED';
+        root.style.setProperty('--stamp-scale', stampScale.toFixed(3));
+        root.style.setProperty('--stamp-rotate', `${stampRotate.toFixed(2)}deg`);
+        root.style.setProperty('--spread-opacity', opacity.toFixed(4));
+        root.style.setProperty('--spread-shift', `${shift.toFixed(2)}px`);
+        root.style.setProperty('--banner-shift', `${bannerShift.toFixed(2)}px`);
+      }
+
+      renderIssue(0);
+
+      if (isCapture) {
+        document.body.classList.add('capture-mode');
+        seek(0);
+      }
+
+      window.__demoCapture = {
+        durationMs: 7000,
+        fps: 24,
+        seek
+      };
+    })();
+  </script>
+</body>
+</html>

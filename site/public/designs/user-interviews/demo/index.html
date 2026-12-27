@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fieldnote — Qualitative Study Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.974 0.006 185.3);
+      --pd-color-surface: oklch(0.946 0.013 202.9);
+      --pd-color-surface-raised: oklch(1.000 0.000 89.9);
+      --pd-color-surface-recessed: oklch(0.937 0.014 53.3);
+      --pd-color-border: oklch(0.866 0.019 200.8);
+      --pd-color-border-strong: oklch(0.364 0.056 198.5);
+      --pd-color-ink: oklch(0.218 0.000 89.9);
+      --pd-color-ink-muted: oklch(0.426 0.017 224.9);
+      --pd-color-accent: oklch(0.439 0.064 198.0);
+      --pd-color-accent-ink: oklch(0.985 0.003 185.0);
+      --pd-color-navy: oklch(0.318 0.079 257.6);
+      --pd-color-forest: oklch(0.444 0.075 176.1);
+      --pd-color-sage: oklch(0.724 0.088 174.5);
+      --pd-color-sea-foam: oklch(0.893 0.024 199.9);
+      --pd-color-rose: oklch(0.792 0.053 348.2);
+      --pd-color-charcoal-navy: oklch(0.313 0.017 227.2);
+      --pd-color-illus-ink: oklch(0.242 0.009 341.1);
+
+      --pd-font-display: 'Source Serif 4', 'Lora', 'Crimson Pro', Georgia, serif;
+      --pd-font-body: 'DM Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      --pd-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+      --pd-radius-sm: 12px;
+      --pd-radius-md: 24px;
+      --pd-radius-lg: 48px;
+      --pd-radius-full: 9999px;
+
+      --pd-motion-fast: 150ms;
+      --pd-motion-base: 240ms;
+      --pd-motion-exit: 140ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --stroke-offset: 0;
+      --detail-opacity: 1;
+      --detail-shift: 0px;
+      --spark-opacity: 1;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body.capture-mode *,
+    body.capture-mode *::before,
+    body.capture-mode *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    button {
+      font-family: var(--pd-font-body);
+      cursor: pointer;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--pd-color-accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* ---------- Top Bar ---------- */
+    .topbar {
+      height: 50px;
+      border-bottom: 1px solid var(--pd-color-border);
+      background-color: var(--pd-color-bg);
+    }
+
+    .topbar-inner {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--pd-color-ink);
+      text-decoration: none;
+      width: fit-content;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: var(--pd-font-display);
+      font-size: 21px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link {
+      background: transparent;
+      border: 0;
+      border-radius: var(--pd-radius-full);
+      padding: 7px 14px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--pd-color-charcoal-navy);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active {
+      background-color: var(--pd-color-surface);
+      color: var(--pd-color-accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 18px;
+      border-radius: var(--pd-radius-lg);
+      font-size: 13.5px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), color var(--pd-motion-fast) var(--pd-motion-ease), border-color var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
+      white-space: nowrap;
+    }
+
+    .pill-btn:active {
+      transform: translateY(1px);
+    }
+
+    .pill-teal {
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+    }
+
+    .pill-teal:hover {
+      background-color: var(--pd-color-forest);
+    }
+
+    .pill-navy {
+      background-color: var(--pd-color-navy);
+      color: var(--pd-color-accent-ink);
+    }
+
+    .pill-navy:hover {
+      opacity: 0.92;
+    }
+
+    .pill-ghost {
+      background: transparent;
+      border-color: var(--pd-color-border-strong);
+      color: var(--pd-color-border-strong);
+    }
+
+    .pill-ghost:hover {
+      background-color: var(--pd-color-surface);
+    }
+
+    /* ---------- Study Header & Stats Band ---------- */
+    .desk {
+      padding: 16px 0 16px;
+    }
+
+    .hero-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.72fr);
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      color: var(--pd-color-border-strong);
+      margin-bottom: 6px;
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-accent);
+    }
+
+    .hero-title {
+      font-family: var(--pd-font-display);
+      font-size: 38px;
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: var(--pd-color-ink);
+    }
+
+    .hero-title em {
+      font-weight: 700;
+      font-style: italic;
+      color: var(--pd-color-accent);
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 14px;
+      color: var(--pd-color-ink-muted);
+      max-width: 600px;
+    }
+
+    .stats-strip {
+      background-color: var(--pd-color-surface-recessed);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-sm);
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-cell {
+      padding-left: 12px;
+      border-left: 1px solid var(--pd-color-border);
+    }
+
+    .stat-cell:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .stat-val {
+      font-family: var(--pd-font-mono);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      display: block;
+    }
+
+    .stat-lbl {
+      font-family: var(--pd-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink-muted);
+    }
+
+    /* ---------- Filter Pill Strip ---------- */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border-radius: var(--pd-radius-full);
+      border: 1px solid var(--pd-color-border);
+      background-color: var(--pd-color-surface);
+      color: var(--pd-color-charcoal-navy);
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), color var(--pd-motion-fast) var(--pd-motion-ease), border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .chip:hover {
+      border-color: var(--pd-color-accent);
+    }
+
+    .chip.is-active {
+      background-color: var(--pd-color-accent);
+      border-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+    }
+
+    /* ---------- Main Two-Column Study Workspace ---------- */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.06fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .note-card {
+      text-align: left;
+      border-radius: var(--pd-radius-sm);
+      border: 1.5px solid var(--pd-color-border);
+      padding: 14px 15px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 194px;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease), opacity var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .note-card.is-mint {
+      background-color: var(--pd-color-surface);
+    }
+
+    .note-card.is-blush {
+      background-color: var(--pd-color-surface-recessed);
+    }
+
+    .note-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--pd-color-border-strong);
+    }
+
+    .note-card.is-selected {
+      border-color: var(--pd-color-accent);
+    }
+
+    .note-card.is-dimmed {
+      opacity: 0.42;
+    }
+
+    .note-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .note-id {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--pd-color-charcoal-navy);
+    }
+
+    .note-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: var(--pd-radius-full);
+      background-color: var(--pd-color-accent);
+    }
+
+    .note-dot.is-navy {
+      background-color: var(--pd-color-navy);
+    }
+
+    .note-dot.is-rose {
+      background-color: var(--pd-color-illus-ink);
+    }
+
+    .note-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: var(--pd-radius-full);
+      font-family: var(--pd-font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      background-color: var(--pd-color-rose);
+    }
+
+    .note-tag.is-sea {
+      background-color: var(--pd-color-sea-foam);
+    }
+
+    .note-quote {
+      font-family: var(--pd-font-display);
+      font-size: 15.5px;
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--pd-color-ink);
+      margin: 0;
+    }
+
+    .note-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--pd-color-ink-muted);
+      border-top: 1px solid var(--pd-color-border);
+      padding-top: 8px;
+    }
+
+    /* Right Active Detail Card */
+    .detail-panel {
+      background-color: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      padding: 16px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .detail-inner {
+      opacity: var(--detail-opacity);
+      transform: translateY(var(--detail-shift));
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease), transform var(--pd-motion-base) var(--pd-motion-ease);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sketch-window {
+      background-color: var(--pd-color-surface);
+      border: 1.5px solid var(--pd-color-illus-ink);
+      border-radius: var(--pd-radius-sm);
+      overflow: hidden;
+    }
+
+    .sketch-bar {
+      height: 22px;
+      background-color: var(--pd-color-sea-foam);
+      border-bottom: 1.5px solid var(--pd-color-illus-ink);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      color: var(--pd-color-illus-ink);
+    }
+
+    .sketch-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .sketch-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--pd-radius-full);
+      border: 1.2px solid var(--pd-color-illus-ink);
+      background-color: var(--pd-color-surface-raised);
+    }
+
+    .sketch-svg {
+      display: block;
+      width: 100%;
+      height: 92px;
+    }
+
+    .underline-draw {
+      stroke-dasharray: 220;
+      stroke-dashoffset: var(--stroke-offset);
+      transition: stroke-dashoffset var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .doodle-spark {
+      opacity: var(--spark-opacity);
+      transition: opacity var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .detail-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .detail-quote {
+      font-family: var(--pd-font-display);
+      font-size: 18.5px;
+      line-height: 1.26;
+      color: var(--pd-color-ink);
+      margin: 0;
+    }
+
+    .detail-checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .detail-checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.38;
+      color: var(--pd-color-charcoal-navy);
+    }
+
+    .check-mark {
+      color: var(--pd-color-accent);
+      font-weight: 700;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--pd-color-border);
+    }
+
+    .detail-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pin-status {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background-color: var(--pd-color-navy);
+      color: var(--pd-color-accent-ink);
+      padding: 8px 16px;
+      border-radius: var(--pd-radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
+      z-index: 40;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .hero-row,
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .notes-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-pills {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#desk" class="brand" aria-label="Fieldnote Home">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="7" fill="var(--pd-color-surface)" stroke="var(--pd-color-illus-ink)" stroke-width="1.6"/>
+          <path d="M8 10h12M8 14.5h8M8 19h5" stroke="var(--pd-color-accent)" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="20" cy="18.5" r="3.2" fill="var(--pd-color-rose)" stroke="var(--pd-color-illus-ink)" stroke-width="1.2"/>
+        </svg>
+        <span class="brand-name">Fieldnote</span>
+      </a>
+
+      <nav class="nav-pills" aria-label="Primary sections">
+        <button type="button" class="nav-link is-active">Overview</button>
+        <button type="button" class="nav-link">Cohorts</button>
+        <button type="button" class="nav-link">Synthesis</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="pill-btn pill-ghost" id="exportBtn">Export brief</button>
+        <button type="button" class="pill-btn pill-teal" id="newStudyBtn">New Study</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="desk" class="desk">
+    <div class="container">
+      <section class="hero-row">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>Study 04 &middot; Qualitative Desk</span>
+          </div>
+          <h1 class="hero-title">Field notes that turn <em>conversations</em> into clarity.</h1>
+          <p class="hero-sub">Sort session excerpts by cohort, inspect annotated quotes, and pin verified insights without losing the human voice behind them.</p>
+        </div>
+
+        <div class="stats-strip" aria-label="Study metrics">
+          <div class="stat-cell">
+            <span class="stat-val" id="statSessions">28</span>
+            <span class="stat-lbl">Interviews</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-val">04</span>
+            <span class="stat-lbl">Cohorts</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-val" id="statPinned">01</span>
+            <span class="stat-lbl">Pinned</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="filter-bar" aria-label="Cohort filters">
+        <div class="filter-group" role="tablist" aria-label="Participant cohorts">
+          <button type="button" class="chip is-active" data-filter="all">All Participants</button>
+          <button type="button" class="chip" data-filter="buyers">First-time Buyers</button>
+          <button type="button" class="chip" data-filter="admins">Team Admins</button>
+          <button type="button" class="chip" data-filter="readers">Daily Readers</button>
+        </div>
+        <button type="button" class="pill-btn pill-navy" id="compareBtn" style="height: 32px; font-size: 12.5px; padding: 0 15px;">Compare Themes</button>
+      </section>
+
+      <section class="workspace">
+        <!-- Left 2x2 Field Note Cards -->
+        <div class="notes-grid" id="notesGrid">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Right Active Transcript & Hand-Drawn Annotation -->
+        <aside class="detail-panel" aria-label="Active field note detail">
+          <div class="detail-inner" id="detailInner">
+            <div class="sketch-window">
+              <div class="sketch-bar">
+                <div class="sketch-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span id="sketchTitle">session-p04.note</span>
+              </div>
+              <svg class="sketch-svg" viewBox="0 0 480 112" fill="none" aria-hidden="true">
+                <!-- Soft washes -->
+                <circle cx="88" cy="58" r="34" fill="var(--pd-color-sea-foam)"/>
+                <rect x="338" y="20" width="112" height="58" rx="10" fill="var(--pd-color-surface-recessed)" stroke="var(--pd-color-illus-ink)" stroke-width="1.6"/>
+                <!-- Hand-drawn participant bust -->
+                <circle cx="88" cy="46" r="15" fill="var(--pd-color-surface-recessed)" stroke="var(--pd-color-illus-ink)" stroke-width="1.8"/>
+                <path d="M60 88c2-15 13-22 28-22s26 7 28 22" fill="var(--pd-color-sage)" stroke="var(--pd-color-illus-ink)" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M82 44h2M94 44h2M84 52c2.5 2 5.5 2 8 0" stroke="var(--pd-color-illus-ink)" stroke-width="1.6" stroke-linecap="round"/>
+                <!-- Speech bubble & drawn highlighter underline -->
+                <rect x="142" y="22" width="176" height="62" rx="12" fill="var(--pd-color-surface-raised)" stroke="var(--pd-color-illus-ink)" stroke-width="1.6"/>
+                <path d="M142 54l-12 6 12 6" fill="var(--pd-color-surface-raised)" stroke="var(--pd-color-illus-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M162 42h132M162 56h104M162 70h78" stroke="var(--pd-color-charcoal-navy)" stroke-width="1.6" stroke-linecap="round"/>
+                <path class="underline-draw" d="M160 61h116" stroke="var(--pd-color-rose)" stroke-width="7" stroke-linecap="round" opacity="0.82"/>
+                <!-- Sticky tab card -->
+                <path d="M356 40h76M356 54h54" stroke="var(--pd-color-illus-ink)" stroke-width="1.6" stroke-linecap="round"/>
+                <rect x="352" y="13" width="44" height="12" rx="6" fill="var(--pd-color-rose)" stroke="var(--pd-color-illus-ink)" stroke-width="1.3"/>
+                <!-- Floating doodle sparkles -->
+                <g class="doodle-spark" stroke="var(--pd-color-accent)" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M324 88v10M319 93h10"/>
+                  <path d="M40 24v8M36 28h8"/>
+                </g>
+                <circle class="doodle-spark" cx="452" cy="92" r="5" fill="var(--pd-color-sage)" stroke="var(--pd-color-illus-ink)" stroke-width="1.3"/>
+              </svg>
+            </div>
+
+            <div class="detail-meta-row">
+              <span class="note-id" id="detailId"><span class="note-dot" aria-hidden="true"></span><span>P-04 &middot; Daily Reader</span></span>
+              <span class="note-tag" id="detailTag">Trust</span>
+            </div>
+
+            <blockquote class="detail-quote" id="detailQuote"></blockquote>
+
+            <ul class="detail-checklist" id="detailChecklist"></ul>
+          </div>
+
+          <div class="detail-actions">
+            <span class="pin-status" id="pinStatus">1 insight pinned to brief</span>
+            <div class="detail-btn-group">
+              <button type="button" class="pill-btn pill-ghost" id="nextNoteBtn" style="height: 34px; font-size: 13px; padding: 0 14px;">Next note</button>
+              <button type="button" class="pill-btn pill-teal" id="pinBtn" style="height: 34px; font-size: 13px; padding: 0 16px;">Pin Insight</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const notes = [
+        {
+          id: 'P-04',
+          cohort: 'readers',
+          cohortLabel: 'Daily Reader',
+          dotClass: '',
+          surfaceClass: 'is-mint',
+          tag: 'Trust',
+          tagClass: '',
+          time: '14 min mark',
+          sketchFile: 'session-p04.note',
+          shortQuote: '“When the screen stays calm like paper, I stop skimming and actually read the caveats.”',
+          fullQuote: '“When the screen stays calm like paper, I stop skimming and actually read the caveats before clicking share.”',
+          checks: [
+            'Warm mint canvas lowered reading fatigue during 30-minute review sessions.',
+            'Mono eyebrows helped jump straight to study dates without cluttering prose.',
+            'Single deep-teal button clarified the final export action immediately.'
+          ]
+        },
+        {
+          id: 'P-11',
+          cohort: 'admins',
+          cohortLabel: 'Team Admin',
+          dotClass: 'is-navy',
+          surfaceClass: 'is-blush',
+          tag: 'Onboarding',
+          tagClass: 'is-sea',
+          time: '09 min mark',
+          sketchFile: 'session-p11.note',
+          shortQuote: '“Tagging interviews inline meant our Monday sync finally focused on themes, not raw clips.”',
+          fullQuote: '“Tagging interviews inline meant our Monday sync finally focused on real themes, not hunting through forty minutes of raw clips.”',
+          checks: [
+            'Shared cohort pills eliminated three separate spreadsheet tabs.',
+            'Blush quote cards made edge-case feedback visibly stand apart.',
+            'Admins asked for one-click PDF export for stakeholder recaps.'
+          ]
+        },
+        {
+          id: 'P-17',
+          cohort: 'buyers',
+          cohortLabel: 'First-time Buyer',
+          dotClass: 'is-rose',
+          surfaceClass: 'is-blush',
+          tag: 'Clarity',
+          tagClass: '',
+          time: '21 min mark',
+          sketchFile: 'session-p17.note',
+          shortQuote: '“The hand-drawn note sketches made the survey feel written by humans, not a robot.”',
+          fullQuote: '“The hand-drawn note sketches made the follow-up feel written by real researchers, so I answered honestly instead of rushing.”',
+          checks: [
+            'Approachable line illustrations lifted completion rate on open prompts.',
+            'Clear pill hierarchy kept optional filters from feeling mandatory.',
+            'Participants spent twice as long revising final written feedback.'
+          ]
+        },
+        {
+          id: 'P-23',
+          cohort: 'admins',
+          cohortLabel: 'Team Admin',
+          dotClass: 'is-navy',
+          surfaceClass: 'is-mint',
+          tag: 'Synthesis',
+          tagClass: 'is-sea',
+          time: '05 min mark',
+          sketchFile: 'session-p23.note',
+          shortQuote: '“Two button colors—teal for action, navy for comparison—stopped accidental exports.”',
+          fullQuote: '“Two distinct button colors—teal for primary action, navy for comparison—stopped accidental exports during live workshops.”',
+          checks: [
+            'Dual-track button pairing shortened moderator training time.',
+            'High-contrast ink labels stayed crisp on conference room projectors.',
+            'Flat color layering printed cleanly in monochrome handouts.'
+          ]
+        }
+      ];
+
+      const isCapture = new URLSearchParams(location.search).get('capture') === '1';
+      const root = document.documentElement;
+      const els = {
+        notesGrid: document.getElementById('notesGrid'),
+        chips: [...document.querySelectorAll('.chip')],
+        sketchTitle: document.getElementById('sketchTitle'),
+        detailId: document.getElementById('detailId'),
+        detailTag: document.getElementById('detailTag'),
+        detailQuote: document.getElementById('detailQuote'),
+        detailChecklist: document.getElementById('detailChecklist'),
+        pinBtn: document.getElementById('pinBtn'),
+        pinStatus: document.getElementById('pinStatus'),
+        statPinned: document.getElementById('statPinned'),
+        nextNoteBtn: document.getElementById('nextNoteBtn'),
+        compareBtn: document.getElementById('compareBtn'),
+        exportBtn: document.getElementById('exportBtn'),
+        newStudyBtn: document.getElementById('newStudyBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      let activeFilter = 'all';
+      let activeIndex = 0;
+      const pinnedIds = new Set(['P-04']);
+      let toastTimer = null;
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('is-visible'), 1800);
+      }
+
+      function renderCards() {
+        els.notesGrid.innerHTML = '';
+        notes.forEach((n, idx) => {
+          const matches = activeFilter === 'all' || n.cohort === activeFilter;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `note-card ${n.surfaceClass}${idx === activeIndex ? ' is-selected' : ''}${!matches ? ' is-dimmed' : ''}`;
+          btn.innerHTML = `
+            <div>
+              <div class="note-card-top">
+                <span class="note-id"><span class="note-dot ${n.dotClass}" aria-hidden="true"></span><span>${n.id}</span></span>
+                <span class="note-tag ${n.tagClass}">${n.tag}</span>
+              </div>
+              <p class="note-quote" style="margin-top: 12px;">${n.shortQuote}</p>
+            </div>
+            <div class="note-foot">
+              <span>${n.cohortLabel}</span>
+              <span>${pinnedIds.has(n.id) ? 'Pinned' : n.time}</span>
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            activeIndex = idx;
+            renderAll();
+          });
+          els.notesGrid.appendChild(btn);
+        });
+      }
+
+      function renderDetail() {
+        const n = notes[activeIndex];
+        els.sketchTitle.textContent = n.sketchFile;
+        els.detailId.innerHTML = `<span class="note-dot ${n.dotClass}" aria-hidden="true"></span><span>${n.id} &middot; ${n.cohortLabel}</span>`;
+        els.detailTag.textContent = n.tag;
+        els.detailTag.className = `note-tag ${n.tagClass}`;
+        els.detailQuote.textContent = n.fullQuote;
+        els.detailChecklist.innerHTML = n.checks.map((c) => `<li><span class="check-mark" aria-hidden="true">&#10003;</span><span>${c}</span></li>`).join('');
+        const isPinned = pinnedIds.has(n.id);
+        els.pinBtn.textContent = isPinned ? 'Pinned' : 'Pin Insight';
+        els.statPinned.textContent = String(pinnedIds.size).padStart(2, '0');
+        els.pinStatus.textContent = `${pinnedIds.size} insight${pinnedIds.size === 1 ? '' : 's'} pinned to brief`;
+      }
+
+      function renderAll() {
+        els.chips.forEach((c) => c.classList.toggle('is-active', c.dataset.filter === activeFilter));
+        renderCards();
+        renderDetail();
+      }
+
+      els.chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          activeFilter = chip.dataset.filter;
+          const firstMatch = notes.findIndex((n) => activeFilter === 'all' || n.cohort === activeFilter);
+          if (firstMatch >= 0) activeIndex = firstMatch;
+          renderAll();
+        });
+      });
+
+      els.pinBtn.addEventListener('click', () => {
+        const id = notes[activeIndex].id;
+        if (pinnedIds.has(id)) {
+          pinnedIds.delete(id);
+          showToast(`Removed ${id} from brief`);
+        } else {
+          pinnedIds.add(id);
+          showToast(`Pinned ${id} to brief`);
+        }
+        renderAll();
+      });
+
+      els.nextNoteBtn.addEventListener('click', () => {
+        activeIndex = (activeIndex + 1) % notes.length;
+        renderAll();
+      });
+
+      els.compareBtn.addEventListener('click', () => showToast('Comparing 4 cohort themes'));
+      els.exportBtn.addEventListener('click', () => showToast('Study brief exported'));
+      els.newStudyBtn.addEventListener('click', () => showToast('New study template ready'));
+
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+      const easeInOutCubic = (t) => {
+        const x = clamp01(t);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+
+      function seek(ms) {
+        const t = ((ms % 7000) + 7000) % 7000;
+        let filter = 'all';
+        let idx = 0;
+        let strokeOffset = 0;
+        let opacity = 1;
+        let shift = 0;
+        let sparkOpacity = 1;
+        pinnedIds.clear();
+        pinnedIds.add('P-04');
+
+        if (t < 1300) {
+          filter = 'all';
+          idx = 0;
+          strokeOffset = 0;
+          sparkOpacity = 1;
+        } else if (t < 2900) {
+          const p = easeOutCubic((t - 1300) / 900);
+          filter = 'all';
+          idx = 0;
+          strokeOffset = 220 * (1 - p);
+          sparkOpacity = 0.4 + 0.6 * p;
+        } else if (t < 5200) {
+          const local = t - 2900;
+          filter = 'admins';
+          if (local < 260) {
+            const p = easeInOutCubic(local / 260);
+            idx = 0;
+            opacity = 1 - p;
+            shift = -10 * p;
+            strokeOffset = 0;
+          } else if (local < 680) {
+            const p = easeOutCubic((local - 260) / 420);
+            idx = 1;
+            opacity = p;
+            shift = 10 * (1 - p);
+            strokeOffset = 220 * (1 - p);
+          } else {
+            idx = 1;
+            opacity = 1;
+            shift = 0;
+            strokeOffset = 0;
+            if (local > 1100) pinnedIds.add('P-11');
+          }
+        } else {
+          const local = t - 5200;
+          if (local < 850) {
+            filter = 'admins';
+            idx = 1;
+            pinnedIds.add('P-11');
+          } else if (local < 1200) {
+            const p = easeInOutCubic((local - 850) / 350);
+            filter = 'admins';
+            idx = 1;
+            opacity = 1 - p;
+            shift = -8 * p;
+          } else {
+            const p = easeOutCubic((local - 1200) / 600);
+            filter = 'all';
+            idx = 0;
+            opacity = p;
+            shift = 8 * (1 - p);
+          }
+        }
+
+        activeFilter = filter;
+        activeIndex = idx;
+        renderAll();
+        root.style.setProperty('--stroke-offset', strokeOffset.toFixed(1));
+        root.style.setProperty('--detail-opacity', opacity.toFixed(4));
+        root.style.setProperty('--detail-shift', `${shift.toFixed(2)}px`);
+        root.style.setProperty('--spark-opacity', sparkOpacity.toFixed(3));
+      }
+
+      renderAll();
+
+      if (isCapture) {
+        document.body.classList.add('capture-mode');
+        seek(0);
+      }
+
+      window.__demoCapture = {
+        durationMs: 7000,
+        fps: 24,
+        seek
+      };
+    })();
+  </script>
+</body>
+</html>

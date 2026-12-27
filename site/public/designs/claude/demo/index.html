@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scribe — Calm Reasoning Notebook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.979 0.003 106.4);
+      --pd-color-surface: oklch(1.000 0.000 89.9);
+      --pd-color-surface-raised: oklch(1.000 0.000 89.9);
+      --pd-color-surface-recessed: oklch(0.949 0.004 91.4);
+      --pd-color-border: oklch(0.870 0.010 93.6);
+      --pd-color-border-strong: oklch(0.779 0.003 106.5);
+      --pd-color-ink: oklch(0.182 0.000 89.9);
+      --pd-color-ink-muted: oklch(0.475 0.008 88.7);
+      --pd-color-accent: oklch(0.182 0.000 89.9);
+      --pd-color-accent-ink: oklch(0.979 0.003 106.4);
+      --pd-color-clay: oklch(0.672 0.131 38.8);
+      --pd-color-clay-text: oklch(0.531 0.127 37.7);
+      --pd-color-graphite: oklch(0.336 0.005 106.7);
+      --pd-color-pebble: oklch(0.686 0.012 95.2);
+      --pd-color-chalk: oklch(0.924 0.007 97.4);
+      --pd-color-obsidian: oklch(0.000 0.000 0.0);
+
+      --pd-font-display: 'Source Serif 4', 'Newsreader', Charter, Georgia, serif;
+      --pd-font-body: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --pd-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+      --pd-radius-sm: 8px;
+      --pd-radius-md: 16px;
+      --pd-radius-lg: 24px;
+
+      --pd-motion-fast: 150ms;
+      --pd-motion-base: 240ms;
+      --pd-motion-exit: 140ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --spark-rotate: 0deg;
+      --sheet-shift: 0px;
+      --sheet-opacity: 1;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      font-family: var(--pd-font-body);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--pd-color-bg);
+      color: var(--pd-color-ink);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body.capture-mode *,
+    body.capture-mode *::before,
+    body.capture-mode *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    button {
+      font-family: var(--pd-font-body);
+      cursor: pointer;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--pd-color-ink);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* ---------- Top Navigation ---------- */
+    .topbar {
+      height: 50px;
+      background-color: var(--pd-color-bg);
+      border-bottom: 1px solid var(--pd-color-chalk);
+    }
+
+    .topbar-inner {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--pd-color-ink);
+      text-decoration: none;
+      width: fit-content;
+    }
+
+    .brand-spark {
+      width: 22px;
+      height: 22px;
+      color: var(--pd-color-clay);
+      transform: rotate(var(--spark-rotate));
+      transition: transform var(--pd-motion-base) var(--pd-motion-ease);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: var(--pd-font-display);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      padding-left: 8px;
+      border-left: 1px solid var(--pd-color-border);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-pill {
+      background: transparent;
+      border: 0;
+      border-radius: var(--pd-radius-sm);
+      padding: 6px 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--pd-color-graphite);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .nav-pill:hover {
+      background-color: var(--pd-color-surface-recessed);
+      color: var(--pd-color-ink);
+    }
+
+    .nav-pill.is-active {
+      background-color: var(--pd-color-surface-recessed);
+      color: var(--pd-color-ink);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--pd-radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), color var(--pd-motion-fast) var(--pd-motion-ease), border-color var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-dark {
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      border: 1px solid var(--pd-color-accent);
+    }
+
+    .btn-dark:hover {
+      background-color: var(--pd-color-graphite);
+      border-color: var(--pd-color-graphite);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--pd-color-graphite);
+      border: 1px solid var(--pd-color-border);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--pd-color-surface-recessed);
+      border-color: var(--pd-color-border-strong);
+      color: var(--pd-color-ink);
+    }
+
+    /* ---------- Main Reading Desk (fits cleanly in 1280x720) ---------- */
+    .desk {
+      padding: 16px 0 18px;
+    }
+
+    .desk-grid {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 18px;
+      align-items: stretch;
+      min-height: 626px;
+    }
+
+    /* Left Soft Stone Rail */
+    .rail {
+      background-color: var(--pd-color-surface-recessed);
+      border-radius: var(--pd-radius-lg);
+      padding: 16px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--pd-color-chalk);
+    }
+
+    .rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 10px;
+      border-bottom: 1px solid var(--pd-color-border);
+      margin-bottom: 10px;
+    }
+
+    .rail-label {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .rail-count {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-clay-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .topic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .topic-btn {
+      width: 100%;
+      text-align: left;
+      background-color: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--pd-radius-md);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), border-color var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .topic-btn:hover {
+      background-color: var(--pd-color-bg);
+    }
+
+    .topic-btn.is-active {
+      background-color: var(--pd-color-surface);
+      border-color: var(--pd-color-chalk);
+    }
+
+    .topic-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .topic-dot-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topic-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: var(--pd-color-border-strong);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .topic-btn.is-active .topic-dot {
+      background-color: var(--pd-color-clay);
+    }
+
+    .topic-title {
+      font-family: var(--pd-font-display);
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--pd-color-ink);
+    }
+
+    .topic-desc {
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .rail-footer {
+      margin-top: 10px;
+      padding: 12px 10px 4px;
+      border-top: 1px solid var(--pd-color-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rail-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-box {
+      background-color: var(--pd-color-bg);
+      border: 1px solid var(--pd-color-chalk);
+      border-radius: var(--pd-radius-sm);
+      padding: 8px 10px;
+    }
+
+    .stat-num {
+      font-family: var(--pd-font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      font-variant-numeric: tabular-nums;
+      display: block;
+    }
+
+    .stat-key {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .rail-caption {
+      font-size: 11.5px;
+      color: var(--pd-color-ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clay-tiny {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background-color: var(--pd-color-clay);
+      flex-shrink: 0;
+    }
+
+    /* Right Paper White Notebook Sheet */
+    .sheet {
+      background-color: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-chalk);
+      border-radius: var(--pd-radius-lg);
+      padding: 20px 28px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 20px rgba(18, 18, 18, 0.03);
+    }
+
+    .sheet-body {
+      opacity: var(--sheet-opacity);
+      transform: translateY(var(--sheet-shift));
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease), transform var(--pd-motion-base) var(--pd-motion-ease);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .sheet-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .eyebrow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background-color: var(--pd-color-surface-recessed);
+      border-radius: var(--pd-radius-sm);
+      padding: 4px 10px;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--pd-color-clay-text);
+    }
+
+    .sheet-actions-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .sheet-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .sheet-title {
+      font-family: var(--pd-font-display);
+      font-size: 38px;
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--pd-color-ink);
+      margin: 0;
+    }
+
+    .sheet-subtitle {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--pd-color-ink-muted);
+      margin: 8px 0 0;
+      max-width: 620px;
+    }
+
+    .ornament-spark {
+      width: 44px;
+      height: 44px;
+      color: var(--pd-color-clay);
+      transform: rotate(var(--spark-rotate));
+      transition: transform var(--pd-motion-base) var(--pd-motion-ease);
+      flex-shrink: 0;
+    }
+
+    /* Thinking Outline Accordion */
+    .outline-card {
+      background-color: var(--pd-color-surface-recessed);
+      border-radius: var(--pd-radius-md);
+      padding: 14px 16px;
+      border: 1px solid var(--pd-color-chalk);
+    }
+
+    .outline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .outline-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+    }
+
+    .outline-toggle-btn {
+      background: transparent;
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-sm);
+      padding: 3px 9px;
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-graphite);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .outline-toggle-btn:hover {
+      background-color: var(--pd-color-surface);
+      color: var(--pd-color-ink);
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .step-item {
+      border-top: 1px solid var(--pd-color-border);
+    }
+
+    .step-trigger {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 9px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .step-trigger-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .step-num {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--pd-color-clay-text);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--pd-color-graphite);
+    }
+
+    .step-item.is-open .step-title {
+      color: var(--pd-color-ink);
+    }
+
+    .step-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--pd-color-ink-muted);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+      flex-shrink: 0;
+    }
+
+    .step-item.is-open .step-chevron {
+      transform: rotate(180deg);
+    }
+
+    .step-panel {
+      display: none;
+      padding: 0 2px 10px 26px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .step-item.is-open .step-panel {
+      display: block;
+    }
+
+    /* Synthesized Note Prose */
+    .note-prose {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .note-prose p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: var(--pd-color-graphite);
+    }
+
+    .note-points {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .note-point {
+      border: 1px solid var(--pd-color-chalk);
+      border-radius: var(--pd-radius-sm);
+      padding: 10px 12px;
+      background-color: var(--pd-color-bg);
+    }
+
+    .note-point-label {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-clay-text);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .note-point-text {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--pd-color-ink);
+    }
+
+    /* Simulated follow-up thread */
+    .reply-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reply-entry {
+      background-color: var(--pd-color-surface-recessed);
+      border-left: 2px solid var(--pd-color-clay);
+      border-radius: 0 var(--pd-radius-sm) var(--pd-radius-sm) 0;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--pd-color-ink);
+    }
+
+    .reply-entry-q {
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .reply-entry-a {
+      color: var(--pd-color-ink-muted);
+      font-size: 12.5px;
+    }
+
+    /* Bottom Composer */
+    .composer-wrap {
+      border: 1px solid var(--pd-color-border-strong);
+      border-radius: var(--pd-radius-md);
+      padding: 10px 12px;
+      background-color: var(--pd-color-surface);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .composer-wrap.is-focused {
+      border-color: var(--pd-color-ink);
+    }
+
+    .composer-input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      color: var(--pd-color-ink);
+      min-width: 0;
+      padding: 4px 2px;
+    }
+
+    .composer-input::placeholder {
+      color: var(--pd-color-ink-muted);
+    }
+
+    .composer-input:focus {
+      outline: none;
+    }
+
+    .composer-mode {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      background-color: var(--pd-color-surface-recessed);
+      padding: 4px 9px;
+      border-radius: var(--pd-radius-sm);
+      white-space: nowrap;
+    }
+
+    .composer-send {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--pd-radius-sm);
+      border: 0;
+      background-color: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+
+    .composer-send:hover {
+      background-color: var(--pd-color-graphite);
+    }
+
+    .composer-send:active {
+      transform: translateY(1px);
+    }
+
+    /* Dark Colophon Band below fold */
+    .colophon {
+      background-color: var(--pd-color-obsidian);
+      color: var(--pd-color-bg);
+      padding: 28px 0;
+      margin-top: 24px;
+    }
+
+    .colophon-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 13px;
+    }
+
+    .colophon-muted {
+      color: var(--pd-color-pebble);
+      font-family: var(--pd-font-mono);
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background-color: var(--pd-color-ink);
+      color: var(--pd-color-bg);
+      padding: 8px 16px;
+      border-radius: var(--pd-radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--pd-motion-fast) var(--pd-motion-ease), transform var(--pd-motion-fast) var(--pd-motion-ease);
+      z-index: 40;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 940px) {
+      .desk-grid {
+        grid-template-columns: 1fr;
+      }
+      .note-points {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#notebook" class="brand" aria-label="Scribe Notebook">
+        <svg class="brand-spark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5v19M2.5 12h19M5.2 5.2l13.6 13.6M18.8 5.2L5.2 18.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">Scribe</span>
+        <span class="brand-sub">Reasoning Notebook</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Notebook views">
+        <button type="button" class="nav-pill is-active">Notebook</button>
+        <button type="button" class="nav-pill" id="navOutlineBtn">Outline</button>
+        <button type="button" class="nav-pill" id="navResetBtn">Archive</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-ghost" id="copyBtn">Copy note</button>
+        <button type="button" class="btn btn-dark" id="newBtn">New thought</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="notebook" class="desk">
+    <div class="container desk-grid">
+      <!-- Left Soft Stone Topic Rail -->
+      <aside class="rail" aria-label="Saved topics">
+        <div>
+          <div class="rail-head">
+            <span class="rail-label">Notebook Index</span>
+            <span class="rail-count" id="topicCounter">01 / 04</span>
+          </div>
+          <ul class="topic-list" id="topicList">
+            <li>
+              <button type="button" class="topic-btn is-active" data-topic="0">
+                <span class="topic-meta">
+                  <span class="topic-dot-wrap"><span class="topic-dot" aria-hidden="true"></span>Draft 01</span>
+                  <span>6 min</span>
+                </span>
+                <span class="topic-title">On Slow Interfaces</span>
+                <span class="topic-desc">Why calm cadence improves reading depth.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="topic-btn" data-topic="1">
+                <span class="topic-meta">
+                  <span class="topic-dot-wrap"><span class="topic-dot" aria-hidden="true"></span>Draft 02</span>
+                  <span>4 min</span>
+                </span>
+                <span class="topic-title">Paper vs. Glass Contrast</span>
+                <span class="topic-desc">Choosing warm bone surfaces over glare.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="topic-btn" data-topic="2">
+                <span class="topic-meta">
+                  <span class="topic-dot-wrap"><span class="topic-dot" aria-hidden="true"></span>Draft 03</span>
+                  <span>5 min</span>
+                </span>
+                <span class="topic-title">Designing for Ambiguity</span>
+                <span class="topic-desc">How outlines keep open questions legible.</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="topic-btn" data-topic="3">
+                <span class="topic-meta">
+                  <span class="topic-dot-wrap"><span class="topic-dot" aria-hidden="true"></span>Draft 04</span>
+                  <span>3 min</span>
+                </span>
+                <span class="topic-title">Notes on Quiet Motion</span>
+                <span class="topic-desc">Letting a single mark carry movement.</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="rail-footer">
+          <div class="rail-stats">
+            <div class="stat-box">
+              <span class="stat-num" id="statWords">412</span>
+              <span class="stat-key">Words</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" id="statSteps">3 steps</span>
+              <span class="stat-key">Outline</span>
+            </div>
+          </div>
+          <div class="rail-caption">
+            <span class="clay-tiny" aria-hidden="true"></span>
+            <span>Warm parchment &middot; monochrome ink</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Paper White Main Sheet -->
+      <section class="sheet" aria-label="Active reasoning sheet">
+        <div class="sheet-body" id="sheetBody">
+          <div>
+            <div class="sheet-top-row">
+              <span class="eyebrow-badge" id="sheetBadge">Essay &middot; Calm Systems</span>
+              <span class="sheet-actions-mini" id="sheetMeta">Rev. 04 &middot; Updated today</span>
+            </div>
+
+            <div class="sheet-header" style="margin-top: 12px;">
+              <div>
+                <h1 class="sheet-title" id="sheetTitle">On Slow Interfaces</h1>
+                <p class="sheet-subtitle" id="sheetSubtitle">
+                  A structured reflection on how warm paper grounds, hairline margins, and patient spacing help readers think clearly before acting.
+                </p>
+              </div>
+              <svg class="ornament-spark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <path d="M24 5v38M5 24h38M10.5 10.5l27 27M37.5 10.5l-27 27" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="24" cy="24" r="4" fill="var(--pd-color-surface)" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Expandable Thinking Outline -->
+          <div class="outline-card">
+            <div class="outline-head">
+              <span class="outline-heading">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2 4h12M2 8h8M2 12h10" stroke="var(--pd-color-clay-text)" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <span>Thinking outline</span>
+              </span>
+              <button type="button" class="outline-toggle-btn" id="expandAllBtn">Expand all</button>
+            </div>
+            <div class="step-list" id="stepList">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Composed Response Prose -->
+          <div class="note-prose">
+            <p id="sheetProse"></p>
+            <div class="note-points" id="sheetPoints"></div>
+          </div>
+
+          <!-- Live follow-up replies -->
+          <div class="reply-thread" id="replyThread" aria-live="polite"></div>
+        </div>
+
+        <!-- Bottom Composer -->
+        <form class="composer-wrap" id="composerForm" autocomplete="off">
+          <input
+            type="text"
+            class="composer-input"
+            id="composerInput"
+            placeholder="Ask a follow-up question or append a note..."
+            aria-label="Ask a follow-up question"
+          >
+          <span class="composer-mode">Draft mode</span>
+          <button type="submit" class="composer-send" aria-label="Send note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 12.5v-9M4.5 7L8 3.5 11.5 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="colophon">
+    <div class="container colophon-inner">
+      <span style="font-family: var(--pd-font-display); font-size: 16px;">Scribe &mdash; Calm Reasoning Notebook</span>
+      <span class="colophon-muted">Bone Parchment &middot; Carbon Ink &middot; Clay Accent</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const topics = [
+        {
+          badge: 'Essay · Calm Systems',
+          meta: 'Rev. 04 · Updated today',
+          title: 'On Slow Interfaces',
+          subtitle: 'A structured reflection on how warm paper grounds, hairline margins, and patient spacing help readers think clearly before acting.',
+          words: '412',
+          steps: [
+            { num: '01', title: 'Separate contemplation from confirmation', detail: 'Reading surfaces need generous line-height and flat parchment warmth so eyes rest naturally between paragraphs rather than scanning for urgent buttons.' },
+            { num: '02', title: 'Reserve contrast for ink, not chrome', detail: 'When navigation, borders, and cards stay softly monochrome, a single dark button immediately reads as the primary commitment.' },
+            { num: '03', title: 'Keep one chromatic breath per sheet', detail: 'Using clay orange strictly for tiny marks and step indices prevents visual fatigue while giving the notebook a quiet unmistakable signature.' }
+          ],
+          prose: 'Software often borrows its tempo from trading floors, even when the task is closer to a desk lamp and an open folio. Calm interfaces lower visual volume so structure—not saturation—guides the next thought.',
+          points: [
+            { label: 'SURFACE ORDER', text: 'Bone parchment canvas beneath crisp white reading sheets and stone outline trays.' },
+            { label: 'ACTION WEIGHT', text: 'Dark carbon ink carries primary actions; clay orange stays purely ornamental.' }
+          ],
+          replyFallback: 'Condensed summary: keep reading sheets calm, flat, and monochrome so serif hierarchy carries the narrative.'
+        },
+        {
+          badge: 'Study · Color Luminance',
+          meta: 'Rev. 02 · Updated yesterday',
+          title: 'Paper vs. Glass Contrast',
+          subtitle: 'Measuring why bone-white parchment reduces glare during long analytical writing sessions compared to clinical pure white.',
+          words: '358',
+          steps: [
+            { num: '01', title: 'Shift the canvas slightly warm', detail: 'Lowering luminance by just two percent into warm bone creates a matte print tone that makes crisp white cards stand forward without shadows.' },
+            { num: '02', title: 'Anchor body copy in muted warm ink', detail: 'Secondary notes in muted warm ink achieve 6.28:1 contrast on bone parchment, keeping captions readable without stark visual buzz.' },
+            { num: '03', title: 'Use obsidian black only as a closing break', detail: 'Reserving true obsidian black for the bottom colophon band gives the end of the essay a tactile, book-cover finish.' }
+          ],
+          prose: 'Paper reflects ambient room light while glass emits it directly. Dropping stark white backgrounds by a subtle warm tint bridges that gap, letting carbon-black typography feel inked onto stock rather than burned onto glass.',
+          points: [
+            { label: 'PRIMARY CONTRAST', text: 'Carbon Ink on Bone Parchment reaches 17.62:1 legibility.' },
+            { label: 'TERRACOTTA TEXT', text: 'Darkened clay text clears WCAG AA at 5.24:1 for small indices.' }
+          ],
+          replyFallback: 'Calibrated takeaway: pair warm parchment canvas with white reading sheets for effortless depth without heavy shadows.'
+        },
+        {
+          badge: 'Method · Reasoning',
+          meta: 'Rev. 06 · Last week',
+          title: 'Designing for Ambiguity',
+          subtitle: 'How progressive outlines let half-formed hypotheses remain inspectable without cluttering the finished page.',
+          words: '485',
+          steps: [
+            { num: '01', title: 'Expose the premise before the conclusion', detail: 'Short numbered steps show readers which assumptions support the main paragraph so revisions happen cleanly.' },
+            { num: '02', title: 'Collapse detail, never provenance', detail: 'Even when an outline step is folded shut, its index and thesis statement stay legible as a single horizontal line.' },
+            { num: '03', title: 'Invite quiet annotation at the bottom', detail: 'Placing the follow-up composer directly below the prose turns reading and writing into one continuous sheet.' }
+          ],
+          prose: 'Good notebooks never pretend an answer arrived fully formed. Folding intermediate reasoning inside soft-stone outline cards honors both the reader who wants the takeaway and the editor who wants to check every seam.',
+          points: [
+            { label: 'RHYTHM', text: 'Hairline dividers separate outline steps instead of nested boxes.' },
+            { label: 'VOICE', text: 'Serif titles carry emotion; quiet sans prose carries precision.' }
+          ],
+          replyFallback: 'Added note: keep premises inspectable inline so the draft reads clearly even while evolving.'
+        },
+        {
+          badge: 'Craft · Motion',
+          meta: 'Rev. 01 · Last week',
+          title: 'Notes on Quiet Motion',
+          subtitle: 'Replacing frantic springs and looping backgrounds with a single deliberate mark that moves only when intent changes.',
+          words: '294',
+          steps: [
+            { num: '01', title: 'Choreograph one focal ornament', detail: 'Let the small clay spark rotate gently when a new outline opens; leave surrounding prose completely steady.' },
+            { num: '02', title: 'Prefer opacity and slight vertical glide', detail: 'A 10-pixel shift paired with smooth opacity fade echoes turning a single page inside a bound notebook.' },
+            { num: '03', title: 'Respect reduced-motion defaults', detail: 'Every transition degrades immediately to instant calm state swaps when reduced motion is enabled.' }
+          ],
+          prose: 'Movement in an editorial tool should feel like ink settling onto cotton rag—brief, directional, and never eager for applause. If the animation draws more attention than the sentence beneath it, trim it in half.',
+          points: [
+            { label: 'TIMING', text: '150ms crisp control feedback; 240ms sheet transitions with ease-out.' },
+            { label: 'BUDGET', text: 'Transform and opacity only—zero layout jitter or ambient loops.' }
+          ],
+          replyFallback: 'Motion note recorded: animate only the spark ornament and sheet transition.'
+        }
+      ];
+
+      const isCapture = new URLSearchParams(location.search).get('capture') === '1';
+      const root = document.documentElement;
+      const els = {
+        topicBtns: [...document.querySelectorAll('.topic-btn')],
+        topicCounter: document.getElementById('topicCounter'),
+        statWords: document.getElementById('statWords'),
+        statSteps: document.getElementById('statSteps'),
+        sheetBody: document.getElementById('sheetBody'),
+        sheetBadge: document.getElementById('sheetBadge'),
+        sheetMeta: document.getElementById('sheetMeta'),
+        sheetTitle: document.getElementById('sheetTitle'),
+        sheetSubtitle: document.getElementById('sheetSubtitle'),
+        stepList: document.getElementById('stepList'),
+        sheetProse: document.getElementById('sheetProse'),
+        sheetPoints: document.getElementById('sheetPoints'),
+        replyThread: document.getElementById('replyThread'),
+        expandAllBtn: document.getElementById('expandAllBtn'),
+        composerForm: document.getElementById('composerForm'),
+        composerInput: document.getElementById('composerInput'),
+        copyBtn: document.getElementById('copyBtn'),
+        newBtn: document.getElementById('newBtn'),
+        navOutlineBtn: document.getElementById('navOutlineBtn'),
+        navResetBtn: document.getElementById('navResetBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      let activeTopic = 0;
+      let openSteps = new Set([0]);
+      let toastTimer = null;
+      const replies = new Map();
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('is-visible'), 1800);
+      }
+
+      function renderSteps(topic) {
+        els.stepList.innerHTML = '';
+        topic.steps.forEach((step, idx) => {
+          const item = document.createElement('div');
+          const isOpen = openSteps.has(idx);
+          item.className = 'step-item' + (isOpen ? ' is-open' : '');
+          item.innerHTML = `
+            <button type="button" class="step-trigger" aria-expanded="${isOpen}">
+              <span class="step-trigger-left">
+                <span class="step-num">${step.num}</span>
+                <span class="step-title">${step.title}</span>
+              </span>
+              <svg class="step-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="step-panel">${step.detail}</div>
+          `;
+          item.querySelector('.step-trigger').addEventListener('click', () => {
+            if (openSteps.has(idx)) openSteps.delete(idx);
+            else openSteps.add(idx);
+            renderSteps(topic);
+            syncExpandLabel(topic);
+          });
+          els.stepList.appendChild(item);
+        });
+        syncExpandLabel(topic);
+      }
+
+      function syncExpandLabel(topic) {
+        const allOpen = openSteps.size === topic.steps.length;
+        els.expandAllBtn.textContent = allOpen ? 'Collapse' : 'Expand all';
+      }
+
+      function renderReplies() {
+        const list = replies.get(activeTopic) || [];
+        els.replyThread.innerHTML = '';
+        list.slice(-2).forEach((entry) => {
+          const div = document.createElement('div');
+          div.className = 'reply-entry';
+          div.innerHTML = `
+            <div class="reply-entry-q"></div>
+            <div class="reply-entry-a"></div>
+          `;
+          div.querySelector('.reply-entry-q').textContent = entry.q;
+          div.querySelector('.reply-entry-a').textContent = entry.a;
+          els.replyThread.appendChild(div);
+        });
+      }
+
+      function renderTopic(index, preserveSteps = false) {
+        activeTopic = index;
+        const topic = topics[index];
+        els.topicBtns.forEach((btn, i) => btn.classList.toggle('is-active', i === index));
+        els.topicCounter.textContent = `0${index + 1} / 0${topics.length}`;
+        els.statWords.textContent = topic.words;
+        els.statSteps.textContent = `${topic.steps.length} steps`;
+        els.sheetBadge.textContent = topic.badge;
+        els.sheetMeta.textContent = topic.meta;
+        els.sheetTitle.textContent = topic.title;
+        els.sheetSubtitle.textContent = topic.subtitle;
+        els.sheetProse.textContent = topic.prose;
+        els.sheetPoints.innerHTML = topic.points.map((pt) => `
+          <div class="note-point">
+            <span class="note-point-label">${pt.label}</span>
+            <span class="note-point-text">${pt.text}</span>
+          </div>
+        `).join('');
+        if (!preserveSteps) openSteps = new Set([0]);
+        renderSteps(topic);
+        renderReplies();
+      }
+
+      els.topicBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.topic);
+          renderTopic(idx);
+          root.style.setProperty('--spark-rotate', `${(idx * 45)}deg`);
+        });
+      });
+
+      els.expandAllBtn.addEventListener('click', () => {
+        const topic = topics[activeTopic];
+        if (openSteps.size === topic.steps.length) openSteps = new Set([0]);
+        else openSteps = new Set(topic.steps.map((_, i) => i));
+        renderSteps(topic);
+      });
+
+      els.composerInput.addEventListener('focus', () => els.composerForm.classList.add('is-focused'));
+      els.composerInput.addEventListener('blur', () => els.composerForm.classList.remove('is-focused'));
+
+      els.composerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = els.composerInput.value.trim();
+        if (!q) return;
+        const list = replies.get(activeTopic) || [];
+        list.push({ q, a: topics[activeTopic].replyFallback });
+        replies.set(activeTopic, list);
+        els.composerInput.value = '';
+        renderReplies();
+        showToast('Note appended to sheet');
+      });
+
+      els.copyBtn.addEventListener('click', () => showToast('Notebook excerpt copied'));
+      els.newBtn.addEventListener('click', () => {
+        els.composerInput.focus();
+        showToast('Ready for a new thought');
+      });
+      els.navOutlineBtn.addEventListener('click', () => {
+        openSteps = new Set(topics[activeTopic].steps.map((_, i) => i));
+        renderSteps(topics[activeTopic]);
+      });
+      els.navResetBtn.addEventListener('click', () => {
+        replies.clear();
+        renderTopic(0);
+        root.style.setProperty('--spark-rotate', '0deg');
+      });
+
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+      const easeInOutCubic = (t) => {
+        const x = clamp01(t);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+
+      function seek(ms) {
+        const t = ((ms % 7000) + 7000) % 7000;
+        let idx = 0;
+        let rotate = 0;
+        let opacity = 1;
+        let shift = 0;
+        let steps = new Set([0]);
+        let showReply = false;
+        let focused = false;
+
+        if (t < 1300) {
+          idx = 0;
+          rotate = 0;
+          steps = new Set([0]);
+        } else if (t < 3000) {
+          const p = easeOutCubic((t - 1300) / 900);
+          idx = 0;
+          rotate = 45 * p;
+          steps = p > 0.35 ? new Set([0, 1]) : new Set([0]);
+        } else if (t < 5200) {
+          const local = t - 3000;
+          if (local < 260) {
+            const p = easeInOutCubic(local / 260);
+            idx = 0;
+            rotate = 45;
+            opacity = 1 - p;
+            shift = -10 * p;
+            steps = new Set([0, 1]);
+          } else if (local < 620) {
+            const p = easeOutCubic((local - 260) / 360);
+            idx = 1;
+            rotate = 45 + 45 * p;
+            opacity = p;
+            shift = 10 * (1 - p);
+            steps = new Set([0]);
+          } else {
+            idx = 1;
+            rotate = 90;
+            opacity = 1;
+            shift = 0;
+            steps = local > 1050 ? new Set([0, 2]) : new Set([0]);
+            if (local > 1350) {
+              focused = true;
+              showReply = true;
+            }
+          }
+        } else {
+          const local = t - 5200;
+          if (local < 900) {
+            idx = 1;
+            rotate = 90;
+            steps = new Set([0, 2]);
+            showReply = true;
+            focused = true;
+          } else if (local < 1200) {
+            const p = easeInOutCubic((local - 900) / 300);
+            idx = 1;
+            rotate = 90 * (1 - p);
+            opacity = 1 - p;
+            shift = -8 * p;
+            steps = new Set([0, 2]);
+            showReply = true;
+          } else {
+            const p = easeOutCubic((local - 1200) / 600);
+            idx = 0;
+            rotate = 0;
+            opacity = p;
+            shift = 8 * (1 - p);
+            steps = new Set([0]);
+          }
+        }
+
+        if (showReply) {
+          replies.set(1, [{ q: 'Why not pure white?', a: topics[1].replyFallback }]);
+        } else {
+          replies.delete(1);
+        }
+
+        openSteps = steps;
+        renderTopic(idx, true);
+        els.composerForm.classList.toggle('is-focused', focused);
+        els.composerInput.value = focused ? 'Why not pure white?' : '';
+        root.style.setProperty('--spark-rotate', `${rotate.toFixed(2)}deg`);
+        root.style.setProperty('--sheet-opacity', opacity.toFixed(4));
+        root.style.setProperty('--sheet-shift', `${shift.toFixed(2)}px`);
+      }
+
+      renderTopic(0);
+
+      if (isCapture) {
+        document.body.classList.add('capture-mode');
+        seek(0);
+      }
+
+      window.__demoCapture = {
+        durationMs: 7000,
+        fps: 24,
+        seek
+      };
+    })();
+  </script>
+</body>
+</html>
