@@ -4,7 +4,7 @@ name: "Cuprum"
 mode: operate
 dials:
   variance: 4
-  motion: 5
+  motion: 6
   density: 7
 colors:
   bg: "oklch(0.955 0.014 55)"
@@ -50,6 +50,7 @@ motion:
   base: "220ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: tactile-workspace
   theme: dual
@@ -118,10 +119,10 @@ gallery:
 
 ## Motion Thesis
 
-- **主角时刻**：无自动入场炫技；以 `Transfer` 面板展开、层叠金属卡前置切换及主题明暗翻转为三大操作焦点时刻。
-- **状态连续性**：所有面板切换、周期曲线重绘与叠卡位移统一复用 `cubic-bezier(0.22, 1, 0.36, 1)`，时长严格落于 `140ms / 220ms / 140ms` 预算内。
-- **即时触感**：数字键盘按键、分段胶囊与主操作按钮仅使用 `transform: translateY` / `scale` 与色阶变化反馈，禁止 `transition: all` 与布局属性动画。
-- **频率预算与降级**：高频列表与输入保持零多余装饰动效；全局声明 `@media (prefers-reduced-motion: reduce)` 将过渡收敛为瞬时完成。
+- **主角时刻**：以周期切换时的共享药丸指示条滑动与 SVG 面积曲线顶点插值变形、余额数字滚变，以及金属叠卡弹簧切牌构成高频操作焦点；所有动作直达状态反馈，无冗长开场空转。
+- **物理与形变**：叠卡重排使用 `cubic-bezier(0.34, 1.18, 0.64, 1)` 弹簧曲线配合微角度过渡；点击 `Transfer` 后卡片视图微缩淡出，`Send money` 数字键盘抽屉自下而上滑入展开，转账确认后新流水行顶部错峰滑入并弹簧升起底部熔铜 Toast。
+- **即时触感**：数字键盘按键点击触发 `:active` 按压缩放（`scale(0.92)`）与底色微亮，大号金额读数随每次键入轻弹跳（`scale(1.06) → 1`），仅动画 `transform`、`opacity` 与色阶属性，禁止 `transition: all`。
+- **双态渐染与降级**：深炭黑浓缩咖啡（Espresso Dark）与暖米白羊皮纸（Parchment Light）通过 `420ms cubic-bezier(0.22, 1, 0.36, 1)` 统一平滑渐染过渡背景、卡片、边框、文字与图表，并在 `@media (prefers-reduced-motion: reduce)` 下收敛为瞬时完成。
 
 ## Do's & Don'ts
 
