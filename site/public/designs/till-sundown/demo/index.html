@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dear, — Slow Post</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.871 0.012 84.6);
+      --pd-color-surface: oklch(0.971 0.010 81.8 / 0.90);
+      --pd-color-paper: oklch(0.971 0.010 81.8);
+      --pd-color-surface-raised: oklch(0.985 0.008 86.0);
+      --pd-color-surface-recessed: oklch(0.922 0.015 77.1);
+      --pd-color-border: oklch(0.833 0.008 82.0 / 0.72);
+      --pd-color-ink: oklch(0.240 0.015 60.0);
+      --pd-color-ink-muted: oklch(0.455 0.018 65.0);
+      --pd-color-accent: oklch(0.535 0.135 48.0);
+      --pd-color-accent-ink: oklch(0.985 0.008 82.0);
+      --pd-color-apricot: oklch(0.713 0.071 54.7);
+      --pd-color-sun: oklch(0.93 0.055 78);
+      --pd-color-sky-top: oklch(0.87 0.012 86);
+      --pd-color-sky-mid: oklch(0.91 0.018 76);
+      --pd-color-sky-bot: oklch(0.84 0.025 70);
+      --pd-color-dune-far: oklch(0.85 0.018 78);
+      --pd-color-dune-mid: oklch(0.80 0.022 76);
+      --pd-color-dune-near: oklch(0.76 0.024 72);
+      --pd-color-water: oklch(0.71 0.036 225);
+      --pd-color-shadow: oklch(0.24 0.02 60 / 0.16);
+      --pd-color-toggle-off: oklch(0.80 0.012 75);
+      --pd-glass-blur: 18px;
+      --pd-frost-opacity: 0.24;
+
+      --pd-font-display: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-body: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+      --pd-radius-sm: 10px;
+      --pd-radius-md: 16px;
+      --pd-radius-lg: 24px;
+      --pd-radius-full: 9999px;
+      --pd-motion-fast: 160ms;
+      --pd-motion-base: 320ms;
+      --pd-motion-exit: 180ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --pd-color-bg: oklch(0.138 0.011 251.7);
+      --pd-color-surface: oklch(0.213 0.008 211.1 / 0.84);
+      --pd-color-paper: oklch(0.213 0.008 211.1 / 0.92);
+      --pd-color-surface-raised: oklch(0.275 0.012 65.0);
+      --pd-color-surface-recessed: oklch(0.165 0.010 250.0);
+      --pd-color-border: oklch(0.95 0.015 80 / 0.16);
+      --pd-color-ink: oklch(0.968 0.012 88.0);
+      --pd-color-ink-muted: oklch(0.735 0.016 78.0);
+      --pd-color-accent: oklch(0.745 0.110 54.0);
+      --pd-color-accent-ink: oklch(0.180 0.014 55.0);
+      --pd-color-sun: oklch(0.74 0.125 54);
+      --pd-color-sky-top: oklch(0.14 0.018 258);
+      --pd-color-sky-mid: oklch(0.26 0.032 248);
+      --pd-color-sky-bot: oklch(0.46 0.075 56);
+      --pd-color-dune-far: oklch(0.28 0.032 52);
+      --pd-color-dune-mid: oklch(0.20 0.022 48);
+      --pd-color-dune-near: oklch(0.13 0.012 240);
+      --pd-color-water: oklch(0.20 0.026 245);
+      --pd-color-shadow: oklch(0.05 0.01 240 / 0.50);
+      --pd-color-toggle-off: oklch(0.36 0.015 240);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--pd-color-ink);
+      background: var(--pd-color-bg);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    button, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      border: none;
+      background: transparent;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    button { cursor: pointer; }
+    button:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--pd-color-accent);
+      outline-offset: 2px;
+    }
+
+    .mono { font-family: var(--pd-font-mono); font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .display { font-family: var(--pd-font-display); letter-spacing: -0.025em; }
+
+    /* Atmospheric dune & coastal backdrop */
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(180deg, var(--pd-color-sky-top) 0%, var(--pd-color-sky-mid) 48%, var(--pd-color-sky-bot) 74%, var(--pd-color-dune-far) 100%);
+      overflow: hidden;
+      transition: background 520ms var(--pd-motion-ease);
+    }
+
+    .backdrop-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .sun-orb {
+      transition: transform 620ms var(--pd-motion-ease), opacity 420ms var(--pd-motion-ease);
+      transform: translate(0px, 0px);
+    }
+    [data-theme="dark"] .sun-orb {
+      transform: translate(0px, 118px);
+      opacity: 0.78;
+    }
+    .stars-group {
+      opacity: 0;
+      transition: opacity 520ms var(--pd-motion-ease);
+    }
+    [data-theme="dark"] .stars-group { opacity: 0.85; }
+
+    /* Foggy glass frost veil */
+    .frost-veil {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(circle at 20% 20%, oklch(0.98 0.01 85 / var(--pd-frost-opacity)), transparent 58%),
+                  radial-gradient(circle at 80% 75%, oklch(0.96 0.015 80 / var(--pd-frost-opacity)), transparent 62%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 1;
+      transition: opacity 380ms var(--pd-motion-ease);
+    }
+    .stage.is-wiped .frost-veil { opacity: 0; }
+
+    /* Rain overlay */
+    .rain-layer {
+      position: absolute;
+      inset: -40px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 320ms var(--pd-motion-ease);
+      overflow: hidden;
+    }
+    .stage.is-raining .rain-layer { opacity: 1; }
+    .raindrop {
+      position: absolute;
+      top: -60px;
+      width: 1.5px;
+      height: 54px;
+      background: linear-gradient(180deg, transparent, oklch(0.96 0.01 230 / 0.55));
+      border-radius: 2px;
+      transform: rotate(10deg);
+    }
+    .stage.is-raining .raindrop {
+      animation: rainFall linear infinite;
+    }
+    @keyframes rainFall {
+      from { transform: translate(0, -60px) rotate(10deg); }
+      to { transform: translate(-80px, 860px) rotate(10deg); }
+    }
+
+    /* Main workspace layout */
+    .desk {
+      position: relative;
+      z-index: 5;
+      width: 1038px;
+      max-width: 100%;
+      height: 620px;
+      max-height: 100%;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+      margin-left: 48px;
+    }
+
+    .sidebar-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .solar-badge {
+      position: absolute;
+      left: -102px;
+      top: 196px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--pd-color-ink);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .solar-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, oklch(0.99 0.02 85), var(--pd-color-sun));
+      box-shadow: 0 0 22px var(--pd-color-sun);
+    }
+
+    .glass-card {
+      background: var(--pd-color-surface);
+      backdrop-filter: blur(var(--pd-glass-blur));
+      -webkit-backdrop-filter: blur(var(--pd-glass-blur));
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-lg);
+      box-shadow: 0 20px 44px var(--pd-color-shadow);
+      padding: 20px;
+      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
+                  border-color var(--pd-motion-base) var(--pd-motion-ease);
+    }
+    .stage.is-wiped .glass-card {
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .dear-title {
+      font-family: var(--pd-font-display);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+      line-height: 1.05;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  box-shadow var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .nav-item-left { display: flex; align-items: center; gap: 10px; }
+    .nav-item.is-active {
+      background: var(--pd-color-surface-raised);
+      color: var(--pd-color-ink);
+      font-weight: 600;
+      box-shadow: 0 4px 12px oklch(0.20 0.02 60 / 0.08);
+    }
+    .nav-count {
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    /* Ambient switches */
+    .toggles-card { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .sw {
+      width: 40px;
+      height: 23px;
+      border-radius: 99px;
+      background: var(--pd-color-toggle-off);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+      flex-shrink: 0;
+    }
+    .sw.is-on { background: var(--pd-color-accent); }
+    .sw-knob {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: oklch(0.99 0.005 85);
+      box-shadow: 0 1px 4px oklch(0 0 0 / 0.22);
+      transform: translateX(0);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .sw.is-on .sw-knob { transform: translateX(17px); }
+
+    /* Right stationery panel */
+    .paper-panel {
+      height: 620px;
+      background: var(--pd-color-paper);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-lg);
+      box-shadow: 0 24px 58px var(--pd-color-shadow);
+      padding: 30px 34px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+      transition: background-color var(--pd-motion-base) var(--pd-motion-ease),
+                  border-color var(--pd-motion-base) var(--pd-motion-ease);
+    }
+
+    .panel-view {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      justify-content: space-between;
+    }
+    .panel-view.is-active { display: flex; }
+
+    .p-head { font-family: var(--pd-font-display); font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+    .p-sub { font-size: 14px; color: var(--pd-color-ink-muted); margin-top: 6px; }
+
+    /* Today view */
+    .today-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) 1fr;
+      gap: 22px;
+      align-items: center;
+      margin: 18px 0;
+    }
+    .hero-photo {
+      position: relative;
+      height: 318px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--pd-color-border);
+    }
+    .write-pill {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--pd-radius-full);
+      background: oklch(0.985 0.008 86);
+      color: oklch(0.22 0.015 60);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px oklch(0.16 0.02 60 / 0.2);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .write-pill:hover { transform: translateY(-2px); }
+
+    .queue-list { display: flex; flex-direction: column; gap: 14px; }
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 6px;
+      border-radius: 14px;
+      text-align: left;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .queue-item:hover { background: var(--pd-color-surface-recessed); }
+    .q-thumb {
+      width: 78px;
+      height: 78px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--pd-color-border);
+    }
+    .q-name { font-size: 15px; font-weight: 600; }
+    .q-days { font-size: 12.5px; color: var(--pd-color-ink-muted); }
+
+    /* Weekly dot chart */
+    .week-row {
+      display: grid;
+      grid-template-columns: 148px minmax(0, 1fr);
+      align-items: end;
+      gap: 20px;
+      padding-top: 12px;
+    }
+    .week-label { font-size: 12.5px; color: var(--pd-color-ink-muted); }
+    .week-num { font-family: var(--pd-font-display); font-size: 32px; font-weight: 700; line-height: 1.05; }
+    .week-num span { font-size: 14px; font-weight: 500; color: var(--pd-color-ink-muted); margin-left: 3px; }
+    .week-dots {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      align-items: end;
+      text-align: center;
+      border-bottom: 1px solid var(--pd-color-border);
+      padding-bottom: 8px;
+      position: relative;
+    }
+    .w-day { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .w-val { font-family: var(--pd-font-mono); font-size: 10.5px; color: var(--pd-color-ink-muted); }
+    .w-orb { border-radius: 50%; background: var(--pd-color-apricot); }
+    .w-orb.is-today { background: var(--pd-color-accent); }
+    .w-orb.is-zero { height: 6px; width: 16px; border-radius: 99px 99px 0 0; opacity: 0.55; }
+    .w-name { font-size: 11px; color: var(--pd-color-ink-muted); margin-top: 4px; }
+    .w-name.is-today { font-weight: 700; color: var(--pd-color-ink); }
+
+    /* Compose / To write postcard view */
+    .postcard {
+      flex: 1;
+      margin: 18px 0 16px;
+      border-radius: 16px;
+      background: oklch(0.985 0.010 88);
+      color: oklch(0.24 0.015 60);
+      border: 1px solid oklch(0.84 0.012 80);
+      box-shadow: 0 18px 36px oklch(0.10 0.01 240 / 0.16);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    .pc-left { position: relative; overflow: hidden; }
+    .pc-right {
+      padding: 26px 26px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 1px solid oklch(0.86 0.012 82);
+      position: relative;
+    }
+    .pc-textarea {
+      width: 100%;
+      flex: 1;
+      resize: none;
+      font-size: 15px;
+      line-height: 1.65;
+      color: oklch(0.24 0.015 60);
+      outline: none;
+      padding-top: 4px;
+    }
+    .pc-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid oklch(0.88 0.012 82);
+      padding-top: 14px;
+    }
+    .pc-addr { font-size: 12px; color: oklch(0.42 0.018 65); line-height: 1.45; }
+    .pc-addr strong { display: block; color: oklch(0.22 0.015 60); font-size: 13px; }
+    .stamp-slot {
+      width: 64px;
+      height: 76px;
+      border: 1.5px dashed oklch(0.72 0.012 80);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      color: oklch(0.50 0.012 75);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .stamp-slot.is-stamped {
+      border-style: solid;
+      border-color: transparent;
+      transform: rotate(3deg);
+    }
+
+    .compose-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .stamp-picker { display: flex; align-items: center; gap: 10px; }
+    .stamp-btn {
+      width: 48px;
+      height: 56px;
+      border-radius: 6px;
+      border: 2px solid oklch(0.95 0.01 85);
+      overflow: hidden;
+      box-shadow: 0 6px 14px oklch(0.10 0.01 240 / 0.22);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .stamp-btn:hover { transform: translateY(-4px) rotate(-2deg); }
+    .stamp-btn.is-selected { border-color: var(--pd-color-accent); transform: translateY(-4px) scale(1.05); }
+
+    .send-btn {
+      height: 44px;
+      padding: 0 22px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-ink);
+      color: var(--pd-color-paper);
+      font-weight: 600;
+      font-size: 13.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  opacity var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .send-btn:active { transform: scale(0.96); }
+
+    /* Answers / Sent lists */
+    .letter-list { display: flex; flex-direction: column; gap: 18px; margin-top: 26px; flex: 1; }
+    .letter-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--pd-color-border);
+    }
+    .letter-row:last-child { border-bottom: none; }
+    .lr-thumb { width: 92px; height: 62px; border-radius: 10px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--pd-color-border); }
+    .lr-body { flex: 1; min-width: 0; }
+    .lr-title { font-size: 16px; font-weight: 600; }
+    .lr-meta { font-size: 13px; color: var(--pd-color-ink-muted); margin-top: 2px; }
+    .lr-arrived { text-align: right; font-size: 12.5px; color: var(--pd-color-ink-muted); white-space: nowrap; }
+    .lr-arrived strong { display: block; color: var(--pd-color-ink); font-weight: 600; }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: 22px;
+      right: 26px;
+      background: var(--pd-color-ink);
+      color: var(--pd-color-paper);
+      padding: 10px 16px;
+      border-radius: var(--pd-radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      z-index: 30;
+    }
+    .toast.is-open { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <!-- Pure CSS + SVG dune / coastal dusk scenery -->
+    <svg class="backdrop-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g class="stars-group" fill="#fcf8ef">
+        <circle cx="140" cy="70" r="1.4"/><circle cx="290" cy="112" r="1"/><circle cx="460" cy="54" r="1.5"/>
+        <circle cx="680" cy="88" r="1.2"/><circle cx="840" cy="48" r="1.6"/><circle cx="1010" cy="96" r="1.1"/>
+        <circle cx="1150" cy="64" r="1.4"/><circle cx="1210" cy="150" r="1"/><circle cx="90" cy="180" r="1.1"/>
+      </g>
+      <circle class="sun-orb" cx="1090" cy="240" r="56" fill="var(--pd-color-sun)"/>
+      <path d="M0 440 Q260 390 540 430 T1280 410 L1280 720 L0 720 Z" fill="var(--pd-color-dune-far)"/>
+      <path d="M0 510 Q320 468 640 520 T1280 492 L1280 720 L0 720 Z" fill="var(--pd-color-water)" opacity="0.58"/>
+      <path d="M0 572 Q360 512 720 568 T1280 540 L1280 720 L0 720 Z" fill="var(--pd-color-dune-mid)"/>
+      <path d="M0 640 Q280 590 610 648 T1280 618 L1280 720 L0 720 Z" fill="var(--pd-color-dune-near)"/>
+    </svg>
+
+    <div class="frost-veil" aria-hidden="true"></div>
+    <div class="rain-layer" id="rainLayer" aria-hidden="true"></div>
+
+    <div class="desk">
+      <div class="sidebar-stack">
+        <div class="solar-badge" aria-hidden="true">
+          <span class="mono" id="solarLabel">25 min</span>
+          <span class="solar-dot"></span>
+        </div>
+
+        <nav class="glass-card" aria-label="Postcard sections">
+          <div class="dear-title">Dear,</div>
+          <div class="nav-list">
+            <button class="nav-item is-active" data-nav="today">
+              <span class="nav-item-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg>
+                Today
+              </span>
+            </button>
+            <button class="nav-item" data-nav="write">
+              <span class="nav-item-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                To write
+              </span>
+              <span class="nav-count" id="toWriteCount">4</span>
+            </button>
+            <button class="nav-item" data-nav="answers">
+              <span class="nav-item-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                Answers
+              </span>
+              <span class="nav-count">2</span>
+            </button>
+            <button class="nav-item" data-nav="sent">
+              <span class="nav-item-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                Sent
+              </span>
+              <span class="nav-count" id="sentCount">3</span>
+            </button>
+          </div>
+        </nav>
+
+        <div class="glass-card toggles-card" aria-label="Ambient desk controls">
+          <div class="toggle-row">
+            <span class="toggle-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="6" cy="14" r="3"/><circle cx="18" cy="14" r="3"/><path d="M9 14h6"/></svg>
+              Wipe the glass
+            </span>
+            <button class="sw" id="swWipe" role="switch" aria-checked="false" aria-label="Wipe the glass"><span class="sw-knob"></span></button>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/><path d="M8 19v2M12 17v4M16 19v2"/></svg>
+              Let it rain
+            </span>
+            <button class="sw" id="swRain" role="switch" aria-checked="false" aria-label="Let it rain"><span class="sw-knob"></span></button>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 10V2M4.9 10.9l1.4 1.4M2 18h2M20 18h2M19.1 10.9l-1.4 1.4M22 22H2M16 18a4 4 0 0 0-8 0"/></svg>
+              Till sundown
+            </span>
+            <button class="sw" id="swDusk" role="switch" aria-checked="false" aria-label="Till sundown"><span class="sw-knob"></span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right cotton-paper workspace -->
+      <section class="paper-panel">
+        <!-- Today View -->
+        <div class="panel-view is-active" id="viewToday">
+          <div>
+            <h1 class="p-head">You owe four postcards.</h1>
+            <p class="p-sub">Maren has been waiting since August.</p>
+          </div>
+
+          <div class="today-grid">
+            <div class="hero-photo">
+              <svg viewBox="0 0 460 320" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="Coastal harbor illustration">
+                <defs>
+                  <linearGradient id="harborSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#c9d5e2"/>
+                    <stop offset="65%" stop-color="#e9e2d8"/>
+                    <stop offset="100%" stop-color="#d4dce3"/>
+                  </linearGradient>
+                  <linearGradient id="harborSea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#91a9c2"/>
+                    <stop offset="100%" stop-color="#5d7894"/>
+                  </linearGradient>
+                </defs>
+                <rect width="460" height="320" fill="url(#harborSky)"/>
+                <path d="M0 150 Q90 105 180 130 Q260 95 360 125 L460 112 L460 200 L0 200 Z" fill="#9eaec0"/>
+                <path d="M0 170 Q110 132 230 158 T460 142 L460 205 L0 205 Z" fill="#6f8498"/>
+                <rect y="192" width="460" height="128" fill="url(#harborSea)"/>
+                <!-- Pier -->
+                <path d="M0 198 L160 220 L132 320 L0 320 Z" fill="#cbb9a1"/>
+                <path d="M0 242 L152 260" stroke="#a69076" stroke-width="3"/>
+                <!-- Harbor boats -->
+                <g transform="translate(175 184)">
+                  <path d="M12 42 L126 36 L112 62 L24 62 Z" fill="#2f4d78"/>
+                  <path d="M22 36 L114 32 L114 42 L22 44 Z" fill="#f7f2e8"/>
+                  <rect x="46" y="14" width="38" height="22" rx="3" fill="#c9744d"/>
+                  <line x1="65" y1="-26" x2="65" y2="14" stroke="#3c3a37" stroke-width="2.5"/>
+                  <line x1="42" y1="-10" x2="88" y2="-10" stroke="#3c3a37" stroke-width="1.5"/>
+                </g>
+                <g transform="translate(290 176) scale(0.75)">
+                  <path d="M12 42 L106 38 L94 58 L24 58 Z" fill="#a84e35"/>
+                  <path d="M20 34 L98 31 L98 39 L20 42 Z" fill="#f5efe2"/>
+                  <line x1="56" y1="-20" x2="56" y2="34" stroke="#474440" stroke-width="2"/>
+                </g>
+                <!-- Foreground wooden skiff -->
+                <path d="M58 262 L198 242 L176 298 L72 308 Z" fill="#e8e0d2"/>
+                <path d="M68 268 L188 250 L182 260 L72 278 Z" fill="#b45c3c"/>
+                <!-- Water reflections -->
+                <path d="M196 254 h76 M220 268 h54 M280 242 h60 M310 282 h44" stroke="#d8e3ec" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <button class="write-pill" id="writeMarenBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                Write to Maren
+              </button>
+            </div>
+
+            <div class="queue-list">
+              <button class="queue-item" data-open-write>
+                <div class="q-thumb">
+                  <svg viewBox="0 0 80 80" width="78" height="78"><rect width="80" height="80" fill="#18202c"/><path d="M10 46 h60 l-8 10 h-44 Z" fill="#2c3a4c"/><rect x="18" y="34" width="44" height="12" rx="2" fill="#e6cfa3"/><g fill="#f0c46c"><circle cx="24" cy="40" r="1.5"/><circle cx="32" cy="40" r="1.5"/><circle cx="40" cy="40" r="1.5"/><circle cx="48" cy="40" r="1.5"/><circle cx="56" cy="40" r="1.5"/></g><path d="M22 60 v10 M36 60 v12 M50 60 v9 M62 60 v11" stroke="#e6c178" stroke-width="2" opacity="0.6"/></svg>
+                </div>
+                <div>
+                  <div class="q-name">Grandpa Hal</div>
+                  <div class="q-days">64 days</div>
+                </div>
+              </button>
+              <button class="queue-item" data-open-write>
+                <div class="q-thumb">
+                  <svg viewBox="0 0 80 80" width="78" height="78"><rect width="80" height="80" fill="#a59bc4"/><circle cx="40" cy="30" r="14" fill="#d9a56d"/><path d="M0 54 Q40 42 80 54 L80 80 L0 80 Z" fill="#637e91"/><circle cx="24" cy="60" r="5" fill="#d7c29f"/><circle cx="56" cy="56" r="4" fill="#d7c29f"/></svg>
+                </div>
+                <div>
+                  <div class="q-name">Niko and the twins</div>
+                  <div class="q-days">57 days</div>
+                </div>
+              </button>
+              <button class="queue-item" data-open-write>
+                <div class="q-thumb">
+                  <svg viewBox="0 0 80 80" width="78" height="78"><rect width="80" height="80" fill="#829eb5"/><polygon points="40,14 70,66 10,66" fill="#46586b"/><polygon points="40,14 52,35 28,35" fill="#f3f1ec"/><rect y="64" width="80" height="16" fill="#6f7a58"/></svg>
+                </div>
+                <div>
+                  <div class="q-name">Paloma</div>
+                  <div class="q-days">31 days</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="week-row">
+            <div>
+              <div class="week-label">Written this week</div>
+              <div class="week-num tabular">83<span>min</span></div>
+            </div>
+            <div class="week-dots">
+              <div class="w-day"><span class="w-val">20</span><span class="w-orb" style="width:22px;height:22px"></span><span class="w-name">Mo</span></div>
+              <div class="w-day"><span class="w-orb is-zero"></span><span class="w-name">Tu</span></div>
+              <div class="w-day"><span class="w-val">35</span><span class="w-orb" style="width:28px;height:28px"></span><span class="w-name">We</span></div>
+              <div class="w-day"><span class="w-val">10</span><span class="w-orb" style="width:16px;height:16px"></span><span class="w-name">Th</span></div>
+              <div class="w-day"><span class="w-val">18</span><span class="w-orb is-today" style="width:22px;height:22px"></span><span class="w-name is-today">Fr</span></div>
+              <div class="w-day"><span class="w-orb is-zero"></span><span class="w-name">Sa</span></div>
+              <div class="w-day"><span class="w-orb is-zero"></span><span class="w-name">Su</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Write / Postcard Composer View -->
+        <div class="panel-view" id="viewWrite">
+          <div>
+            <h1 class="p-head">The harbour, too early</h1>
+            <p class="p-sub">For Maren, who has waited 118 days</p>
+          </div>
+
+          <div class="postcard">
+            <div class="pc-left">
+              <svg viewBox="0 0 360 360" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="360" height="360" fill="#c9d5e2"/>
+                <path d="M0 170 Q90 120 190 150 T360 132 L360 220 L0 220 Z" fill="#7d91a6"/>
+                <rect y="206" width="360" height="154" fill="#637e98"/>
+                <path d="M0 224 L132 246 L108 360 L0 360 Z" fill="#ccb79e"/>
+                <g transform="translate(132 194)">
+                  <path d="M8 46 L124 38 L108 66 L20 66 Z" fill="#2e4d7a"/>
+                  <path d="M18 39 L112 34 L112 44 L18 48 Z" fill="#f7f2e8"/>
+                  <rect x="44" y="16" width="36" height="22" rx="3" fill="#c9744d"/>
+                  <line x1="62" y1="-26" x2="62" y2="16" stroke="#3c3a37" stroke-width="2.5"/>
+                </g>
+                <path d="M36 286 L176 266 L154 322 L52 332 Z" fill="#e8e0d2"/>
+                <path d="M46 292 L166 274 L160 284 L50 302 Z" fill="#b45c3c"/>
+              </svg>
+            </div>
+            <div class="pc-right">
+              <textarea class="pc-textarea" id="pcBody" aria-label="Postcard message">Dear Maren,
+
+The boat on the left is the one I told you about. It still floats, which surprised us both.</textarea>
+              <div class="pc-bottom">
+                <div class="pc-addr">
+                  <strong>Maren</strong>
+                  18 Quay Lane, Tavira
+                </div>
+                <div class="stamp-slot" id="stampSlot">Stamp</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="compose-bar">
+            <span class="mono" style="font-size:12px;color:var(--pd-color-ink-muted)" id="wordMeta">21 words, 28 minutes so far</span>
+            <div class="stamp-picker" role="group" aria-label="Choose postage stamp">
+              <button class="stamp-btn" data-stamp="0" aria-label="Harbor stamp">
+                <svg viewBox="0 0 48 56" width="48" height="56"><rect width="48" height="56" fill="#d9e0e8"/><circle cx="24" cy="20" r="9" fill="#c67d56"/><rect y="34" width="48" height="22" fill="#5b738b"/><text x="24" y="50" text-anchor="middle" fill="#fff" font-size="8" font-family="monospace">1.20</text></svg>
+              </button>
+              <button class="stamp-btn" data-stamp="1" aria-label="Dune stamp">
+                <svg viewBox="0 0 48 56" width="48" height="56"><rect width="48" height="56" fill="#efe4d2"/><path d="M0 34 Q24 18 48 34 L48 56 L0 56 Z" fill="#c69778"/><text x="24" y="48" text-anchor="middle" fill="#272623" font-size="8" font-family="monospace">2.10</text></svg>
+              </button>
+              <button class="stamp-btn" data-stamp="2" aria-label="Pine stamp">
+                <svg viewBox="0 0 48 56" width="48" height="56"><rect width="48" height="56" fill="#cad8ce"/><polygon points="24,10 38,38 10,38" fill="#3a5948"/><text x="24" y="50" text-anchor="middle" fill="#233329" font-size="8" font-family="monospace">1.40</text></svg>
+              </button>
+            </div>
+            <button class="send-btn" id="sendBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              Send it
+            </button>
+          </div>
+        </div>
+
+        <!-- Answers View -->
+        <div class="panel-view" id="viewAnswers">
+          <div>
+            <h1 class="p-head">Two people wrote back.</h1>
+            <p class="p-sub">One of them has met you.</p>
+          </div>
+          <div class="letter-list">
+            <div class="letter-row">
+              <div class="lr-body">
+                <div class="lr-title">Marguerite <span style="font-size:12px;font-weight:400;color:var(--pd-color-ink-muted);margin-left:6px">Yesterday</span></div>
+                <div class="lr-meta">The goat got to it before I did. Could you send it again?</div>
+              </div>
+            </div>
+            <div class="letter-row">
+              <div class="lr-body">
+                <div class="lr-title">Mr. Abora, flat 3 <span style="font-size:12px;font-weight:400;color:var(--pd-color-ink-muted);margin-left:6px">Monday</span></div>
+                <div class="lr-meta">Thank you, very kind. Who are you?</div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--pd-color-ink-muted)">Slow replies arrive at dusk.</div>
+        </div>
+
+        <!-- Sent View -->
+        <div class="panel-view" id="viewSent">
+          <div>
+            <h1 class="p-head" id="sentHead">Three of them are gone.</h1>
+            <p class="p-sub">It was never the post.</p>
+          </div>
+          <div class="letter-list" id="sentList"></div>
+          <div style="font-size:12px;color:var(--pd-color-ink-muted)">Every card keeps its own stamp.</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Postcard dropped in the postbox</div>
+  </main>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+
+      const STAMPS = [
+        '<svg viewBox="0 0 64 76" width="64" height="76"><rect width="64" height="76" fill="#d9e0e8"/><circle cx="32" cy="28" r="12" fill="#c67d56"/><rect y="46" width="64" height="30" fill="#5b738b"/><text x="32" y="66" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">1.20</text></svg>',
+        '<svg viewBox="0 0 64 76" width="64" height="76"><rect width="64" height="76" fill="#efe4d2"/><path d="M0 46 Q32 24 64 46 L64 76 L0 76 Z" fill="#c69778"/><text x="32" y="66" text-anchor="middle" fill="#272623" font-size="11" font-family="monospace">2.10</text></svg>',
+        '<svg viewBox="0 0 64 76" width="64" height="76"><rect width="64" height="76" fill="#cad8ce"/><polygon points="32,12 52,50 12,50" fill="#3a5948"/><text x="32" y="66" text-anchor="middle" fill="#233329" font-size="11" font-family="monospace">1.40</text></svg>'
+      ];
+
+      const SENT_ITEMS = [
+        { name: 'Marguerite', meta: '3 days to write, 9 to arrive', arrived: '2 December', bg: '#b8946e' },
+        { name: 'The studio', meta: '4 minutes to write, 12 days to arrive', arrived: '19 November', bg: '#6e7c8c' },
+        { name: 'Jun', meta: 'A week to write, 5 days to arrive', arrived: '2 November', bg: '#5a7868' }
+      ];
+
+      // Create raindrops
+      const rainLayer = $('rainLayer');
+      for (let i = 0; i < 42; i++) {
+        const drop = document.createElement('span');
+        drop.className = 'raindrop';
+        drop.style.left = (i * 3.1 % 108) + '%';
+        drop.style.animationDuration = (0.75 + (i % 7) * 0.14) + 's';
+        drop.style.animationDelay = (-i * 0.11) + 's';
+        rainLayer.appendChild(drop);
+      }
+
+      const state = {
+        view: 'today',
+        wiped: false,
+        rain: false,
+        dusk: false,
+        stamp: null,
+        sentItems: SENT_ITEMS.slice(),
+        toWrite: 4,
+        toastTimer: null
+      };
+
+      function showToast(msg) {
+        $('toast').textContent = msg;
+        $('toast').classList.add('is-open');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => $('toast').classList.remove('is-open'), 2400);
+      }
+
+      function renderSent() {
+        const list = $('sentList');
+        list.innerHTML = '';
+        state.sentItems.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'letter-row';
+          row.innerHTML = `<div class="lr-thumb" style="background:linear-gradient(145deg, ${item.bg}, oklch(0.30 0.02 60))"></div><div class="lr-body"><div class="lr-title">${item.name}</div><div class="lr-meta">${item.meta}</div></div><div class="lr-arrived">Arrived<strong>${item.arrived}</strong></div>`;
+          list.appendChild(row);
+        });
+        $('sentCount').textContent = String(state.sentItems.length);
+        $('sentHead').textContent = state.sentItems.length === 4 ? 'Four of them are gone.' : 'Three of them are gone.';
+      }
+
+      function render() {
+        document.documentElement.setAttribute('data-theme', state.dusk ? 'dark' : 'light');
+        $('stage').classList.toggle('is-wiped', state.wiped);
+        $('stage').classList.toggle('is-raining', state.rain);
+        $('solarLabel').textContent = state.dusk ? '3:31' : '25 min';
+
+        $('swWipe').classList.toggle('is-on', state.wiped);
+        $('swWipe').setAttribute('aria-checked', String(state.wiped));
+        $('swRain').classList.toggle('is-on', state.rain);
+        $('swRain').setAttribute('aria-checked', String(state.rain));
+        $('swDusk').classList.toggle('is-on', state.dusk);
+        $('swDusk').setAttribute('aria-checked', String(state.dusk));
+
+        document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('is-active', b.dataset.nav === state.view));
+        ['Today', 'Write', 'Answers', 'Sent'].forEach((k) => {
+          $('view' + k).classList.toggle('is-active', state.view === k.toLowerCase());
+        });
+
+        $('toWriteCount').textContent = String(state.toWrite);
+
+        const slot = $('stampSlot');
+        if (state.stamp !== null) {
+          slot.classList.add('is-stamped');
+          slot.innerHTML = STAMPS[state.stamp];
+        } else {
+          slot.classList.remove('is-stamped');
+          slot.textContent = 'Stamp';
+        }
+        document.querySelectorAll('.stamp-btn').forEach((b) => b.classList.toggle('is-selected', Number(b.dataset.stamp) === state.stamp));
+      }
+
+      document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => { state.view = b.dataset.nav; render(); }));
+      $('writeMarenBtn').addEventListener('click', () => { state.view = 'write'; render(); });
+      document.querySelectorAll('[data-open-write]').forEach((b) => b.addEventListener('click', () => { state.view = 'write'; render(); }));
+
+      $('swWipe').addEventListener('click', () => { state.wiped = !state.wiped; render(); });
+      $('swRain').addEventListener('click', () => { state.rain = !state.rain; render(); });
+      $('swDusk').addEventListener('click', () => { state.dusk = !state.dusk; render(); });
+
+      document.querySelectorAll('.stamp-btn').forEach((b) => b.addEventListener('click', () => {
+        state.stamp = Number(b.dataset.stamp);
+        render();
+      }));
+
+      $('pcBody').addEventListener('input', () => {
+        const words = $('pcBody').value.trim().split(/\s+/).filter(Boolean).length;
+        $('wordMeta').textContent = `${words} words, 28 minutes so far`;
+      });
+
+      $('sendBtn').addEventListener('click', () => {
+        state.sentItems.unshift({ name: 'Maren', meta: 'Stamped just now · on its way', arrived: 'In transit', bg: '#5d7894' });
+        state.toWrite = Math.max(0, state.toWrite - 1);
+        state.view = 'sent';
+        renderSent();
+        render();
+        showToast('Sent to Maren · arrives with the tide');
+      });
+
+      renderSent();
+      render();
+
+      // Deterministic capture hook
+      if (new URLSearchParams(window.location.search).get('capture') === '1') {
+        window.__demoCapture = {
+          durationMs: 7500,
+          fps: 24,
+          seek(ms) {
+            const t = Math.max(0, Math.min(7500, ms));
+            state.view = 'today';
+            state.wiped = false;
+            state.rain = false;
+            state.dusk = false;
+            state.stamp = null;
+            state.toWrite = 4;
+            state.sentItems = SENT_ITEMS.slice();
+            $('toast').classList.remove('is-open');
+
+            if (t >= 1300 && t < 3100) {
+              state.view = 'write';
+              if (t >= 2000) state.stamp = 0;
+            }
+            if (t >= 3100 && t < 5400) {
+              state.view = 'write';
+              state.wiped = true;
+              state.rain = true;
+              state.dusk = true;
+              state.stamp = 0;
+            }
+            if (t >= 5400 && t < 6900) {
+              state.view = 'sent';
+              state.dusk = true;
+              state.rain = true;
+              state.wiped = true;
+              state.toWrite = 3;
+              state.sentItems = [{ name: 'Maren', meta: 'Stamped just now · on its way', arrived: 'In transit', bg: '#5d7894' }, ...SENT_ITEMS];
+              $('toast').textContent = 'Sent to Maren · arrives with the tide';
+              $('toast').classList.add('is-open');
+            }
+            renderSent();
+            render();
+          }
+        };
+        window.__demoCapture.seek(0);
+      }
+    })();
+  </script>
+</body>
+</html>

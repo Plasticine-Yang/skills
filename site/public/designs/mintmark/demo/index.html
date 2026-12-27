@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mintmark — Finance Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.904 0.007 53.4);
+      --pd-color-surface: oklch(0.994 0.001 106.4);
+      --pd-color-surface-raised: oklch(0.960 0.006 59.7);
+      --pd-color-surface-recessed: oklch(0.934 0.003 84.6);
+      --pd-color-border: oklch(0.884 0.005 67.8);
+      --pd-color-ink: oklch(0.200 0.000 89.9);
+      --pd-color-ink-muted: oklch(0.457 0.000 89.9);
+      --pd-color-accent: oklch(0.545 0.195 34.5);
+      --pd-color-accent-ink: oklch(0.994 0.001 106.4);
+      --pd-color-vermilion: oklch(0.655 0.202 34.7);
+      --pd-color-vermilion-soft: oklch(0.920 0.045 36.0);
+      --pd-color-vermilion-mid: oklch(0.815 0.105 35.0);
+      --pd-color-vermilion-deep: oklch(0.735 0.155 34.5);
+      --pd-color-obsidian: oklch(0.140 0.000 89.9);
+      --pd-color-obsidian-soft: oklch(0.240 0.000 89.9);
+      --pd-color-success: oklch(0.495 0.130 156.0);
+      --pd-color-cobalt: oklch(0.540 0.135 268.0);
+      --pd-color-shell: oklch(0.951 0.006 59.6);
+      --pd-color-hairline: oklch(0.200 0.000 89.9 / 0.08);
+      --pd-color-shadow: oklch(0.200 0.010 50 / 0.08);
+
+      --pd-font-display: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-body: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+      --pd-radius-sm: 10px;
+      --pd-radius-md: 16px;
+      --pd-radius-lg: 24px;
+      --pd-radius-full: 9999px;
+      --pd-motion-fast: 140ms;
+      --pd-motion-base: 240ms;
+      --pd-motion-exit: 140ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--pd-color-ink);
+      background-color: var(--pd-color-bg);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      border: none;
+      background: transparent;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--pd-color-accent);
+      outline-offset: 2px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--pd-font-mono); font-variant-numeric: tabular-nums; }
+    .display { font-family: var(--pd-font-display); letter-spacing: -0.03em; }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: var(--pd-color-bg);
+      overflow: hidden;
+    }
+
+    .shell {
+      position: relative;
+      width: 1252px;
+      max-width: 100%;
+      height: 692px;
+      max-height: 100%;
+      background: var(--pd-color-shell);
+      border-radius: var(--pd-radius-lg);
+      border: 1px solid var(--pd-color-hairline);
+      box-shadow: 0 22px 54px var(--pd-color-shadow);
+      display: grid;
+      grid-template-rows: 52px 72px minmax(0, 1fr);
+      gap: 10px;
+      padding: 12px 16px 14px;
+      overflow: hidden;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-hairline);
+      display: grid;
+      place-items: center;
+      color: var(--pd-color-ink);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .icon-circle:hover { background: var(--pd-color-surface-raised); }
+    .icon-circle:active { transform: scale(0.95); }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-obsidian);
+      color: var(--pd-color-surface);
+      display: grid;
+      place-items: center;
+      font-family: var(--pd-font-display);
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.04em;
+    }
+    .brand-meta { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-title { font-family: var(--pd-font-display); font-weight: 700; font-size: 14px; color: var(--pd-color-ink); }
+    .brand-sub { font-size: 11px; color: var(--pd-color-ink-muted); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-toggle {
+      height: 34px;
+      padding: 3px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-hairline);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .pill-toggle-btn {
+      width: 28px;
+      height: 26px;
+      border-radius: var(--pd-radius-full);
+      display: grid;
+      place-items: center;
+      color: var(--pd-color-ink-muted);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .pill-toggle-btn.is-active {
+      background: var(--pd-color-surface-raised);
+      color: var(--pd-color-ink);
+    }
+
+    .notif-wrap { position: relative; }
+    .notif-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .profile-pill {
+      height: 34px;
+      padding: 0 10px 0 4px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-hairline);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .avatar-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-vermilion-mid);
+      color: var(--pd-color-obsidian);
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .profile-name { font-size: 12px; font-weight: 600; line-height: 1.1; }
+    .profile-role { font-size: 10px; color: var(--pd-color-ink-muted); line-height: 1.1; }
+
+    .search-box {
+      width: 210px;
+      height: 34px;
+      padding: 0 8px 0 12px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-hairline);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--pd-color-ink-muted);
+    }
+    .search-box input {
+      width: 100%;
+      font-size: 12px;
+      color: var(--pd-color-ink);
+      outline: none;
+    }
+    .search-box input::placeholder { color: var(--pd-color-ink-muted); }
+    .kbd {
+      font-family: var(--pd-font-mono);
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: var(--pd-color-surface-recessed);
+      color: var(--pd-color-ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Hero query row */
+    .hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 2px;
+      position: relative;
+    }
+    .date-cta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .day-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-hairline);
+      display: grid;
+      place-items: center;
+      font-family: var(--pd-font-display);
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .date-text { font-size: 12px; line-height: 1.25; color: var(--pd-color-ink-muted); }
+    .date-text strong { display: block; color: var(--pd-color-ink); font-weight: 600; font-size: 13px; }
+
+    .primary-cta {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px oklch(0.545 0.195 34.5 / 0.24);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  opacity var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .primary-cta:hover { transform: translateY(-1px); }
+    .primary-cta:active { transform: translateY(0) scale(0.98); }
+    .cta-arrow {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--pd-radius-full);
+      background: oklch(1 0 0 / 0.18);
+      display: grid;
+      place-items: center;
+    }
+
+    .prompt-area {
+      position: relative;
+      flex: 1;
+      max-width: 580px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .prompt-copy {
+      flex: 1;
+      min-width: 0;
+    }
+    .prompt-headline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--pd-font-display);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--pd-color-ink);
+    }
+    .spark-mark {
+      color: var(--pd-color-vermilion);
+      display: inline-flex;
+      transition: transform var(--pd-motion-base) var(--pd-motion-ease);
+    }
+    .prompt-input-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      height: 26px;
+    }
+    .prompt-input {
+      width: 100%;
+      font-family: var(--pd-font-display);
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--pd-color-ink);
+      letter-spacing: -0.02em;
+      outline: none;
+    }
+    .prompt-input::placeholder { color: oklch(0.58 0.004 80); }
+
+    .waveform {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      height: 18px;
+    }
+    .prompt-area.is-listening .waveform { display: flex; }
+    .prompt-area.is-listening .prompt-input { display: none; }
+    .wave-bar {
+      width: 3px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--pd-color-vermilion);
+      transform-origin: center;
+      transition: transform 160ms var(--pd-motion-ease);
+    }
+    .prompt-area.is-listening .wave-bar {
+      animation: wavePulse 900ms var(--pd-motion-ease) infinite alternate;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 120ms; }
+    .wave-bar:nth-child(3) { animation-delay: 240ms; }
+    .wave-bar:nth-child(4) { animation-delay: 80ms; }
+    .wave-bar:nth-child(5) { animation-delay: 200ms; }
+    .listening-label {
+      font-family: var(--pd-font-display);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--pd-color-ink-muted);
+      margin-left: 6px;
+    }
+
+    @keyframes wavePulse {
+      from { transform: scaleY(0.45); opacity: 0.65; }
+      to { transform: scaleY(1.85); opacity: 1; }
+    }
+
+    .mic-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-hairline);
+      display: grid;
+      place-items: center;
+      color: var(--pd-color-ink);
+      flex-shrink: 0;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .mic-btn:hover { background: var(--pd-color-surface-raised); }
+    .mic-btn.is-listening {
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      border-color: transparent;
+      transform: scale(1.04);
+    }
+
+    /* AI Runway Drawer */
+    .ai-drawer {
+      position: absolute;
+      top: 66px;
+      right: 0;
+      width: 500px;
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      box-shadow: 0 20px 44px oklch(0.180 0.010 50 / 0.14);
+      padding: 14px 16px;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px) scale(0.985);
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-ease);
+    }
+    .ai-drawer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .ai-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .ai-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pd-color-accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ai-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pd-color-vermilion);
+    }
+    .ai-body {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--pd-color-ink);
+      margin-bottom: 12px;
+    }
+    .ai-foot {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--pd-color-hairline);
+    }
+    .ai-metric-label { font-size: 10px; color: var(--pd-color-ink-muted); }
+    .ai-metric-val { font-family: var(--pd-font-display); font-size: 26px; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
+    .ai-actions { display: flex; gap: 8px; }
+    .btn-dark {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-obsidian);
+      color: var(--pd-color-surface);
+      font-size: 11.5px;
+      font-weight: 600;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .btn-dark:active { transform: scale(0.96); }
+    .btn-ghost {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface-raised);
+      color: var(--pd-color-ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--pd-color-hairline);
+    }
+
+    /* Main Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-rows: 274px minmax(0, 1fr);
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .bento-top {
+      display: grid;
+      grid-template-columns: 44px 230px 186px minmax(0, 1fr);
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--pd-color-surface);
+      border-radius: var(--pd-radius-md);
+      border: 1px solid var(--pd-color-hairline);
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    /* Vertical account rail */
+    .acct-rail {
+      background: var(--pd-color-surface);
+      border-radius: var(--pd-radius-md);
+      border: 1px solid var(--pd-color-hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+    }
+    .acct-label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--pd-color-ink-muted);
+    }
+    .acct-dots {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .acct-dot-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--pd-radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pd-color-surface);
+      display: grid;
+      place-items: center;
+      opacity: 0.72;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  opacity var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .acct-dot-btn.is-active {
+      opacity: 1;
+      transform: scale(1.1);
+      box-shadow: 0 0 0 2px var(--pd-color-surface), 0 0 0 3.5px var(--pd-color-ink);
+    }
+    .acct-dot-btn[data-acct="O"] { background: var(--pd-color-accent); }
+    .acct-dot-btn[data-acct="T"] { background: var(--pd-color-cobalt); }
+    .acct-dot-btn[data-acct="R"] { background: var(--pd-color-success); }
+
+    /* MINT Card */
+    .mint-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mint-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mint-mark {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--pd-font-display);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+    .mint-pill {
+      font-size: 10.5px;
+      padding: 4px 8px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface-raised);
+      color: var(--pd-color-ink-muted);
+      font-weight: 500;
+    }
+    .mint-acct-sub { font-size: 11px; color: var(--pd-color-ink-muted); margin-top: 8px; }
+    .mint-last4 {
+      font-family: var(--pd-font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 2px;
+      letter-spacing: 0.06em;
+    }
+    .seg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface-raised);
+      margin-top: 10px;
+    }
+    .seg-btn {
+      height: 30px;
+      border-radius: var(--pd-radius-full);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--pd-color-ink-muted);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .seg-btn.is-active {
+      background: var(--pd-color-obsidian);
+      color: var(--pd-color-surface);
+    }
+    .mint-fee {
+      background: var(--pd-color-surface-raised);
+      border-radius: var(--pd-radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .mint-fee-label { font-size: 10px; color: var(--pd-color-ink-muted); }
+    .mint-fee-val { font-family: var(--pd-font-display); font-size: 17px; font-weight: 700; }
+    .fee-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--pd-color-accent);
+    }
+    .fee-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Middle stacked KPIs */
+    .kpi-stack {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+    }
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface-raised);
+      display: grid;
+      place-items: center;
+      color: var(--pd-color-ink);
+    }
+    .mini-pill {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface-raised);
+      color: var(--pd-color-ink-muted);
+      font-weight: 500;
+    }
+    .kpi-label { font-size: 11px; color: var(--pd-color-ink-muted); }
+    .kpi-num {
+      font-family: var(--pd-font-display);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .kpi-num span { font-size: 13px; color: var(--pd-color-ink-muted); font-weight: 500; margin-right: 2px; }
+
+    /* Right upper subgrid: gauges + payroll + holdings */
+    .top-right-grid {
+      display: grid;
+      grid-template-columns: 122px 1fr 132px;
+      grid-template-rows: 128px 136px;
+      gap: 10px;
+    }
+
+    .round-stat {
+      border-radius: var(--pd-radius-full);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px;
+      text-align: center;
+    }
+    .round-stat.is-light {
+      background: var(--pd-color-surface-raised);
+      border: 1px solid var(--pd-color-hairline);
+    }
+    .round-stat.is-dark {
+      background: var(--pd-color-obsidian);
+      color: var(--pd-color-surface);
+      position: relative;
+      border: 1px solid var(--pd-color-obsidian-soft);
+    }
+    .gauge-svg {
+      position: absolute;
+      inset: 5px;
+      width: calc(100% - 10px);
+      height: calc(100% - 10px);
+    }
+    .gauge-val { font-family: var(--pd-font-display); font-size: 22px; font-weight: 700; line-height: 1; }
+    .gauge-lbl { font-size: 9.5px; color: oklch(0.75 0.004 80); }
+
+    /* Payroll countdown */
+    .payroll-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .payroll-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .payroll-days { font-family: var(--pd-font-display); font-size: 17px; font-weight: 700; line-height: 1.1; }
+    .payroll-sub { font-size: 10px; color: var(--pd-color-ink-muted); margin-top: 2px; }
+    .payroll-tag {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-vermilion-soft);
+      color: var(--pd-color-accent);
+      white-space: nowrap;
+    }
+    .dot-matrix {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 5px;
+    }
+    .p-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--pd-color-surface-recessed);
+    }
+    .p-dot.is-filled { background: var(--pd-color-vermilion); }
+    .p-dot.is-dark { background: var(--pd-color-obsidian); }
+
+    /* Compare mini card */
+    .compare-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .compare-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; }
+    .compare-head span { font-size: 9px; color: var(--pd-color-ink-muted); letter-spacing: 0.08em; }
+    .compare-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      height: 76px;
+      padding-bottom: 4px;
+    }
+    .c-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .c-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface-raised);
+      color: var(--pd-color-ink-muted);
+    }
+    .c-pill.is-now {
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+    }
+    .c-stem {
+      width: 2px;
+      border-radius: 2px;
+      background: var(--pd-color-border);
+    }
+    .c-stem.is-now { background: var(--pd-color-vermilion); }
+
+    /* Main holdings wide card */
+    .holdings-card {
+      grid-column: 2 / 4;
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr) 108px;
+      align-items: center;
+      gap: 10px;
+    }
+    .hold-title { font-weight: 600; font-size: 12.5px; margin-top: 8px; }
+    .hold-sub { font-size: 10.5px; color: var(--pd-color-ink-muted); }
+    .hold-right { text-align: right; white-space: nowrap; }
+    .hold-val { font-family: var(--pd-font-display); font-size: 15.5px; font-weight: 700; white-space: nowrap; }
+    .hold-delta {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-vermilion-soft);
+      color: var(--pd-color-accent);
+    }
+
+    /* Bottom row */
+    .bento-bottom {
+      display: grid;
+      grid-template-columns: 274px minmax(0, 1fr) 256px;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    /* Profit funnel concentric circles */
+    .funnel-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title { font-family: var(--pd-font-display); font-size: 14px; font-weight: 700; }
+    .card-sub { font-size: 10.5px; color: var(--pd-color-ink-muted); }
+    .funnel-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    /* Cash activity */
+    .activity-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .act-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .act-chips { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+    .chip-btn {
+      font-size: 10.5px;
+      padding: 4px 9px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface-raised);
+      color: var(--pd-color-ink-muted);
+      font-weight: 500;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .chip-btn.is-active {
+      background: var(--pd-color-obsidian);
+      color: var(--pd-color-surface);
+    }
+
+    .act-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 148px 1fr 148px;
+      gap: 10px;
+      min-height: 0;
+    }
+    .act-subcard {
+      background: var(--pd-color-surface-raised);
+      border-radius: var(--pd-radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tick-bars {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      height: 54px;
+    }
+    .tick {
+      width: 3px;
+      border-radius: 3px;
+      background: var(--pd-color-obsidian);
+    }
+    .tick.is-accent { background: var(--pd-color-vermilion); }
+    .tick.is-soft { background: var(--pd-color-border); }
+
+    .plan-list { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+    .plan-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 0;
+      border-bottom: 1px solid var(--pd-color-hairline);
+    }
+    .plan-row:last-child { border-bottom: none; }
+    .plan-left { display: flex; align-items: center; gap: 8px; }
+    .plan-ico {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-vermilion);
+      color: var(--pd-color-surface);
+      display: grid;
+      place-items: center;
+    }
+
+    .payout-guard {
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-hairline);
+      border-radius: var(--pd-radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .guard-title { font-size: 12px; font-weight: 700; }
+    .guard-sub { font-size: 10px; color: var(--pd-color-ink-muted); line-height: 1.35; }
+    .guard-btn {
+      width: 100%;
+      height: 30px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-vermilion-soft);
+      color: var(--pd-color-accent);
+      font-size: 11px;
+      font-weight: 700;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .guard-btn.is-enabled {
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+    }
+    .guard-btn:active { transform: scale(0.97); }
+
+    /* Pulse check */
+    .pulse-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .pulse-steps { display: flex; align-items: center; gap: 4px; }
+    .p-step { height: 4px; width: 12px; border-radius: 99px; background: var(--pd-color-surface-recessed); }
+    .p-step.is-on { width: 18px; background: var(--pd-color-obsidian); }
+    .pulse-q { font-family: var(--pd-font-display); font-size: 13.5px; font-weight: 600; line-height: 1.25; margin-top: 6px; }
+    .pulse-face-wrap { display: grid; place-items: center; flex: 1; }
+    .pulse-picker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--pd-color-hairline);
+    }
+    .mood-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--pd-radius-full);
+      display: grid;
+      place-items: center;
+      color: var(--pd-color-ink-muted);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .mood-btn.is-active {
+      background: var(--pd-color-surface-raised);
+      color: var(--pd-color-accent);
+      transform: scale(1.08);
+    }
+
+    /* Tasks popover */
+    .tasks-sheet {
+      position: absolute;
+      top: 122px;
+      left: 16px;
+      width: 320px;
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      border-radius: var(--pd-radius-md);
+      box-shadow: 0 20px 44px oklch(0.180 0.010 50 / 0.14);
+      padding: 14px;
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-ease);
+    }
+    .tasks-sheet.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .task-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 6px;
+      border-radius: var(--pd-radius-sm);
+      width: 100%;
+      text-align: left;
+    }
+    .task-row:hover { background: var(--pd-color-surface-raised); }
+    .task-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1.5px solid var(--pd-color-border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--pd-color-surface);
+    }
+    .task-row.is-done .task-check {
+      background: var(--pd-color-accent);
+      border-color: var(--pd-color-accent);
+    }
+    .task-row.is-done .task-label {
+      text-decoration: line-through;
+      color: var(--pd-color-ink-muted);
+    }
+    .task-label { font-size: 12.5px; font-weight: 500; }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      background: var(--pd-color-obsidian);
+      color: var(--pd-color-surface);
+      padding: 10px 14px;
+      border-radius: var(--pd-radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      box-shadow: 0 12px 28px oklch(0.1 0 0 / 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      z-index: 50;
+    }
+    .toast.is-open { opacity: 1; transform: translateY(0); }
+    .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pd-color-vermilion); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="shell" id="appShell">
+      <!-- Top utility bar -->
+      <header class="topbar">
+        <div class="brand-group">
+          <button class="icon-circle" id="menuBtn" aria-label="Open menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+          </button>
+          <div class="brand-badge">m.</div>
+          <div class="brand-meta">
+            <span class="brand-title">Mintmark</span>
+            <span class="brand-sub">Finance desk</span>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-circle" id="quickAddBtn" aria-label="Quick add entry">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <div class="pill-toggle" role="group" aria-label="Contrast preset">
+            <button class="pill-toggle-btn is-active" aria-label="Day surface">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+            </button>
+            <button class="pill-toggle-btn" id="quietHintBtn" aria-label="Quiet view">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+          </div>
+          <div class="notif-wrap">
+            <button class="icon-circle" id="notifBtn" aria-label="Notifications">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </button>
+            <span class="notif-badge tabular" id="notifBadge">3</span>
+          </div>
+          <div class="profile-pill">
+            <div class="avatar-dot">NC</div>
+            <div>
+              <div class="profile-name">Nadia Chen</div>
+              <div class="profile-role">Studio lead</div>
+            </div>
+          </div>
+          <label class="search-box" aria-label="Search finance desk">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" id="globalSearch" placeholder="Search or jump to..." />
+            <span class="kbd">⌘K</span>
+          </label>
+        </div>
+      </header>
+
+      <!-- Hero prompt row -->
+      <section class="hero-row">
+        <div class="date-cta">
+          <div class="day-circle tabular">19</div>
+          <div class="date-text">
+            <strong>Sat,</strong>
+            December
+          </div>
+          <button class="primary-cta" id="tasksBtn">
+            <span id="tasksBtnLabel">Show my tasks</span>
+            <span class="cta-arrow">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+          <button class="icon-circle" id="calBtn" aria-label="Schedule">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+          </button>
+        </div>
+
+        <div class="prompt-area" id="promptArea">
+          <div class="prompt-copy">
+            <div class="prompt-headline">
+              <span>Hey, need a number?</span>
+              <span class="spark-mark" id="sparkMark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg>
+              </span>
+            </div>
+            <div class="prompt-input-line">
+              <input class="prompt-input" id="promptInput" type="text" placeholder="Ask about runway, cash or payroll..." aria-label="Ask a finance question" />
+              <div class="waveform" aria-hidden="true">
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="listening-label">Listening...</span>
+              </div>
+            </div>
+          </div>
+          <button class="mic-btn" id="micBtn" aria-label="Toggle voice query">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M9 21h6"/></svg>
+          </button>
+
+          <!-- AI Runway drawer -->
+          <div class="ai-drawer" id="aiDrawer" role="region" aria-label="Runway check answer">
+            <div class="ai-head">
+              <span class="ai-tag"><span class="ai-dot"></span>RUNWAY CHECK</span>
+              <button class="icon-circle" style="width:24px;height:24px" id="closeAiBtn" aria-label="Close answer">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="ai-body">
+              <strong style="display:block;margin-bottom:4px;font-size:13px">"How much runway do we have?"</strong>
+              At November's burn of <span class="mono">$47.2k/month</span> you have <strong>14.6 months</strong> of runway, into mid-February 2028. Payroll is 62% of burn, so the January raise moves it by roughly three weeks.
+            </div>
+            <div class="ai-foot">
+              <div>
+                <div class="ai-metric-label">Current runway</div>
+                <div class="ai-metric-val tabular">14.6 mo</div>
+              </div>
+              <div class="ai-actions">
+                <button class="btn-dark" id="pinAiBtn">Pin to board</button>
+                <button class="btn-ghost" id="followUpBtn">Ask a follow-up</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tasks sheet -->
+      <div class="tasks-sheet" id="tasksSheet" role="region" aria-label="Today's finance tasks">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <strong class="display" style="font-size:13.5px">Open finance tasks</strong>
+          <span class="mono" style="font-size:11px;color:var(--pd-color-ink-muted)" id="taskCountText">1/3 done</span>
+        </div>
+        <div id="taskList"></div>
+      </div>
+
+      <!-- Main Bento -->
+      <div class="bento">
+        <div class="bento-top">
+          <!-- Vertical accounts rail -->
+          <aside class="acct-rail" aria-label="Accounts">
+            <span class="acct-label">ACCOUNTS</span>
+            <div class="acct-dots">
+              <button class="acct-dot-btn is-active" data-acct="O" aria-label="Operating account">O</button>
+              <button class="acct-dot-btn" data-acct="T" aria-label="Tax account">T</button>
+              <button class="acct-dot-btn" data-acct="R" aria-label="Reserve account">R</button>
+            </div>
+            <button class="icon-circle" style="width:26px;height:26px" id="addAcctBtn" aria-label="Add account">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </aside>
+
+          <!-- MINT Account card -->
+          <article class="card mint-card">
+            <div>
+              <div class="mint-head">
+                <span class="mint-mark">
+                  <svg width="18" height="12" viewBox="0 0 24 14" fill="none"><circle cx="8" cy="7" r="6" fill="#f2532c"/><circle cx="15" cy="7" r="6" fill="#161616" fill-opacity="0.88"/></svg>
+                  MINT
+                </span>
+                <span class="mint-pill" id="acctModeTag">Direct debits</span>
+              </div>
+              <div class="mint-acct-sub" id="acctSubLabel">Linked to Operating</div>
+              <div class="mint-last4" id="acctLast4">•••• 2719</div>
+              <div class="seg-row" role="group" aria-label="Transfer direction">
+                <button class="seg-btn is-active" data-dir="receive">Receive</button>
+                <button class="seg-btn" data-dir="send">Send</button>
+              </div>
+            </div>
+            <div class="mint-fee">
+              <div>
+                <div class="mint-fee-label">Monthly regular fee</div>
+                <div class="mint-fee-val tabular" id="acctFeeVal">$ 25.00</div>
+              </div>
+              <button class="fee-link" id="editLimitsBtn">
+                <span class="fee-dot">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </span>
+                <span>Edit limits</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Income / Paid stack -->
+          <div class="kpi-stack">
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-icon">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 7 7 17M17 17H7V7"/></svg>
+                </span>
+                <button class="mini-pill" id="incomePeriodBtn">Weekly</button>
+              </div>
+              <div>
+                <div class="kpi-label">Total income</div>
+                <div class="kpi-num tabular" id="incomeVal"><span>$</span>23,194.80</div>
+              </div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-icon">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                </span>
+                <button class="mini-pill" id="paidPeriodBtn">Weekly</button>
+              </div>
+              <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px">
+                <div>
+                  <div class="kpi-label">Total paid</div>
+                  <div class="kpi-num tabular" id="paidVal"><span>$</span>8,145.20</div>
+                </div>
+                <span class="fee-dot" title="View on chart">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 18V12M12 18V7M18 18v-4"/></svg>
+                </span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right subgrid: lock, dark gauge, payroll, compare, holdings -->
+          <div class="top-right-grid">
+            <button class="round-stat is-light" id="lockBtn" aria-label="Toggle system lock">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <span style="font-size:10.5px;font-weight:600" id="lockLabel">System lock</span>
+            </button>
+
+            <article class="card payroll-card">
+              <div class="payroll-head">
+                <div style="display:flex;gap:8px;align-items:flex-start">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <div>
+                    <div class="payroll-days tabular">11 days</div>
+                    <div class="payroll-sub mono">287 hrs · 47 min</div>
+                  </div>
+                </div>
+                <span class="payroll-tag">Payroll · Dec 31</span>
+              </div>
+              <div class="dot-matrix" id="payrollDots" aria-label="Payroll progress"></div>
+            </article>
+
+            <article class="card compare-card">
+              <div class="compare-head">
+                <strong>Compare</strong>
+                <span>YOY</span>
+              </div>
+              <div class="compare-bars">
+                <div class="c-col">
+                  <span class="c-pill">2025</span>
+                  <div class="c-stem" style="height:30px"></div>
+                </div>
+                <div class="c-col">
+                  <span class="c-pill is-now">2026</span>
+                  <div class="c-stem is-now" style="height:44px"></div>
+                </div>
+              </div>
+            </article>
+
+            <div class="round-stat is-dark" aria-label="Growth rate 36 percent">
+              <svg class="gauge-svg" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="49" fill="none" stroke="oklch(0.30 0 0)" stroke-width="6" stroke-dasharray="235 80" stroke-linecap="round" transform="rotate(138 60 60)"/>
+                <circle id="growthArc" cx="60" cy="60" r="49" fill="none" stroke="#f2532c" stroke-width="6" stroke-dasharray="146 310" stroke-linecap="round" transform="rotate(138 60 60)"/>
+              </svg>
+              <div class="gauge-val tabular" id="growthVal">36%</div>
+              <div class="gauge-lbl">Growth rate</div>
+            </div>
+
+            <article class="card holdings-card">
+              <div>
+                <div class="brand-badge" style="width:28px;height:28px;font-size:11px">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m3 14 5-5 4 4 6-6 3 3"/></svg>
+                </div>
+                <div class="hold-title">Main holdings</div>
+                <div class="hold-sub">Index &amp; bonds</div>
+              </div>
+              <svg viewBox="0 0 260 80" width="100%" height="78" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M4 62 C36 60, 52 38, 84 44 C116 50, 140 68, 174 58 C206 48, 224 24, 256 18" fill="none" stroke="oklch(0.82 0.006 60)" stroke-width="1.6" stroke-dasharray="4 4"/>
+                <path d="M4 54 C38 48, 60 56, 92 40 C124 24, 152 46, 184 36 C214 26, 232 14, 256 12" fill="none" stroke="#f2532c" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="256" cy="12" r="3.5" fill="#f2532c"/>
+              </svg>
+              <div class="hold-right">
+                <div class="hold-val tabular">$ 16,051.87</div>
+                <div class="hold-delta tabular">+9.3%</div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Bottom Row -->
+        <div class="bento-bottom">
+          <!-- Profit funnel -->
+          <article class="card funnel-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Profit funnel</div>
+                <div class="card-sub">Net margin <span class="tabular" id="marginLabel">26.2%</span></div>
+              </div>
+              <button class="mini-pill tabular" id="funnelYearBtn">2026</button>
+            </div>
+            <div class="funnel-wrap">
+              <svg viewBox="0 0 220 200" width="198" height="180" aria-label="Profit funnel concentric chart">
+                <circle cx="110" cy="96" r="90" fill="oklch(0.955 0.025 36)"/>
+                <circle cx="110" cy="112" r="74" fill="oklch(0.885 0.068 35)"/>
+                <circle cx="110" cy="128" r="57" fill="oklch(0.775 0.132 34.8)"/>
+                <circle cx="110" cy="143" r="41" fill="#f2532c"/>
+                <text x="110" y="27" text-anchor="middle" fill="#161616" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" id="fnTop">$ 148.2K</text>
+                <text x="110" y="58" text-anchor="middle" fill="#161616" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" id="fnMid1">$ 96.4K</text>
+                <text x="110" y="89" text-anchor="middle" fill="#161616" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" id="fnMid2">$ 61.2K</text>
+                <text x="110" y="147" text-anchor="middle" fill="#fdfdfc" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" id="fnNet">$ 38.9K</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Cash activity -->
+          <article class="card activity-card">
+            <div class="act-toolbar">
+              <div class="card-title">Cash activity</div>
+              <div class="act-chips">
+                <button class="chip-btn is-active" data-chip="team">Team</button>
+                <button class="chip-btn" data-chip="insights">Insights</button>
+                <button class="chip-btn" data-chip="today">Today</button>
+                <button class="chip-btn" id="filterBtn">Filters</button>
+              </div>
+            </div>
+            <div class="act-body">
+              <div class="act-subcard">
+                <div>
+                  <div class="kpi-label">Avg ticket</div>
+                  <div class="kpi-num tabular" style="font-size:20px"><span>$</span>43.20</div>
+                </div>
+                <div class="tick-bars" id="tickBars" aria-hidden="true"></div>
+                <div style="display:flex;gap:4px">
+                  <span style="width:16px;height:3px;border-radius:9px;background:var(--pd-color-obsidian)"></span>
+                  <span style="width:6px;height:3px;border-radius:9px;background:var(--pd-color-border)"></span>
+                  <span style="width:6px;height:3px;border-radius:9px;background:var(--pd-color-border)"></span>
+                </div>
+              </div>
+              <div class="plan-list">
+                <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:2px">
+                  <span>Business plans</span><span class="mono" style="color:var(--pd-color-ink-muted)">3</span>
+                </div>
+                <div class="plan-row">
+                  <span class="plan-left"><span class="plan-ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 20h20M12 3l10 5H2z"/></svg></span>Credit line</span>
+                  <span class="mono" style="font-size:11px;color:var(--pd-color-ink-muted)">$18k</span>
+                </div>
+                <div class="plan-row">
+                  <span class="plan-left"><span class="plan-ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Accounting</span>
+                  <span class="mono" style="font-size:11px;color:var(--pd-color-ink-muted)">Auto</span>
+                </div>
+                <div class="plan-row">
+                  <span class="plan-left"><span class="plan-ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0M16 11h5M18.5 8.5v5"/></svg></span>Payroll</span>
+                  <span class="mono" style="font-size:11px;color:var(--pd-color-ink-muted)">Dec 31</span>
+                </div>
+              </div>
+              <div class="payout-guard">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f2532c" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+                <div>
+                  <div class="guard-title">Two-step payouts</div>
+                  <div class="guard-sub">Approve payouts over $5k from a second device.</div>
+                </div>
+                <button class="guard-btn" id="guardBtn">Hold to enable</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Pulse check -->
+          <article class="card pulse-card">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div class="pulse-steps">
+                  <span class="p-step is-on"></span>
+                  <span class="p-step"></span>
+                  <span class="p-step"></span>
+                </div>
+                <span class="card-sub" id="moodTag">Neutral</span>
+              </div>
+              <div class="pulse-q">How is cash flow feeling this week?</div>
+            </div>
+            <div class="pulse-face-wrap">
+              <svg width="76" height="76" viewBox="0 0 80 80" fill="none" id="mainMoodSvg" aria-label="Selected mood">
+                <circle cx="40" cy="40" r="34" stroke="#161616" stroke-width="2.2" fill="#fdfdfc"/>
+                <circle cx="29" cy="34" r="3.2" fill="#161616"/>
+                <circle cx="51" cy="34" r="3.2" fill="#161616"/>
+                <path id="mainMoodMouth" d="M27 51 Q40 51 53 51" stroke="#f2532c" stroke-width="2.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="pulse-picker" id="moodPicker" role="group" aria-label="Choose mood rating"></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite">
+        <span class="toast-dot"></span>
+        <div>
+          <strong style="display:block;font-size:12px" id="toastTitle">Saved</strong>
+          <span style="font-size:11px;color:oklch(0.76 0 0)" id="toastSub">Action applied</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+
+      const ACCOUNTS = {
+        O: { sub: 'Linked to Operating', last4: '•••• 2719', fee: '$ 25.00', mode: 'Direct debits', income: '23,194.80', paid: '8,145.20', growth: 36 },
+        T: { sub: 'Linked to Tax vault', last4: '•••• 8842', fee: '$ 0.00', mode: 'Quarterly hold', income: '11,480.00', paid: '4,210.50', growth: 24 },
+        R: { sub: 'Linked to Reserve', last4: '•••• 5016', fee: '$ 12.00', mode: 'Yield sweep', income: '6,825.40', paid: '1,120.00', growth: 48 }
+      };
+
+      const MOODS = [
+        { id: 0, label: 'Tight', path: 'M27 55 Q40 43 53 55', mini: 'M7 16 Q12 12 17 16' },
+        { id: 1, label: 'Uneasy', path: 'M28 53 Q40 47 52 53', mini: 'M7 15.5 Q12 13.5 17 15.5' },
+        { id: 2, label: 'Neutral', path: 'M27 51 Q40 51 53 51', mini: 'M7 15 Q12 15 17 15' },
+        { id: 3, label: 'Steady', path: 'M27 49 Q40 56 53 49', mini: 'M7 14 Q12 16.5 17 14' },
+        { id: 4, label: 'Strong', path: 'M26 47 Q40 60 54 47', mini: 'M7 13.5 Q12 18 17 13.5' }
+      ];
+
+      const state = {
+        acct: 'O',
+        dir: 'receive',
+        listening: false,
+        aiOpen: false,
+        tasksOpen: false,
+        locked: false,
+        guardOn: false,
+        year: '2026',
+        mood: 2,
+        toastTimer: null,
+        tasks: [
+          { id: 1, label: 'Approve December contractor batch', done: true },
+          { id: 2, label: 'Confirm two-step payout threshold', done: false },
+          { id: 3, label: 'Review Q1 runway memo with Nadia', done: false }
+        ]
+      };
+
+      // Init payroll dots (30 dots, 20 filled vermilion, 1 dark today)
+      const dotsEl = $('payrollDots');
+      for (let i = 0; i < 30; i++) {
+        const d = document.createElement('span');
+        d.className = 'p-dot' + (i < 19 ? ' is-filled' : i === 19 ? ' is-dark' : '');
+        dotsEl.appendChild(d);
+      }
+
+      // Init avg ticket tick bars
+      const tickData = [18, 34, 14, 42, 26, 38, 12, 46, 30, 22, 40, 20, 34, 16, 28, 36];
+      const tickEl = $('tickBars');
+      tickData.forEach((h, i) => {
+        const b = document.createElement('span');
+        b.className = 'tick' + (i === 7 || i === 10 ? ' is-accent' : i % 4 === 0 ? ' is-soft' : '');
+        b.style.height = h + 'px';
+        tickEl.appendChild(b);
+      });
+
+      // Init mood picker
+      const moodPicker = $('moodPicker');
+      MOODS.forEach((m) => {
+        const btn = document.createElement('button');
+        btn.className = 'mood-btn' + (m.id === state.mood ? ' is-active' : '');
+        btn.setAttribute('aria-label', m.label);
+        btn.dataset.mood = String(m.id);
+        btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="${m.mini}"/></svg>`;
+        btn.addEventListener('click', () => {
+          state.mood = m.id;
+          renderMood();
+          showToast('Pulse logged', `Marked cash flow as ${m.label}`);
+        });
+        moodPicker.appendChild(btn);
+      });
+
+      function showToast(title, sub) {
+        $('toastTitle').textContent = title;
+        $('toastSub').textContent = sub;
+        $('toast').classList.add('is-open');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => $('toast').classList.remove('is-open'), 2400);
+      }
+
+      function renderAccount() {
+        const info = ACCOUNTS[state.acct];
+        document.querySelectorAll('.acct-dot-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.acct === state.acct));
+        $('acctSubLabel').textContent = info.sub;
+        $('acctLast4').textContent = info.last4;
+        $('acctFeeVal').textContent = info.fee;
+        $('acctModeTag').textContent = info.mode;
+        $('incomeVal').innerHTML = `<span>$</span>${info.income}`;
+        $('paidVal').innerHTML = `<span>$</span>${info.paid}`;
+        $('growthVal').textContent = info.growth + '%';
+        const arcLen = Math.round((info.growth / 58) * 235);
+        $('growthArc').setAttribute('stroke-dasharray', `${arcLen} 310`);
+      }
+
+      function renderTasks() {
+        const list = $('taskList');
+        list.innerHTML = '';
+        let doneCount = 0;
+        state.tasks.forEach((t) => {
+          if (t.done) doneCount++;
+          const btn = document.createElement('button');
+          btn.className = 'task-row' + (t.done ? ' is-done' : '');
+          btn.innerHTML = `<span class="task-check">${t.done ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m5 12 5 5 9-10"/></svg>' : ''}</span><span class="task-label">${t.label}</span>`;
+          btn.addEventListener('click', () => {
+            t.done = !t.done;
+            renderTasks();
+          });
+          list.appendChild(btn);
+        });
+        $('taskCountText').textContent = `${doneCount}/${state.tasks.length} done`;
+        $('notifBadge').textContent = String(Math.max(0, state.tasks.length - doneCount));
+        $('tasksSheet').classList.toggle('is-open', state.tasksOpen);
+      }
+
+      function renderPrompt() {
+        $('promptArea').classList.toggle('is-listening', state.listening);
+        $('micBtn').classList.toggle('is-listening', state.listening);
+        $('aiDrawer').classList.toggle('is-open', state.aiOpen);
+      }
+
+      function renderGuard() {
+        const btn = $('guardBtn');
+        btn.classList.toggle('is-enabled', state.guardOn);
+        btn.textContent = state.guardOn ? 'Enabled' : 'Hold to enable';
+      }
+
+      function renderMood() {
+        const m = MOODS[state.mood];
+        $('mainMoodMouth').setAttribute('d', m.path);
+        $('moodTag').textContent = m.label;
+        document.querySelectorAll('.mood-btn').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.mood) === state.mood));
+      }
+
+      function renderFunnel() {
+        $('funnelYearBtn').textContent = state.year;
+        if (state.year === '2026') {
+          $('marginLabel').textContent = '26.2%';
+          $('fnTop').textContent = '$ 148.2K';
+          $('fnMid1').textContent = '$ 96.4K';
+          $('fnMid2').textContent = '$ 61.2K';
+          $('fnNet').textContent = '$ 38.9K';
+        } else {
+          $('marginLabel').textContent = '22.8%';
+          $('fnTop').textContent = '$ 121.6K';
+          $('fnMid1').textContent = '$ 79.0K';
+          $('fnMid2').textContent = '$ 48.3K';
+          $('fnNet').textContent = '$ 27.7K';
+        }
+      }
+
+      // Wire interactions
+      document.querySelectorAll('.acct-dot-btn').forEach((b) => b.addEventListener('click', () => {
+        state.acct = b.dataset.acct;
+        renderAccount();
+      }));
+
+      document.querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('.seg-btn').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        state.dir = b.dataset.dir;
+      }));
+
+      document.querySelectorAll('.chip-btn[data-chip]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('.chip-btn[data-chip]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+      }));
+
+      $('tasksBtn').addEventListener('click', () => {
+        state.tasksOpen = !state.tasksOpen;
+        state.aiOpen = false;
+        renderTasks();
+        renderPrompt();
+      });
+
+      $('micBtn').addEventListener('click', () => {
+        if (!state.listening) {
+          state.listening = true;
+          state.aiOpen = false;
+          renderPrompt();
+        } else {
+          state.listening = false;
+          $('promptInput').value = 'How much runway do we have?';
+          state.aiOpen = true;
+          renderPrompt();
+        }
+      });
+
+      $('promptInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && $('promptInput').value.trim()) {
+          state.listening = false;
+          state.aiOpen = true;
+          renderPrompt();
+        }
+      });
+
+      $('closeAiBtn').addEventListener('click', () => { state.aiOpen = false; renderPrompt(); });
+      $('pinAiBtn').addEventListener('click', () => {
+        state.aiOpen = false;
+        renderPrompt();
+        showToast('Pinned to board', 'Runway check saved to Mintmark summary');
+      });
+      $('followUpBtn').addEventListener('click', () => {
+        $('promptInput').value = '';
+        $('promptInput').focus();
+        state.aiOpen = false;
+        renderPrompt();
+      });
+
+      $('guardBtn').addEventListener('click', () => {
+        state.guardOn = !state.guardOn;
+        renderGuard();
+        showToast(state.guardOn ? 'Two-step payouts on' : 'Two-step payouts off', state.guardOn ? 'Payouts over $5k require a second device' : 'Threshold check paused');
+      });
+
+      $('lockBtn').addEventListener('click', () => {
+        state.locked = !state.locked;
+        $('lockLabel').textContent = state.locked ? 'Locked' : 'System lock';
+        showToast(state.locked ? 'Desk locked' : 'Desk unlocked', state.locked ? 'Sensitive transfers paused' : 'Ready for review');
+      });
+
+      $('funnelYearBtn').addEventListener('click', () => {
+        state.year = state.year === '2026' ? '2025' : '2026';
+        renderFunnel();
+      });
+
+      renderAccount();
+      renderTasks();
+      renderPrompt();
+      renderGuard();
+      renderMood();
+      renderFunnel();
+
+      // Deterministic capture hook
+      if (new URLSearchParams(window.location.search).get('capture') === '1') {
+        const easeOut = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+        const query = 'How much runway do we have?';
+
+        window.__demoCapture = {
+          durationMs: 7500,
+          fps: 24,
+          seek(ms) {
+            const t = Math.max(0, Math.min(7500, ms));
+            state.tasksOpen = false;
+            state.listening = false;
+            state.aiOpen = false;
+            state.guardOn = false;
+            state.acct = 'O';
+            state.mood = 2;
+            state.year = '2026';
+            $('promptInput').value = '';
+            $('toast').classList.remove('is-open');
+            $('aiDrawer').style.opacity = '';
+            $('aiDrawer').style.transform = '';
+
+            if (t >= 800 && t < 2000) {
+              state.listening = true;
+            } else if (t >= 2000 && t < 3100) {
+              const chars = Math.floor(easeOut((t - 2000) / 900) * query.length);
+              $('promptInput').value = query.slice(0, chars);
+            } else if (t >= 3100 && t < 5600) {
+              $('promptInput').value = query;
+              state.aiOpen = true;
+              const p = easeOut((t - 3100) / 360);
+              $('aiDrawer').style.opacity = String(p.toFixed(3));
+              $('aiDrawer').style.transform = `translateY(${(10 * (1 - p)).toFixed(1)}px)`;
+            }
+
+            if (t >= 5600 && t < 6800) {
+              state.guardOn = true;
+              state.acct = 'R';
+              state.mood = 4;
+              $('toastTitle').textContent = 'Two-step payouts on';
+              $('toastSub').textContent = 'Payouts over $5k require a second device';
+              $('toast').classList.add('is-open');
+            }
+
+            renderAccount();
+            renderTasks();
+            renderPrompt();
+            renderGuard();
+            renderMood();
+            renderFunnel();
+          }
+        };
+        window.__demoCapture.seek(0);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yarrow — Health Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pd-color-bg: oklch(0.851 0.021 131.5);
+      --pd-color-surface: oklch(0.994 0.001 106.4);
+      --pd-color-surface-raised: oklch(0.943 0.007 124.5);
+      --pd-color-surface-recessed: oklch(0.954 0.009 128.6);
+      --pd-color-border: oklch(0.878 0.015 130.0);
+      --pd-color-ink: oklch(0.240 0.036 158.0);
+      --pd-color-ink-muted: oklch(0.450 0.028 152.0);
+      --pd-color-accent: oklch(0.316 0.045 160.5);
+      --pd-color-accent-ink: oklch(0.971 0.015 119.1);
+      --pd-color-forest-raised: oklch(0.365 0.047 158.2);
+      --pd-color-sprout: oklch(0.849 0.187 127.2);
+      --pd-color-sprout-ink: oklch(0.215 0.038 158.0);
+      --pd-color-sprout-soft: oklch(0.958 0.032 122.0);
+      --pd-color-danger: oklch(0.560 0.185 26.0);
+      --pd-color-hairline: oklch(0.240 0.036 158.0 / 0.08);
+      --pd-color-shadow: oklch(0.200 0.030 155 / 0.14);
+
+      --pd-font-display: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-body: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --pd-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+      --pd-radius-sm: 10px;
+      --pd-radius-md: 16px;
+      --pd-radius-lg: 24px;
+      --pd-radius-full: 9999px;
+      --pd-motion-fast: 140ms;
+      --pd-motion-base: 240ms;
+      --pd-motion-exit: 140ms;
+      --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--pd-font-body);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--pd-color-ink);
+      background: var(--pd-color-bg);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      border: none;
+      background: transparent;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--pd-color-sprout);
+      outline-offset: 2px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--pd-font-mono); font-variant-numeric: tabular-nums; }
+    .display { font-family: var(--pd-font-display); letter-spacing: -0.03em; }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: var(--pd-color-bg);
+    }
+
+    .shell {
+      width: 1252px;
+      max-width: 100%;
+      height: 692px;
+      max-height: 100%;
+      background: var(--pd-color-surface-raised);
+      border-radius: var(--pd-radius-lg);
+      border: 1px solid oklch(1 0 0 / 0.65);
+      box-shadow: 0 24px 58px var(--pd-color-shadow);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 60px minmax(0, 1fr) 298px;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    /* Left forest rail */
+    .rail {
+      background: var(--pd-color-accent);
+      border-radius: 20px;
+      padding: 14px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--pd-color-accent-ink);
+    }
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--pd-color-sprout);
+      color: var(--pd-color-sprout-ink);
+      display: grid;
+      place-items: center;
+    }
+    .rail-nav { display: flex; flex-direction: column; gap: 10px; }
+    .rail-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      color: oklch(0.82 0.025 148);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .rail-btn:hover { background: var(--pd-color-forest-raised); color: var(--pd-color-accent-ink); }
+    .rail-btn.is-active {
+      background: var(--pd-color-sprout);
+      color: var(--pd-color-sprout-ink);
+    }
+
+    /* Center area */
+    .center {
+      display: grid;
+      grid-template-rows: 42px 84px minmax(0, 1fr) 86px;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .search-pill {
+      flex: 1;
+      max-width: 340px;
+      height: 40px;
+      padding: 0 12px 0 14px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--pd-color-ink-muted);
+    }
+    .search-pill input { width: 100%; font-size: 12.5px; color: var(--pd-color-ink); outline: none; }
+    .top-meta { display: flex; align-items: center; gap: 10px; }
+    .date-pill {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+    }
+    .icon-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      display: grid;
+      place-items: center;
+    }
+    .patient-pill {
+      height: 40px;
+      padding: 0 12px 0 5px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .p-av {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--pd-color-sprout);
+      color: var(--pd-color-sprout-ink);
+      font-weight: 700;
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Greeting banner */
+    .banner {
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      border-radius: 20px;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .banner-sprigs {
+      position: absolute;
+      left: 36%;
+      bottom: -8px;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    .banner h1 { font-family: var(--pd-font-display); font-size: 23px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
+    .banner p { font-size: 12px; color: oklch(0.84 0.022 145); margin-top: 2px; }
+    .mood-bar { display: flex; align-items: center; gap: 6px; position: relative; z-index: 2; }
+    .b-mood {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: oklch(0.82 0.025 148);
+      background: oklch(1 0 0 / 0.06);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .b-mood.is-active {
+      background: var(--pd-color-sprout);
+      color: var(--pd-color-sprout-ink);
+    }
+
+    /* Recent tests */
+    .tests-wrap { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .tests-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tests-title { font-family: var(--pd-font-display); font-size: 17px; font-weight: 700; }
+    .tests-sub { font-size: 11px; color: var(--pd-color-ink-muted); margin-left: 8px; }
+    .tests-tools { display: flex; align-items: center; gap: 8px; }
+    .view-switch {
+      display: flex;
+      padding: 3px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      gap: 2px;
+    }
+    .vs-btn {
+      width: 28px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--pd-color-ink-muted);
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .vs-btn.is-active { background: var(--pd-color-sprout); color: var(--pd-color-sprout-ink); }
+    .export-btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-sprout);
+      color: var(--pd-color-sprout-ink);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vitals-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+    .vitals-grid.is-list {
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .vital-card {
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .vitals-grid.is-list .vital-card {
+      flex-direction: row;
+      align-items: center;
+      padding: 10px 16px;
+      gap: 16px;
+    }
+    .vc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vc-title { font-weight: 700; font-size: 13.5px; }
+    .vc-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface-recessed);
+      color: var(--pd-color-ink-muted);
+    }
+    .vc-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+    .vitals-grid.is-list .vc-head { min-width: 150px; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .vitals-grid.is-list .vc-body { flex: 1; grid-template-columns: minmax(0, 1fr) 126px; }
+    .vc-num { font-family: var(--pd-font-display); font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+    .vc-unit { font-size: 10.5px; color: var(--pd-color-ink-muted); margin-top: 2px; }
+    .vc-badge {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-sprout-soft);
+      color: var(--pd-color-sprout-ink);
+      white-space: nowrap;
+    }
+    .vc-stat { text-align: right; }
+
+    /* Weight semi-dial card */
+    .dial-wrap { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 104px; overflow: hidden; }
+    .vitals-grid.is-list .dial-wrap { height: 52px; }
+    .dial-needle {
+      transform-origin: 110px 102px;
+      transition: transform 340ms var(--pd-motion-ease);
+    }
+    .log-btn {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+    }
+
+    /* Medication row */
+    .med-section { display: flex; flex-direction: column; gap: 6px; }
+    .med-head { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .med-head strong { font-family: var(--pd-font-display); font-size: 15px; }
+    .med-progress {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+      padding: 2px 9px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+    }
+    .med-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .med-card {
+      background: var(--pd-color-surface);
+      border: 1px solid var(--pd-color-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .med-card.is-taken {
+      background: var(--pd-color-sprout-soft);
+      border-color: oklch(0.82 0.14 127);
+    }
+    .med-chk {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .med-card.is-taken .med-chk {
+      background: var(--pd-color-sprout);
+      color: var(--pd-color-sprout-ink);
+    }
+    .med-name { font-size: 11.5px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .med-dose { font-size: 10px; color: var(--pd-color-ink-muted); }
+
+    /* Right dark forest booking panel */
+    .book-panel {
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .bp-head { display: flex; align-items: center; justify-content: space-between; }
+    .bp-title { font-family: var(--pd-font-display); font-size: 18px; font-weight: 700; }
+    .bp-clinic {
+      font-size: 10px;
+      padding: 3px 9px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-forest-raised);
+      color: oklch(0.86 0.02 145);
+    }
+
+    .bp-search {
+      height: 36px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-forest-raised);
+      padding: 0 5px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 10px;
+      color: oklch(0.78 0.02 148);
+    }
+    .bp-search input { width: 100%; font-size: 11.5px; color: var(--pd-color-accent-ink); outline: none; }
+    .bp-search input::placeholder { color: oklch(0.76 0.02 148); }
+    .bp-filter-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--pd-color-sprout);
+      color: var(--pd-color-sprout-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .doc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .doc-left { display: flex; align-items: center; gap: 10px; }
+    .doc-av {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--pd-color-sprout-soft);
+      color: var(--pd-color-sprout-ink);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--pd-color-sprout);
+    }
+    .doc-name { font-size: 13px; font-weight: 700; line-height: 1.15; }
+    .doc-spec { font-size: 11px; color: oklch(0.78 0.02 148); }
+    .doc-arrows { display: flex; gap: 4px; }
+    .arrow-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--pd-color-forest-raised);
+      color: var(--pd-color-accent-ink);
+      display: grid;
+      place-items: center;
+    }
+
+    .doc-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .ds-pill {
+      background: var(--pd-color-forest-raised);
+      border-radius: var(--pd-radius-full);
+      padding: 4px 6px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--pd-color-accent-ink);
+    }
+
+    .cal-box { margin-top: 10px; }
+    .cal-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; margin-bottom: 6px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+    .cal-dow { font-size: 9.5px; color: oklch(0.70 0.02 148); padding-bottom: 2px; }
+    .cal-day {
+      height: 26px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 500;
+      color: oklch(0.84 0.02 148);
+      display: grid;
+      place-items: center;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .cal-day.is-muted { opacity: 0.3; pointer-events: none; }
+    .cal-day.is-active {
+      background: var(--pd-color-sprout);
+      color: var(--pd-color-sprout-ink);
+      font-weight: 800;
+    }
+
+    .slots-box { margin-top: 10px; }
+    .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .slot-btn {
+      height: 30px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-forest-raised);
+      color: var(--pd-color-accent-ink);
+      font-family: var(--pd-font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .slot-btn.is-active {
+      background: var(--pd-color-sprout);
+      color: var(--pd-color-sprout-ink);
+    }
+
+    .book-summary { text-align: center; font-size: 10.5px; color: oklch(0.80 0.02 148); margin-bottom: 6px; }
+
+    /* Slide to book rail */
+    .slide-rail {
+      position: relative;
+      height: 44px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-sprout);
+      color: var(--pd-color-sprout-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      user-select: none;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .slide-handle {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--pd-color-accent);
+      color: var(--pd-color-sprout);
+      display: grid;
+      place-items: center;
+      transform: translateX(0px);
+      transition: transform 240ms var(--pd-motion-ease);
+    }
+
+    /* Confirmation receipt overlay */
+    .receipt-card {
+      position: absolute;
+      inset: 14px;
+      border-radius: 18px;
+      background: var(--pd-color-surface);
+      color: var(--pd-color-ink);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
+                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      z-index: 20;
+    }
+    .receipt-card.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .rc-date { font-family: var(--pd-font-display); font-size: 40px; font-weight: 800; line-height: 1; }
+    .rc-divider { border-top: 1.5px dashed var(--pd-color-border); margin: 12px 0; }
+    .rc-done {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="shell">
+      <!-- Left forest icon rail -->
+      <aside class="rail" aria-label="Primary navigation">
+        <div class="logo-mark" aria-label="Yarrow">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="7" r="2.6"/><circle cx="7.4" cy="10.4" r="2.6"/><circle cx="16.6" cy="10.4" r="2.6"/>
+            <circle cx="9.2" cy="16" r="2.6"/><circle cx="14.8" cy="16" r="2.6"/>
+          </svg>
+        </div>
+        <div class="rail-nav">
+          <button class="rail-btn is-active" aria-label="Overview">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          </button>
+          <button class="rail-btn" aria-label="Appointments">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+          </button>
+          <button class="rail-btn" aria-label="Medications">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+          </button>
+          <button class="rail-btn" aria-label="Clinicians">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+          </button>
+        </div>
+        <div class="rail-btn is-active" aria-label="Day mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg>
+        </div>
+      </aside>
+
+      <!-- Center clinical dashboard -->
+      <section class="center">
+        <header class="topbar">
+          <label class="search-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" placeholder="Search doctors, tests, medications" aria-label="Search clinic" />
+          </label>
+          <div class="top-meta">
+            <div class="date-pill tabular">Sat · 19 Dec 2026</div>
+            <button class="icon-circle" aria-label="Notifications">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            </button>
+            <div class="patient-pill">
+              <div class="p-av">MR</div>
+              <div style="line-height:1.15">
+                <div style="font-size:12px;font-weight:700">Milo Reyes</div>
+                <div class="mono" style="font-size:9.5px;color:var(--pd-color-ink-muted)">YW-20418</div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Greeting banner -->
+        <div class="banner">
+          <svg class="banner-sprigs" width="220" height="84" viewBox="0 0 220 84" fill="none" aria-hidden="true">
+            <path d="M40 84 Q38 42 46 22 M120 84 Q122 38 116 14 M176 84 Q174 48 182 32" stroke="#ace34b" stroke-width="1.8" stroke-opacity="0.6"/>
+            <g fill="#ace34b" fill-opacity="0.78">
+              <circle cx="46" cy="20" r="6"/><circle cx="38" cy="24" r="4"/><circle cx="54" cy="24" r="4"/>
+              <circle cx="116" cy="14" r="7"/><circle cx="107" cy="18" r="5"/><circle cx="125" cy="19" r="5"/>
+              <circle cx="182" cy="30" r="5"/><circle cx="176" cy="34" r="3.5"/><circle cx="189" cy="34" r="3.5"/>
+            </g>
+          </svg>
+          <div style="position:relative;z-index:2">
+            <h1>Good morning, Milo</h1>
+            <p>How are you feeling today?</p>
+          </div>
+          <div class="mood-bar" id="bannerMoods" role="group" aria-label="Daily feeling"></div>
+        </div>
+
+        <!-- Recent tests -->
+        <div class="tests-wrap">
+          <div class="tests-head">
+            <div style="display:flex;align-items:baseline">
+              <span class="tests-title">Recent tests</span>
+              <span class="tests-sub mono">synced 08:40</span>
+            </div>
+            <div class="tests-tools">
+              <div class="view-switch" role="group" aria-label="Layout toggle">
+                <button class="vs-btn is-active" id="gridBtn" aria-label="Grid view">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </button>
+                <button class="vs-btn" id="listBtn" aria-label="List view">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+              </div>
+              <button class="export-btn" id="exportBtn">Export</button>
+            </div>
+          </div>
+
+          <div class="vitals-grid" id="vitalsGrid">
+            <!-- Heart rate -->
+            <article class="vital-card">
+              <div class="vc-head">
+                <span class="vc-title">Heart rate</span>
+                <span class="vc-pill">Live</span>
+              </div>
+              <div class="vc-body">
+                <svg viewBox="0 0 220 74" width="100%" height="70" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M4 42 C18 42, 22 18, 34 26 C46 34, 52 58, 66 44 C80 30, 88 12, 102 36 C116 60, 128 20, 144 30 C160 40, 174 52, 192 22 C202 10, 210 38, 216 32" fill="none" stroke="#8ec836" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="216" cy="32" r="4" fill="#1b392a"/>
+                </svg>
+                <div class="vc-stat">
+                  <div class="vc-num tabular" id="hrVal">84</div>
+                  <div class="vc-unit">bpm · rest 61</div>
+                  <span class="vc-badge">Normal</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Sleep -->
+            <article class="vital-card">
+              <div class="vc-head">
+                <span class="vc-title">Sleep</span>
+                <span class="vc-pill">Monthly</span>
+              </div>
+              <div class="vc-body">
+                <svg viewBox="0 0 220 74" width="100%" height="70" preserveAspectRatio="none" aria-hidden="true">
+                  <g fill="#d5ebb0">
+                    <rect x="8" y="34" width="10" height="32" rx="5"/>
+                    <rect x="26" y="28" width="10" height="38" rx="5"/>
+                    <rect x="44" y="40" width="10" height="26" rx="5"/>
+                    <rect x="62" y="22" width="10" height="44" rx="5"/>
+                    <rect x="80" y="10" width="12" height="56" rx="6" fill="#ace34b"/>
+                    <rect x="100" y="26" width="10" height="40" rx="5"/>
+                    <rect x="118" y="32" width="10" height="34" rx="5"/>
+                    <rect x="136" y="36" width="10" height="30" rx="5"/>
+                    <rect x="154" y="28" width="10" height="38" rx="5"/>
+                    <rect x="172" y="24" width="10" height="42" rx="5"/>
+                    <rect x="190" y="30" width="10" height="36" rx="5"/>
+                  </g>
+                </svg>
+                <div class="vc-stat">
+                  <div class="vc-num tabular">7.2</div>
+                  <div class="vc-unit">h / night</div>
+                  <span class="vc-badge">+0.4h vs 2025</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Blood glucose -->
+            <article class="vital-card">
+              <div class="vc-head">
+                <span class="vc-title">Blood glucose</span>
+                <span class="vc-pill">Today</span>
+              </div>
+              <div class="vc-body">
+                <svg viewBox="0 0 220 74" width="100%" height="70" preserveAspectRatio="none" aria-hidden="true">
+                  <rect x="4" y="24" width="212" height="30" rx="6" fill="#eef4df"/>
+                  <g stroke="#4b6455" stroke-width="1.8">
+                    <line x1="20" y1="30" x2="20" y2="50"/><circle cx="20" cy="40" r="3.5" fill="#fdfdfc"/>
+                    <line x1="52" y1="26" x2="52" y2="48"/><circle cx="52" cy="34" r="3.5" fill="#fdfdfc"/>
+                    <line x1="84" y1="16" x2="84" y2="44" stroke="#c94a38"/><circle cx="84" cy="22" r="3.5" fill="#c94a38" stroke="#c94a38"/>
+                    <line x1="116" y1="28" x2="116" y2="52"/><circle cx="116" cy="38" r="3.5" fill="#fdfdfc"/>
+                    <line x1="148" y1="26" x2="148" y2="46"/><circle cx="148" cy="36" r="3.5" fill="#fdfdfc"/>
+                    <line x1="180" y1="14" x2="180" y2="42" stroke="#c94a38"/><circle cx="180" cy="20" r="3.5" fill="#c94a38" stroke="#c94a38"/>
+                    <line x1="206" y1="28" x2="206" y2="48"/><circle cx="206" cy="38" r="3.5" fill="#ace34b"/>
+                  </g>
+                </svg>
+                <div class="vc-stat">
+                  <div class="vc-num tabular">96</div>
+                  <div class="vc-unit">mg/dL now</div>
+                  <span class="vc-badge">88% in range</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Weight balance semi-circular dial -->
+            <article class="vital-card">
+              <div class="vc-head">
+                <div>
+                  <span class="vc-title">Weight balance</span>
+                  <span class="vc-badge" style="margin-left:6px;margin-top:0">Healthy</span>
+                </div>
+                <button class="log-btn" id="logWeightBtn">+ Log</button>
+              </div>
+              <div class="dial-wrap">
+                <svg viewBox="0 0 220 112" width="220" height="104" aria-label="Weight balance dial">
+                  <path d="M24 102 A86 86 0 0 1 196 102" fill="none" stroke="#e4ebe0" stroke-width="18" stroke-linecap="round"/>
+                  <path d="M78 24 A86 86 0 0 1 142 24" fill="none" stroke="#ace34b" stroke-width="18"/>
+                  <g stroke="#b8c6b2" stroke-width="1.5" stroke-linecap="round">
+                    <line x1="39" y1="74" x2="46" y2="77"/><line x1="56" y1="48" x2="62" y2="53"/>
+                    <line x1="82" y1="29" x2="86" y2="36"/><line x1="110" y1="22" x2="110" y2="30"/>
+                    <line x1="138" y1="29" x2="134" y2="36"/><line x1="164" y1="48" x2="158" y2="53"/>
+                    <line x1="181" y1="74" x2="174" y2="77"/>
+                  </g>
+                  <g class="dial-needle" id="dialNeedle" style="transform:rotate(0deg)">
+                    <line x1="110" y1="102" x2="110" y2="30" stroke="#1b392a" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="110" cy="102" r="7" fill="#1b392a"/>
+                  </g>
+                  <rect x="64" y="76" width="92" height="32" rx="16" fill="#1b392a"/>
+                  <text x="110" y="97" text-anchor="middle" fill="#f4f7ec" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" id="weightReadout">68.4 kg</text>
+                </svg>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Medications -->
+        <div class="med-section">
+          <div class="med-head">
+            <strong>Medication</strong>
+            <span class="med-progress tabular" id="medProgress">2 of 4 taken today</span>
+          </div>
+          <div class="med-grid" id="medGrid"></div>
+        </div>
+      </section>
+
+      <!-- Right forest booking panel -->
+      <aside class="book-panel" aria-label="Book a visit">
+        <div>
+          <div class="bp-head">
+            <span class="bp-title">Book a visit</span>
+            <span class="bp-clinic">Yarrow Clinic</span>
+          </div>
+
+          <label class="bp-search">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" placeholder="Search doctor or specialty" aria-label="Search doctor" />
+            <span class="bp-filter-dot">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            </span>
+          </label>
+
+          <div class="doc-row">
+            <div class="doc-left">
+              <div class="doc-av" id="docAv">MN</div>
+              <div>
+                <div class="doc-name" id="docName">Dr. Maya Nair</div>
+                <div class="doc-spec" id="docSpec">Cardiology</div>
+              </div>
+            </div>
+            <div class="doc-arrows">
+              <button class="arrow-btn" id="docPrev" aria-label="Previous doctor">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button class="arrow-btn" id="docNext" aria-label="Next doctor">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="doc-stats">
+            <span class="ds-pill tabular" id="docPat">+1.2k</span>
+            <span class="ds-pill tabular" id="docExp">14 yrs</span>
+            <span class="ds-pill tabular" id="docRate">4.9 (212)</span>
+          </div>
+
+          <div class="cal-box">
+            <div class="cal-head">
+              <span>Select date</span>
+              <span class="mono" style="font-size:10.5px;color:oklch(0.80 0.02 148)">Dec 2026</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+
+          <div class="slots-box">
+            <div class="cal-head" style="margin-bottom:2px">
+              <span>Select time</span>
+              <span style="font-size:10px;color:oklch(0.76 0.02 148);font-weight:500">30 min · in person</span>
+            </div>
+            <div class="slots-grid" id="slotsGrid"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="book-summary tabular" id="bookSummary">Wed 23 Dec · 10:30 · Room B-214</div>
+          <div class="slide-rail" id="slideRail" role="button" tabindex="0" aria-label="Slide to book appointment">
+            <span class="slide-handle" id="slideHandle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+            <span id="slideLabel">Slide to book ›››</span>
+          </div>
+        </div>
+
+        <!-- Confirmation receipt -->
+        <div class="receipt-card" id="receiptCard" role="region" aria-label="Appointment confirmed">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--pd-color-ink-muted);font-weight:700">Appointment</div>
+                <div class="rc-date tabular" id="rcDay">23</div>
+                <div style="font-size:12.5px;font-weight:600" id="rcMonth">December 2026</div>
+              </div>
+              <span style="padding:5px 10px;border-radius:99px;background:var(--pd-color-sprout);color:var(--pd-color-sprout-ink);font-size:10px;font-weight:800">CONFIRMED</span>
+            </div>
+            <div class="rc-divider"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px">
+              <div>
+                <div style="font-size:10px;color:var(--pd-color-ink-muted)">TIME</div>
+                <strong class="mono" id="rcTime">10:30</strong>
+              </div>
+              <div>
+                <div style="font-size:10px;color:var(--pd-color-ink-muted)">ROOM</div>
+                <strong class="mono">B-214</strong>
+              </div>
+            </div>
+            <div style="margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--pd-color-sprout-soft)">
+              <div style="font-size:10px;color:var(--pd-color-ink-muted)">DOCTOR</div>
+              <strong style="font-size:13px" id="rcDoc">Dr. Maya Nair</strong>
+              <div style="font-size:11px;color:var(--pd-color-ink-muted)" id="rcSpec">Cardiology</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span class="mono" style="font-size:11px;color:var(--pd-color-ink-muted)">#YR-8824</span>
+            <button class="rc-done" id="rcDoneBtn">Done</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+
+      const DOCTORS = [
+        { name: 'Dr. Maya Nair', spec: 'Cardiology', av: 'MN', pat: '+1.2k', exp: '14 yrs', rate: '4.9 (212)' },
+        { name: 'Dr. Owen Mensah', spec: 'Orthopedics', av: 'OM', pat: '+940', exp: '11 yrs', rate: '4.8 (186)' }
+      ];
+
+      const MEDS = [
+        { name: 'Metoprolol 25 mg', dose: 'Once daily · food', taken: true },
+        { name: 'Vitamin D3 1000 IU', dose: 'Once daily · breakfast', taken: true },
+        { name: 'Omega-3 1 g', dose: 'Due 13:00', taken: false },
+        { name: 'Magnesium 200 mg', dose: 'Due 22:00', taken: false }
+      ];
+
+      const SLOTS = ['09:00', '10:30', '11:15', '13:00', '14:30', '16:00'];
+
+      const state = {
+        view: 'grid',
+        mood: 1,
+        docIdx: 0,
+        day: 23,
+        slot: '10:30',
+        weight: 68.4,
+        booked: false,
+        meds: MEDS.map((m) => ({ ...m }))
+      };
+
+      // Banner moods
+      const moodPaths = [
+        'M8 14 Q12 17 16 14',
+        'M8 13.5 Q12 17.5 16 13.5',
+        'M8 15 H16',
+        'M8 16 Q12 13 16 16',
+        'M8 16.5 Q12 11.5 16 16.5'
+      ];
+      function renderMoods() {
+        const el = $('bannerMoods');
+        el.innerHTML = '';
+        moodPaths.forEach((p, idx) => {
+          const b = document.createElement('button');
+          b.className = 'b-mood' + (state.mood === idx ? ' is-active' : '');
+          b.setAttribute('aria-label', `Mood ${idx + 1}`);
+          b.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="${p}"/></svg>`;
+          b.addEventListener('click', () => { state.mood = idx; renderMoods(); });
+          el.appendChild(b);
+        });
+      }
+
+      function renderMeds() {
+        const grid = $('medGrid');
+        grid.innerHTML = '';
+        let taken = 0;
+        state.meds.forEach((m, idx) => {
+          if (m.taken) taken++;
+          const btn = document.createElement('button');
+          btn.className = 'med-card' + (m.taken ? ' is-taken' : '');
+          btn.innerHTML = `<span class="med-chk">${m.taken ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m5 12 5 5 9-10"/></svg>' : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M7 12h10"/></svg>'}</span><div style="min-width:0"><div class="med-name">${m.name}</div><div class="med-dose">${m.taken ? 'Taken' : m.dose}</div></div>`;
+          btn.addEventListener('click', () => { state.meds[idx].taken = !state.meds[idx].taken; renderMeds(); });
+          grid.appendChild(btn);
+        });
+        $('medProgress').textContent = `${taken} of ${state.meds.length} taken today`;
+      }
+
+      function renderDoctor() {
+        const d = DOCTORS[state.docIdx];
+        $('docAv').textContent = d.av;
+        $('docName').textContent = d.name;
+        $('docSpec').textContent = d.spec;
+        $('docPat').textContent = d.pat;
+        $('docExp').textContent = d.exp;
+        $('docRate').textContent = d.rate;
+        $('rcDoc').textContent = d.name;
+        $('rcSpec').textContent = d.spec;
+      }
+
+      function renderCalendar() {
+        const grid = $('calGrid');
+        grid.innerHTML = '';
+        ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].forEach((d) => {
+          const el = document.createElement('span');
+          el.className = 'cal-dow';
+          el.textContent = d;
+          grid.appendChild(el);
+        });
+        for (let d = 13; d <= 31; d++) {
+          const b = document.createElement('button');
+          b.className = 'cal-day' + (d < 19 ? ' is-muted' : '') + (d === state.day ? ' is-active' : '');
+          b.textContent = String(d);
+          b.addEventListener('click', () => {
+            state.day = d;
+            renderCalendar();
+            renderSummary();
+          });
+          grid.appendChild(b);
+        }
+      }
+
+      function renderSlots() {
+        const grid = $('slotsGrid');
+        grid.innerHTML = '';
+        SLOTS.forEach((s) => {
+          const b = document.createElement('button');
+          b.className = 'slot-btn' + (s === state.slot ? ' is-active' : '');
+          b.textContent = s;
+          b.addEventListener('click', () => {
+            state.slot = s;
+            renderSlots();
+            renderSummary();
+          });
+          grid.appendChild(b);
+        });
+      }
+
+      function renderSummary() {
+        $('bookSummary').textContent = `Dec ${state.day} · ${state.slot} · Room B-214`;
+        $('rcDay').textContent = String(state.day);
+        $('rcTime').textContent = state.slot;
+      }
+
+      function renderLayout() {
+        $('vitalsGrid').classList.toggle('is-list', state.view === 'list');
+        $('gridBtn').classList.toggle('is-active', state.view === 'grid');
+        $('listBtn').classList.toggle('is-active', state.view === 'list');
+      }
+
+      function renderWeight() {
+        $('weightReadout').textContent = `${state.weight.toFixed(1)} kg`;
+        const deg = (state.weight - 68.4) * 18;
+        $('dialNeedle').style.transform = `rotate(${deg.toFixed(1)}deg)`;
+      }
+
+      function renderBooking() {
+        $('receiptCard').classList.toggle('is-open', state.booked);
+        if (!state.booked) {
+          $('slideHandle').style.transform = 'translateX(0px)';
+          $('slideLabel').textContent = 'Slide to book ›››';
+        }
+      }
+
+      $('gridBtn').addEventListener('click', () => { state.view = 'grid'; renderLayout(); });
+      $('listBtn').addEventListener('click', () => { state.view = 'list'; renderLayout(); });
+      $('docPrev').addEventListener('click', () => { state.docIdx = (state.docIdx + DOCTORS.length - 1) % DOCTORS.length; renderDoctor(); });
+      $('docNext').addEventListener('click', () => { state.docIdx = (state.docIdx + 1) % DOCTORS.length; renderDoctor(); });
+      $('logWeightBtn').addEventListener('click', () => {
+        state.weight = state.weight >= 71.2 ? 66.8 : Number((state.weight + 0.6).toFixed(1));
+        renderWeight();
+      });
+
+      // Slide to book click or drag
+      const rail = $('slideRail');
+      const handle = $('slideHandle');
+      let dragging = false;
+      let startX = 0;
+
+      function completeBooking() {
+        const maxShift = rail.clientWidth - 44;
+        handle.style.transform = `translateX(${maxShift}px)`;
+        $('slideLabel').textContent = 'Confirmed';
+        state.booked = true;
+        renderBooking();
+      }
+
+      rail.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        startX = e.clientX;
+        rail.setPointerCapture(e.pointerId);
+      });
+      rail.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const maxShift = rail.clientWidth - 44;
+        const dx = Math.max(0, Math.min(maxShift, e.clientX - startX));
+        handle.style.transform = `translateX(${dx}px)`;
+      });
+      rail.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        const dx = e.clientX - startX;
+        if (dx > 60 || Math.abs(dx) < 8) {
+          completeBooking();
+        } else {
+          handle.style.transform = 'translateX(0px)';
+        }
+      });
+      rail.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          completeBooking();
+        }
+      });
+
+      $('rcDoneBtn').addEventListener('click', () => {
+        state.booked = false;
+        renderBooking();
+      });
+
+      renderMoods();
+      renderMeds();
+      renderDoctor();
+      renderCalendar();
+      renderSlots();
+      renderSummary();
+      renderLayout();
+      renderWeight();
+      renderBooking();
+
+      // Deterministic capture hook
+      if (new URLSearchParams(window.location.search).get('capture') === '1') {
+        const easeOut = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+
+        window.__demoCapture = {
+          durationMs: 7500,
+          fps: 24,
+          seek(ms) {
+            const t = Math.max(0, Math.min(7500, ms));
+            state.view = 'grid';
+            state.docIdx = 0;
+            state.day = 23;
+            state.slot = '10:30';
+            state.weight = 68.4;
+            state.booked = false;
+            handle.style.transform = 'translateX(0px)';
+            $('slideLabel').textContent = 'Slide to book ›››';
+
+            if (t >= 1200 && t < 2700) {
+              state.view = 'list';
+            }
+            if (t >= 2700 && t < 4400) {
+              state.view = 'grid';
+              state.docIdx = 1;
+              state.day = 24;
+              state.slot = '09:00';
+              state.weight = 71.4;
+            }
+            if (t >= 4400 && t < 5100) {
+              state.docIdx = 1;
+              state.day = 24;
+              state.slot = '09:00';
+              state.weight = 71.4;
+              const p = easeOut((t - 4400) / 600);
+              handle.style.transform = `translateX(${Math.round(p * 222)}px)`;
+            }
+            if (t >= 5100 && t < 7000) {
+              state.docIdx = 1;
+              state.day = 24;
+              state.slot = '09:00';
+              state.weight = 71.4;
+              state.booked = true;
+            }
+
+            renderLayout();
+            renderDoctor();
+            renderCalendar();
+            renderSlots();
+            renderSummary();
+            renderWeight();
+            renderBooking();
+          }
+        };
+        window.__demoCapture.seek(0);
+      }
+    })();
+  </script>
+</body>
+</html>
