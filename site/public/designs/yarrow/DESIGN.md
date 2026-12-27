@@ -4,7 +4,7 @@ name: "Yarrow"
 mode: operate
 dials:
   variance: 4
-  motion: 5
+  motion: 6
   density: 7
 colors:
   bg: "oklch(0.851 0.021 131.5)"
@@ -38,6 +38,7 @@ motion:
   base: "240ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: tactile-workspace
   theme: light
@@ -104,14 +105,14 @@ gallery:
 2. **`Weight balance` 半圆盘刻度仪表**：使用 SVG 弧线与旋转刻度针呈现体重读数（`68.4 kg`）与目标区间高亮绿色扇区，点击 `+ Log` 可微调演示数值并即时旋转表针。
 3. **用药打卡条**：每张药卡点击即可在已服（浅青柠底 + 勾选圆标）与待服（白底 + 胶囊标）之间切换，并实时更新顶部 `X of 4 taken today` 环形进度。
 4. **医生切换与月历时段选择器**：点击 `<` / `>` 切换医生姓名、科室与头像首字母色标；点击日历可预约日期与 `Select time` 胶囊同步更新底部预约摘要文案。
-5. **`Slide to book` 滑动确认预约**：支持鼠标拖拽、点击滑块自动滑行或键盘触发；滑过 80% 阈值后右栏平滑展开带虚线撕边、日期大字与科室信息的白纸预约凭证卡，点击 `Done` 复位。
+5. **`Slide to book` 滑动确认预约**：支持鼠标/指针拖拽或键盘触发；滑过 75% 阈值后右栏平滑展开带虚线撕边、日期大字与科室信息的白纸预约凭证卡，并绘制对勾描边动画，点击 `Done` 复位。
 
 ## Motion Thesis
 
-- **主角时刻**：`Recent tests` 网格与列表布局切换、`Weight balance` 表针刻度归位，以及 `Slide to book` 滑动解锁并展开白纸预约凭证。
-- **状态连续性**：所有滑轨、卡片切换与弹窗反馈统一遵循 `cubic-bezier(0.22, 1, 0.36, 1)`，时长严格保持在 `140ms / 240ms / 140ms`。
-- **即时触感**：图标按键、时段胶囊、用药打卡与滑动把手仅使用 `transform`、`opacity` 和色彩变化，禁止 `transition: all` 与任何布局属性动画。
-- **频率预算与降级**：波形与仪表保持克制静止（仅在交互或采样刷新时过渡）；完整声明 `@media (prefers-reduced-motion: reduce)` 收敛全部动画。
+- **主视觉形变**：4 张体征卡在 2×2 网格与单列列表间执行真正 FLIP 位移/缩放重排，基于 `getBoundingClientRect()` 首尾测量并配合 `cubic-bezier(0.22, 1, 0.36, 1)` 滑行归位，消除瞬间闪切。
+- **弹性切换与滑入**：切换医生时资料卡执行轻盈的 `translateX` + `opacity` 滑切替换；日历日期与时段胶囊选中态采用 `spring`（`cubic-bezier(0.34, 1.18, 0.64, 1)`）克制微弹落位。
+- **连续数值与仪表扫动**：心率与体重读数通过 `rAF` 同步平滑滚变，`Weight balance` 半圆盘指针旋转与嫩芽青柠进度弧描边同频扫动（`420ms`），呈现连贯精密的临床仪器触感。
+- **物理确认与凭证绘制**：实体 `Slide to book` 手柄支持拖拽实时跟随与青柠/森林绿填充推进，未满 75% 阈值弹簧回弹，达标吸合后平滑形变切入 `CONFIRMED` 凭证卡并播放 SVG 对勾描边动画（`stroke-dashoffset`）。
 
 ## Do's & Don'ts
 

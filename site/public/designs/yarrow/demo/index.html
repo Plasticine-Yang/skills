@@ -22,7 +22,8 @@
       --pd-color-sprout: oklch(0.849 0.187 127.2);
       --pd-color-sprout-ink: oklch(0.215 0.038 158.0);
       --pd-color-sprout-soft: oklch(0.958 0.032 122.0);
-      --pd-color-danger: oklch(0.560 0.185 26.0);
+      --pd-color-danger: oklch(0.515 0.175 26.0);
+      --pd-color-success: oklch(0.475 0.125 148.0);
       --pd-color-hairline: oklch(0.240 0.036 158.0 / 0.08);
       --pd-color-shadow: oklch(0.200 0.030 155 / 0.14);
 
@@ -37,6 +38,7 @@
       --pd-motion-base: 240ms;
       --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -62,7 +64,7 @@
       -webkit-appearance: none;
     }
     button { cursor: pointer; }
-    button:focus-visible, input:focus-visible {
+    button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       outline: 2px solid var(--pd-color-sprout);
       outline-offset: 2px;
     }
@@ -130,6 +132,7 @@
                   transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
     .rail-btn:hover { background: var(--pd-color-forest-raised); color: var(--pd-color-accent-ink); }
+    .rail-btn:active { transform: scale(0.94); }
     .rail-btn.is-active {
       background: var(--pd-color-sprout);
       color: var(--pd-color-sprout-ink);
@@ -183,7 +186,11 @@
       border: 1px solid var(--pd-color-border);
       display: grid;
       place-items: center;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
     }
+    .icon-circle:hover { background: var(--pd-color-sprout-soft); }
+    .icon-circle:active { transform: scale(0.93); }
     .patient-pill {
       height: 40px;
       padding: 0 12px 0 5px;
@@ -237,8 +244,10 @@
       color: oklch(0.82 0.025 148);
       background: oklch(1 0 0 / 0.06);
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  color var(--pd-motion-fast) var(--pd-motion-ease);
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform 220ms var(--pd-motion-spring);
     }
+    .b-mood:active { transform: scale(0.9); }
     .b-mood.is-active {
       background: var(--pd-color-sprout);
       color: var(--pd-color-sprout-ink);
@@ -255,24 +264,44 @@
     .tests-sub { font-size: 11px; color: var(--pd-color-ink-muted); margin-left: 8px; }
     .tests-tools { display: flex; align-items: center; gap: 8px; }
     .view-switch {
-      display: flex;
+      position: relative;
+      display: grid;
+      grid-template-columns: 28px 28px;
       padding: 3px;
       border-radius: var(--pd-radius-full);
       background: var(--pd-color-surface);
       border: 1px solid var(--pd-color-border);
       gap: 2px;
     }
+    .vs-thumb {
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 28px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--pd-color-sprout);
+      pointer-events: none;
+      transform: translateX(0px);
+      transition: transform 300ms var(--pd-motion-spring);
+    }
+    .view-switch.is-list .vs-thumb {
+      transform: translateX(30px);
+    }
     .vs-btn {
+      position: relative;
+      z-index: 1;
       width: 28px;
       height: 26px;
       border-radius: 50%;
       display: grid;
       place-items: center;
       color: var(--pd-color-ink-muted);
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform var(--pd-motion-fast) var(--pd-motion-ease);
     }
-    .vs-btn.is-active { background: var(--pd-color-sprout); color: var(--pd-color-sprout-ink); }
+    .vs-btn:active { transform: scale(0.9); }
+    .vs-btn.is-active { color: var(--pd-color-sprout-ink); }
     .export-btn {
       height: 34px;
       padding: 0 14px;
@@ -284,7 +313,11 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-spring),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
     }
+    .export-btn:hover { background: oklch(0.815 0.19 127.2); }
+    .export-btn:active { transform: scale(0.95); }
 
     .vitals-grid {
       flex: 1;
@@ -309,12 +342,19 @@
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
+      will-change: transform;
+      transition: border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  box-shadow var(--pd-motion-fast) var(--pd-motion-ease);
+    }
+    .vital-card:hover {
+      border-color: oklch(0.79 0.04 132);
+      box-shadow: 0 8px 22px oklch(0.24 0.036 158 / 0.05);
     }
     .vitals-grid.is-list .vital-card {
       flex-direction: row;
       align-items: center;
-      padding: 10px 16px;
-      gap: 16px;
+      padding: 10px 18px;
+      gap: 18px;
     }
     .vc-head {
       display: flex;
@@ -322,7 +362,7 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .vc-title { font-weight: 700; font-size: 13.5px; }
+    .vc-title { font-weight: 700; font-size: 13.5px; white-space: nowrap; }
     .vc-pill {
       font-size: 10px;
       font-weight: 600;
@@ -330,6 +370,7 @@
       border-radius: var(--pd-radius-full);
       background: var(--pd-color-surface-recessed);
       color: var(--pd-color-ink-muted);
+      white-space: nowrap;
     }
     .vc-body {
       display: grid;
@@ -339,10 +380,28 @@
       flex: 1;
       min-height: 0;
     }
-    .vitals-grid.is-list .vc-head { min-width: 150px; flex-direction: column; align-items: flex-start; gap: 2px; }
-    .vitals-grid.is-list .vc-body { flex: 1; grid-template-columns: minmax(0, 1fr) 126px; }
-    .vc-num { font-family: var(--pd-font-display); font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
-    .vc-unit { font-size: 10.5px; color: var(--pd-color-ink-muted); margin-top: 2px; }
+    .vc-chart { width: 100%; height: 70px; display: block; }
+    .vitals-grid.is-list .vc-head {
+      min-width: 158px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+    .vitals-grid.is-list .vc-body {
+      flex: 1;
+      grid-template-columns: minmax(0, 1fr) 174px;
+      gap: 18px;
+      height: 100%;
+    }
+    .vitals-grid.is-list .vc-chart { height: 48px; }
+    .vc-num {
+      font-family: var(--pd-font-display);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    .vc-unit { font-size: 10.5px; color: var(--pd-color-ink-muted); margin-top: 2px; white-space: nowrap; }
     .vc-badge {
       display: inline-block;
       margin-top: 6px;
@@ -355,13 +414,38 @@
       white-space: nowrap;
     }
     .vc-stat { text-align: right; }
+    .vitals-grid.is-list .vc-stat {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 8px;
+      text-align: right;
+    }
+    .vitals-grid.is-list .vc-num { font-size: 23px; }
+    .vitals-grid.is-list .vc-unit { margin-top: 0; }
+    .vitals-grid.is-list .vc-badge { margin-top: 0; }
 
     /* Weight semi-dial card */
-    .dial-wrap { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 104px; overflow: hidden; }
-    .vitals-grid.is-list .dial-wrap { height: 52px; }
+    .weight-head-left { display: flex; align-items: center; gap: 6px; }
+    .dial-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      height: 106px;
+      overflow: hidden;
+      flex: 1;
+    }
+    .dial-svg { width: 220px; height: 104px; display: block; }
+    .vitals-grid.is-list .dial-wrap {
+      justify-content: flex-end;
+      align-items: center;
+      height: 58px;
+    }
+    .vitals-grid.is-list .dial-svg { width: 122px; height: 58px; }
     .dial-needle {
       transform-origin: 110px 102px;
-      transition: transform 340ms var(--pd-motion-ease);
+      transform: rotate(-6.4deg);
     }
     .log-btn {
       font-size: 10.5px;
@@ -370,6 +454,35 @@
       border-radius: var(--pd-radius-full);
       background: var(--pd-color-accent);
       color: var(--pd-color-accent-ink);
+      transition: transform var(--pd-motion-fast) var(--pd-motion-spring),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
+      white-space: nowrap;
+    }
+    .log-btn:hover { background: var(--pd-color-forest-raised); }
+    .log-btn:active { transform: scale(0.92); }
+    .vitals-grid.is-list .weight-head-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .weight-list-readout {
+      display: none;
+      font-family: var(--pd-font-display);
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .vitals-grid.is-list .weight-list-readout { display: inline-block; }
+    .vitals-grid.is-list .vc-head.weight-head {
+      flex: 1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .vitals-grid.is-list .vital-card.is-weight .dial-wrap {
+      flex: 0 0 128px;
     }
 
     /* Medication row */
@@ -395,8 +508,10 @@
       gap: 9px;
       text-align: left;
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  border-color var(--pd-motion-fast) var(--pd-motion-ease);
+                  border-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform 220ms var(--pd-motion-spring);
     }
+    .med-card:active { transform: scale(0.96); }
     .med-card.is-taken {
       background: var(--pd-color-sprout-soft);
       border-color: oklch(0.82 0.14 127);
@@ -410,6 +525,9 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform 260ms var(--pd-motion-spring);
     }
     .med-card.is-taken .med-chk {
       background: var(--pd-color-sprout);
@@ -429,6 +547,18 @@
       justify-content: space-between;
       position: relative;
       overflow: hidden;
+    }
+    .bp-form {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      transition: opacity 320ms var(--pd-motion-ease),
+                  transform 360ms var(--pd-motion-ease);
+    }
+    .bp-form.is-dimmed {
+      opacity: 0.18;
+      transform: scale(0.97);
     }
     .bp-head { display: flex; align-items: center; justify-content: space-between; }
     .bp-title { font-family: var(--pd-font-display); font-size: 18px; font-weight: 700; }
@@ -470,8 +600,15 @@
       justify-content: space-between;
       gap: 8px;
       margin-top: 12px;
+      overflow: hidden;
     }
-    .doc-left { display: flex; align-items: center; gap: 10px; }
+    .doc-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      will-change: transform, opacity;
+    }
     .doc-av {
       width: 40px;
       height: 40px;
@@ -483,10 +620,11 @@
       display: grid;
       place-items: center;
       border: 2px solid var(--pd-color-sprout);
+      flex-shrink: 0;
     }
-    .doc-name { font-size: 13px; font-weight: 700; line-height: 1.15; }
-    .doc-spec { font-size: 11px; color: oklch(0.78 0.02 148); }
-    .doc-arrows { display: flex; gap: 4px; }
+    .doc-name { font-size: 13px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+    .doc-spec { font-size: 11px; color: oklch(0.78 0.02 148); white-space: nowrap; }
+    .doc-arrows { display: flex; gap: 4px; flex-shrink: 0; }
     .arrow-btn {
       width: 26px;
       height: 26px;
@@ -495,13 +633,19 @@
       color: var(--pd-color-accent-ink);
       display: grid;
       place-items: center;
+      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform 180ms var(--pd-motion-spring);
     }
+    .arrow-btn:hover { background: var(--pd-color-sprout); color: var(--pd-color-sprout-ink); }
+    .arrow-btn:active { transform: scale(0.88); }
 
     .doc-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-top: 10px;
+      will-change: transform, opacity;
     }
     .ds-pill {
       background: var(--pd-color-forest-raised);
@@ -526,8 +670,11 @@
       display: grid;
       place-items: center;
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  color var(--pd-motion-fast) var(--pd-motion-ease);
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform 220ms var(--pd-motion-spring);
     }
+    .cal-day:hover:not(.is-muted) { background: var(--pd-color-forest-raised); color: var(--pd-color-accent-ink); }
+    .cal-day:active:not(.is-muted) { transform: scale(0.9); }
     .cal-day.is-muted { opacity: 0.3; pointer-events: none; }
     .cal-day.is-active {
       background: var(--pd-color-sprout);
@@ -546,14 +693,23 @@
       font-size: 11px;
       font-weight: 600;
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  color var(--pd-motion-fast) var(--pd-motion-ease);
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform 220ms var(--pd-motion-spring);
     }
+    .slot-btn:hover { background: oklch(0.42 0.05 158); }
+    .slot-btn:active { transform: scale(0.92); }
     .slot-btn.is-active {
       background: var(--pd-color-sprout);
       color: var(--pd-color-sprout-ink);
     }
 
-    .book-summary { text-align: center; font-size: 10.5px; color: oklch(0.80 0.02 148); margin-bottom: 6px; }
+    .book-summary {
+      text-align: center;
+      font-size: 10.5px;
+      color: oklch(0.80 0.02 148);
+      margin-bottom: 6px;
+      will-change: transform, opacity;
+    }
 
     /* Slide to book rail */
     .slide-rail {
@@ -568,8 +724,31 @@
       font-weight: 800;
       font-size: 13px;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
       overflow: hidden;
-      cursor: pointer;
+      cursor: grab;
+    }
+    .slide-rail.is-dragging { cursor: grabbing; }
+    .slide-fill {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-accent);
+      border: 2px solid var(--pd-color-sprout);
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+      transition: transform 360ms var(--pd-motion-spring),
+                  opacity 200ms var(--pd-motion-ease);
+      opacity: 0;
+    }
+    .slide-fill.has-progress { opacity: 1; }
+    .slide-label {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      transition: opacity 200ms var(--pd-motion-ease);
     }
     .slide-handle {
       position: absolute;
@@ -580,17 +759,41 @@
       border-radius: 50%;
       background: var(--pd-color-accent);
       color: var(--pd-color-sprout);
+      border: 2px solid var(--pd-color-sprout);
       display: grid;
       place-items: center;
+      z-index: 2;
       transform: translateX(0px);
-      transition: transform 240ms var(--pd-motion-ease);
+      will-change: transform;
+      cursor: grab;
+      transition: transform 360ms var(--pd-motion-spring);
+    }
+    .slide-rail.is-dragging .slide-handle,
+    .slide-rail.is-dragging .slide-fill,
+    .slide-rail.is-dragging .slide-label {
+      transition: none;
+    }
+    .slide-rail.is-dragging .slide-handle { cursor: grabbing; }
+    .slide-rail.is-snapping .slide-handle,
+    .slide-rail.is-snapping .slide-fill {
+      transition: transform 180ms var(--pd-motion-ease), opacity 140ms var(--pd-motion-ease);
+    }
+    .slide-end {
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      width: 2px;
+      height: 2px;
+      transform: translate(50%, -50%);
+      pointer-events: none;
+      opacity: 0;
     }
 
     /* Confirmation receipt overlay */
     .receipt-card {
       position: absolute;
       inset: 14px;
-      border-radius: 18px;
+      border-radius: 20px;
       background: var(--pd-color-surface);
       color: var(--pd-color-ink);
       padding: 18px;
@@ -599,23 +802,147 @@
       justify-content: space-between;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(14px);
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
-                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      transform: translateY(22px) scale(0.94);
+      box-shadow: 0 18px 40px oklch(0.18 0.03 158 / 0.28);
+      transition: opacity 420ms var(--pd-motion-ease),
+                  transform 420ms var(--pd-motion-ease);
       z-index: 20;
     }
-    .receipt-card.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
-    .rc-date { font-family: var(--pd-font-display); font-size: 40px; font-weight: 800; line-height: 1; }
-    .rc-divider { border-top: 1.5px dashed var(--pd-color-border); margin: 12px 0; }
+    .receipt-card.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .rc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .rc-date { font-family: var(--pd-font-display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
+    .rc-seal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .rc-check-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--pd-color-sprout);
+      color: var(--pd-color-sprout-ink);
+      display: grid;
+      place-items: center;
+      transform: scale(0.76);
+      opacity: 0;
+      transition: transform 380ms var(--pd-motion-spring) 120ms,
+                  opacity 260ms var(--pd-motion-ease) 100ms;
+    }
+    .receipt-card.is-open .rc-check-badge {
+      transform: scale(1);
+      opacity: 1;
+    }
+    .rc-check-path {
+      stroke-dasharray: 34;
+      stroke-dashoffset: 34;
+      transition: stroke-dashoffset 480ms ease-out 200ms;
+    }
+    .receipt-card.is-open .rc-check-path {
+      stroke-dashoffset: 0;
+    }
+    .rc-badge-text {
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--pd-color-sprout-soft);
+      color: var(--pd-color-sprout-ink);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+    .rc-divider {
+      border-top: 1.5px dashed var(--pd-color-border);
+      margin: 14px 0;
+      position: relative;
+    }
+    .rc-divider::before,
+    .rc-divider::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--pd-color-accent);
+    }
+    .rc-divider::before { left: -25px; }
+    .rc-divider::after { right: -25px; }
+    .rc-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .rc-doc-box {
+      margin-top: 14px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--pd-color-sprout-soft);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .rc-doc-av {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--pd-color-accent);
+      color: var(--pd-color-sprout);
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .rc-barcode {
+      margin-top: 14px;
+      height: 34px;
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      gap: 2.5px;
+      opacity: 0.85;
+    }
+    .rc-barcode span {
+      background: var(--pd-color-ink);
+      border-radius: 1px;
+    }
     .rc-done {
       height: 38px;
-      padding: 0 18px;
+      padding: 0 20px;
       border-radius: var(--pd-radius-full);
       background: var(--pd-color-accent);
       color: var(--pd-color-accent-ink);
       font-weight: 700;
       font-size: 12.5px;
+      transition: transform var(--pd-motion-fast) var(--pd-motion-spring),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease);
     }
+    .rc-done:hover { background: var(--pd-color-forest-raised); }
+    .rc-done:active { transform: scale(0.94); }
+
+    /* SVG token fills/strokes */
+    .svg-sprout-fill { fill: var(--pd-color-sprout); }
+    .svg-sprout-stroke { stroke: var(--pd-color-sprout); }
+    .svg-accent-fill { fill: var(--pd-color-accent); }
+    .svg-accent-stroke { stroke: var(--pd-color-accent); }
+    .svg-accent-ink-fill { fill: var(--pd-color-accent-ink); }
+    .svg-surface-fill { fill: var(--pd-color-surface); }
+    .svg-soft-fill { fill: var(--pd-color-sprout-soft); }
+    .svg-muted-stroke { stroke: var(--pd-color-ink-muted); }
+    .svg-border-stroke { stroke: var(--pd-color-border); }
+    .svg-danger-fill { fill: var(--pd-color-danger); }
+    .svg-danger-stroke { stroke: var(--pd-color-danger); }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -680,8 +1007,8 @@
         <!-- Greeting banner -->
         <div class="banner">
           <svg class="banner-sprigs" width="220" height="84" viewBox="0 0 220 84" fill="none" aria-hidden="true">
-            <path d="M40 84 Q38 42 46 22 M120 84 Q122 38 116 14 M176 84 Q174 48 182 32" stroke="#ace34b" stroke-width="1.8" stroke-opacity="0.6"/>
-            <g fill="#ace34b" fill-opacity="0.78">
+            <path d="M40 84 Q38 42 46 22 M120 84 Q122 38 116 14 M176 84 Q174 48 182 32" class="svg-sprout-stroke" stroke-width="1.8" stroke-opacity="0.6"/>
+            <g class="svg-sprout-fill" fill-opacity="0.78">
               <circle cx="46" cy="20" r="6"/><circle cx="38" cy="24" r="4"/><circle cx="54" cy="24" r="4"/>
               <circle cx="116" cy="14" r="7"/><circle cx="107" cy="18" r="5"/><circle cx="125" cy="19" r="5"/>
               <circle cx="182" cy="30" r="5"/><circle cx="176" cy="34" r="3.5"/><circle cx="189" cy="34" r="3.5"/>
@@ -702,11 +1029,12 @@
               <span class="tests-sub mono">synced 08:40</span>
             </div>
             <div class="tests-tools">
-              <div class="view-switch" role="group" aria-label="Layout toggle">
-                <button class="vs-btn is-active" id="gridBtn" aria-label="Grid view">
+              <div class="view-switch" id="viewSwitch" role="group" aria-label="Layout toggle">
+                <span class="vs-thumb" aria-hidden="true"></span>
+                <button class="vs-btn is-active" id="btn-view-grid" aria-label="Grid view" aria-pressed="true">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
                 </button>
-                <button class="vs-btn" id="listBtn" aria-label="List view">
+                <button class="vs-btn" id="btn-view-list" aria-label="List view" aria-pressed="false">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
               </div>
@@ -716,38 +1044,38 @@
 
           <div class="vitals-grid" id="vitalsGrid">
             <!-- Heart rate -->
-            <article class="vital-card">
+            <article class="vital-card" data-vital="heart">
               <div class="vc-head">
                 <span class="vc-title">Heart rate</span>
                 <span class="vc-pill">Live</span>
               </div>
               <div class="vc-body">
-                <svg viewBox="0 0 220 74" width="100%" height="70" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M4 42 C18 42, 22 18, 34 26 C46 34, 52 58, 66 44 C80 30, 88 12, 102 36 C116 60, 128 20, 144 30 C160 40, 174 52, 192 22 C202 10, 210 38, 216 32" fill="none" stroke="#8ec836" stroke-width="3" stroke-linecap="round"/>
-                  <circle cx="216" cy="32" r="4" fill="#1b392a"/>
+                <svg class="vc-chart" viewBox="0 0 220 74" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                  <path d="M4 42 C18 42, 22 18, 34 26 C46 34, 52 58, 66 44 C80 30, 88 12, 102 36 C116 60, 128 20, 144 30 C160 40, 174 52, 192 22 C202 10, 210 38, 216 32" fill="none" class="svg-sprout-stroke" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="216" cy="32" r="4" class="svg-accent-fill"/>
                 </svg>
                 <div class="vc-stat">
                   <div class="vc-num tabular" id="hrVal">84</div>
-                  <div class="vc-unit">bpm · rest 61</div>
+                  <div class="vc-unit" id="hrUnit">bpm · rest 61</div>
                   <span class="vc-badge">Normal</span>
                 </div>
               </div>
             </article>
 
             <!-- Sleep -->
-            <article class="vital-card">
+            <article class="vital-card" data-vital="sleep">
               <div class="vc-head">
                 <span class="vc-title">Sleep</span>
                 <span class="vc-pill">Monthly</span>
               </div>
               <div class="vc-body">
-                <svg viewBox="0 0 220 74" width="100%" height="70" preserveAspectRatio="none" aria-hidden="true">
-                  <g fill="#d5ebb0">
+                <svg class="vc-chart" viewBox="0 0 220 74" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                  <g class="svg-sprout-fill" fill-opacity="0.42">
                     <rect x="8" y="34" width="10" height="32" rx="5"/>
                     <rect x="26" y="28" width="10" height="38" rx="5"/>
                     <rect x="44" y="40" width="10" height="26" rx="5"/>
                     <rect x="62" y="22" width="10" height="44" rx="5"/>
-                    <rect x="80" y="10" width="12" height="56" rx="6" fill="#ace34b"/>
+                    <rect x="80" y="10" width="12" height="56" rx="6" fill-opacity="1"/>
                     <rect x="100" y="26" width="10" height="40" rx="5"/>
                     <rect x="118" y="32" width="10" height="34" rx="5"/>
                     <rect x="136" y="36" width="10" height="30" rx="5"/>
@@ -765,22 +1093,22 @@
             </article>
 
             <!-- Blood glucose -->
-            <article class="vital-card">
+            <article class="vital-card" data-vital="glucose">
               <div class="vc-head">
                 <span class="vc-title">Blood glucose</span>
                 <span class="vc-pill">Today</span>
               </div>
               <div class="vc-body">
-                <svg viewBox="0 0 220 74" width="100%" height="70" preserveAspectRatio="none" aria-hidden="true">
-                  <rect x="4" y="24" width="212" height="30" rx="6" fill="#eef4df"/>
-                  <g stroke="#4b6455" stroke-width="1.8">
-                    <line x1="20" y1="30" x2="20" y2="50"/><circle cx="20" cy="40" r="3.5" fill="#fdfdfc"/>
-                    <line x1="52" y1="26" x2="52" y2="48"/><circle cx="52" cy="34" r="3.5" fill="#fdfdfc"/>
-                    <line x1="84" y1="16" x2="84" y2="44" stroke="#c94a38"/><circle cx="84" cy="22" r="3.5" fill="#c94a38" stroke="#c94a38"/>
-                    <line x1="116" y1="28" x2="116" y2="52"/><circle cx="116" cy="38" r="3.5" fill="#fdfdfc"/>
-                    <line x1="148" y1="26" x2="148" y2="46"/><circle cx="148" cy="36" r="3.5" fill="#fdfdfc"/>
-                    <line x1="180" y1="14" x2="180" y2="42" stroke="#c94a38"/><circle cx="180" cy="20" r="3.5" fill="#c94a38" stroke="#c94a38"/>
-                    <line x1="206" y1="28" x2="206" y2="48"/><circle cx="206" cy="38" r="3.5" fill="#ace34b"/>
+                <svg class="vc-chart" viewBox="0 0 220 74" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                  <rect x="4" y="24" width="212" height="30" rx="6" class="svg-soft-fill"/>
+                  <g class="svg-muted-stroke" stroke-width="1.8">
+                    <line x1="20" y1="30" x2="20" y2="50"/><circle cx="20" cy="40" r="3.5" class="svg-surface-fill"/>
+                    <line x1="52" y1="26" x2="52" y2="48"/><circle cx="52" cy="34" r="3.5" class="svg-surface-fill"/>
+                    <line x1="84" y1="16" x2="84" y2="44" class="svg-danger-stroke"/><circle cx="84" cy="22" r="3.5" class="svg-danger-fill svg-danger-stroke"/>
+                    <line x1="116" y1="28" x2="116" y2="52"/><circle cx="116" cy="38" r="3.5" class="svg-surface-fill"/>
+                    <line x1="148" y1="26" x2="148" y2="46"/><circle cx="148" cy="36" r="3.5" class="svg-surface-fill"/>
+                    <line x1="180" y1="14" x2="180" y2="42" class="svg-danger-stroke"/><circle cx="180" cy="20" r="3.5" class="svg-danger-fill svg-danger-stroke"/>
+                    <line x1="206" y1="28" x2="206" y2="48"/><circle cx="206" cy="38" r="3.5" class="svg-sprout-fill"/>
                   </g>
                 </svg>
                 <div class="vc-stat">
@@ -792,30 +1120,34 @@
             </article>
 
             <!-- Weight balance semi-circular dial -->
-            <article class="vital-card">
-              <div class="vc-head">
-                <div>
+            <article class="vital-card is-weight" data-vital="weight">
+              <div class="vc-head weight-head">
+                <div class="weight-head-left">
                   <span class="vc-title">Weight balance</span>
-                  <span class="vc-badge" style="margin-left:6px;margin-top:0">Healthy</span>
+                  <span class="vc-badge" style="margin-top:0">Healthy</span>
                 </div>
-                <button class="log-btn" id="logWeightBtn">+ Log</button>
+                <div class="weight-head-right">
+                  <span class="weight-list-readout tabular" id="weightListReadout">68.4 kg</span>
+                  <button class="log-btn" id="logWeightBtn">+ Log</button>
+                </div>
               </div>
               <div class="dial-wrap">
-                <svg viewBox="0 0 220 112" width="220" height="104" aria-label="Weight balance dial">
-                  <path d="M24 102 A86 86 0 0 1 196 102" fill="none" stroke="#e4ebe0" stroke-width="18" stroke-linecap="round"/>
-                  <path d="M78 24 A86 86 0 0 1 142 24" fill="none" stroke="#ace34b" stroke-width="18"/>
-                  <g stroke="#b8c6b2" stroke-width="1.5" stroke-linecap="round">
+                <svg class="dial-svg" viewBox="0 0 220 112" aria-label="Weight balance dial">
+                  <path d="M24 102 A86 86 0 0 1 196 102" fill="none" class="svg-border-stroke" stroke-opacity="0.55" stroke-width="18" stroke-linecap="round"/>
+                  <path d="M78 24 A86 86 0 0 1 142 24" fill="none" class="svg-sprout-stroke" stroke-opacity="0.28" stroke-width="18"/>
+                  <path id="dialProgressArc" d="M24 102 A86 86 0 0 1 196 102" fill="none" class="svg-sprout-stroke" stroke-width="18" stroke-linecap="round" stroke-dasharray="270.18" stroke-dashoffset="146.7"/>
+                  <g class="svg-muted-stroke" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round">
                     <line x1="39" y1="74" x2="46" y2="77"/><line x1="56" y1="48" x2="62" y2="53"/>
                     <line x1="82" y1="29" x2="86" y2="36"/><line x1="110" y1="22" x2="110" y2="30"/>
                     <line x1="138" y1="29" x2="134" y2="36"/><line x1="164" y1="48" x2="158" y2="53"/>
                     <line x1="181" y1="74" x2="174" y2="77"/>
                   </g>
-                  <g class="dial-needle" id="dialNeedle" style="transform:rotate(0deg)">
-                    <line x1="110" y1="102" x2="110" y2="30" stroke="#1b392a" stroke-width="3" stroke-linecap="round"/>
-                    <circle cx="110" cy="102" r="7" fill="#1b392a"/>
+                  <g class="dial-needle" id="dialNeedle">
+                    <line x1="110" y1="102" x2="110" y2="28" class="svg-accent-stroke" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="110" cy="102" r="7" class="svg-accent-fill"/>
                   </g>
-                  <rect x="64" y="76" width="92" height="32" rx="16" fill="#1b392a"/>
-                  <text x="110" y="97" text-anchor="middle" fill="#f4f7ec" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" id="weightReadout">68.4 kg</text>
+                  <rect x="64" y="76" width="92" height="32" rx="16" class="svg-accent-fill"/>
+                  <text x="110" y="97" text-anchor="middle" class="svg-accent-ink-fill" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" id="weightReadout">68.4 kg</text>
                 </svg>
               </div>
             </article>
@@ -834,102 +1166,136 @@
 
       <!-- Right forest booking panel -->
       <aside class="book-panel" aria-label="Book a visit">
-        <div>
-          <div class="bp-head">
-            <span class="bp-title">Book a visit</span>
-            <span class="bp-clinic">Yarrow Clinic</span>
-          </div>
+        <div class="bp-form" id="bpForm">
+          <div>
+            <div class="bp-head">
+              <span class="bp-title">Book a visit</span>
+              <span class="bp-clinic">Yarrow Clinic</span>
+            </div>
 
-          <label class="bp-search">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="text" placeholder="Search doctor or specialty" aria-label="Search doctor" />
-            <span class="bp-filter-dot">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-            </span>
-          </label>
+            <label class="bp-search">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="text" placeholder="Search doctor or specialty" aria-label="Search doctor" />
+              <span class="bp-filter-dot">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+              </span>
+            </label>
 
-          <div class="doc-row">
-            <div class="doc-left">
-              <div class="doc-av" id="docAv">MN</div>
-              <div>
-                <div class="doc-name" id="docName">Dr. Maya Nair</div>
-                <div class="doc-spec" id="docSpec">Cardiology</div>
+            <div class="doc-row">
+              <div class="doc-left" id="docProfile">
+                <div class="doc-av" id="docAv">MN</div>
+                <div>
+                  <div class="doc-name" id="docName">Dr. Maya Nair</div>
+                  <div class="doc-spec" id="docSpec">Cardiology</div>
+                </div>
+              </div>
+              <div class="doc-arrows">
+                <button class="arrow-btn" id="docPrev" aria-label="Previous doctor">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button class="arrow-btn" id="btn-next-doc" aria-label="Next doctor">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
               </div>
             </div>
-            <div class="doc-arrows">
-              <button class="arrow-btn" id="docPrev" aria-label="Previous doctor">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
-              </button>
-              <button class="arrow-btn" id="docNext" aria-label="Next doctor">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
-              </button>
+
+            <div class="doc-stats" id="docStats">
+              <span class="ds-pill tabular" id="docPat">+1.2k</span>
+              <span class="ds-pill tabular" id="docExp">14 yrs</span>
+              <span class="ds-pill tabular" id="docRate">4.9 (212)</span>
+            </div>
+
+            <div class="cal-box">
+              <div class="cal-head">
+                <span>Select date</span>
+                <span class="mono" style="font-size:10.5px;color:oklch(0.80 0.02 148)">Dec 2026</span>
+              </div>
+              <div class="cal-grid" id="calGrid"></div>
+            </div>
+
+            <div class="slots-box">
+              <div class="cal-head" style="margin-bottom:2px">
+                <span>Select time</span>
+                <span style="font-size:10px;color:oklch(0.76 0.02 148);font-weight:500">30 min · in person</span>
+              </div>
+              <div class="slots-grid" id="slotsGrid"></div>
             </div>
           </div>
 
-          <div class="doc-stats">
-            <span class="ds-pill tabular" id="docPat">+1.2k</span>
-            <span class="ds-pill tabular" id="docExp">14 yrs</span>
-            <span class="ds-pill tabular" id="docRate">4.9 (212)</span>
-          </div>
-
-          <div class="cal-box">
-            <div class="cal-head">
-              <span>Select date</span>
-              <span class="mono" style="font-size:10.5px;color:oklch(0.80 0.02 148)">Dec 2026</span>
+          <div>
+            <div class="book-summary tabular" id="bookSummary">Dec 23 · 10:30 · Room B-214</div>
+            <div class="slide-rail" id="slideRail" role="button" tabindex="0" aria-label="Slide to book appointment">
+              <div class="slide-fill" id="slideFill" aria-hidden="true"></div>
+              <span class="slide-label" id="slideLabel">Slide to book ›››</span>
+              <span class="slide-handle" id="slide-handle" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </span>
+              <span class="slide-end" id="slide-end" aria-hidden="true"></span>
             </div>
-            <div class="cal-grid" id="calGrid"></div>
-          </div>
-
-          <div class="slots-box">
-            <div class="cal-head" style="margin-bottom:2px">
-              <span>Select time</span>
-              <span style="font-size:10px;color:oklch(0.76 0.02 148);font-weight:500">30 min · in person</span>
-            </div>
-            <div class="slots-grid" id="slotsGrid"></div>
-          </div>
-        </div>
-
-        <div>
-          <div class="book-summary tabular" id="bookSummary">Wed 23 Dec · 10:30 · Room B-214</div>
-          <div class="slide-rail" id="slideRail" role="button" tabindex="0" aria-label="Slide to book appointment">
-            <span class="slide-handle" id="slideHandle">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </span>
-            <span id="slideLabel">Slide to book ›››</span>
           </div>
         </div>
 
         <!-- Confirmation receipt -->
-        <div class="receipt-card" id="receiptCard" role="region" aria-label="Appointment confirmed">
+        <div class="receipt-card" id="receiptCard" role="region" aria-label="Appointment confirmed" aria-hidden="true">
           <div>
-            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div class="rc-top">
               <div>
                 <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--pd-color-ink-muted);font-weight:700">Appointment</div>
                 <div class="rc-date tabular" id="rcDay">23</div>
                 <div style="font-size:12.5px;font-weight:600" id="rcMonth">December 2026</div>
               </div>
-              <span style="padding:5px 10px;border-radius:99px;background:var(--pd-color-sprout);color:var(--pd-color-sprout-ink);font-size:10px;font-weight:800">CONFIRMED</span>
+              <div class="rc-seal">
+                <div class="rc-check-badge" aria-hidden="true">
+                  <svg width="30" height="30" viewBox="0 0 54 54" fill="none">
+                    <path class="rc-check-path" id="rcCheckPath" d="M14 28 L23 37 L40 18" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <span class="rc-badge-text">CONFIRMED</span>
+              </div>
             </div>
             <div class="rc-divider"></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px">
+            <div class="rc-meta-grid">
               <div>
-                <div style="font-size:10px;color:var(--pd-color-ink-muted)">TIME</div>
-                <strong class="mono" id="rcTime">10:30</strong>
+                <div style="font-size:10px;color:var(--pd-color-ink-muted);font-weight:600">TIME</div>
+                <strong class="mono" id="rcTime" style="font-size:13.5px">10:30</strong>
               </div>
               <div>
-                <div style="font-size:10px;color:var(--pd-color-ink-muted)">ROOM</div>
-                <strong class="mono">B-214</strong>
+                <div style="font-size:10px;color:var(--pd-color-ink-muted);font-weight:600">ROOM</div>
+                <strong class="mono" style="font-size:13.5px">B-214</strong>
               </div>
             </div>
-            <div style="margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--pd-color-sprout-soft)">
-              <div style="font-size:10px;color:var(--pd-color-ink-muted)">DOCTOR</div>
-              <strong style="font-size:13px" id="rcDoc">Dr. Maya Nair</strong>
-              <div style="font-size:11px;color:var(--pd-color-ink-muted)" id="rcSpec">Cardiology</div>
+            <div class="rc-meta-grid" style="margin-top:12px">
+              <div>
+                <div style="font-size:10px;color:var(--pd-color-ink-muted);font-weight:600">PATIENT</div>
+                <strong style="font-size:12.5px">Milo Reyes</strong>
+              </div>
+              <div>
+                <div style="font-size:10px;color:var(--pd-color-ink-muted);font-weight:600">MEMBER ID</div>
+                <strong class="mono" style="font-size:12px">YW-20418</strong>
+              </div>
             </div>
+            <div class="rc-doc-box">
+              <div class="rc-doc-av" id="rcDocAv">MN</div>
+              <div>
+                <div style="font-size:9.5px;color:var(--pd-color-ink-muted);font-weight:600;letter-spacing:0.06em">DOCTOR</div>
+                <strong style="font-size:13px;display:block;line-height:1.2" id="rcDoc">Dr. Maya Nair</strong>
+                <div style="font-size:11px;color:var(--pd-color-ink-muted)" id="rcSpec">Cardiology</div>
+              </div>
+            </div>
+            <div class="rc-barcode" aria-hidden="true">
+              <span style="flex:2"></span><span style="flex:1"></span><span style="flex:3"></span><span style="flex:1"></span>
+              <span style="flex:1"></span><span style="flex:2.5"></span><span style="flex:1"></span><span style="flex:2"></span>
+              <span style="flex:1"></span><span style="flex:3"></span><span style="flex:1"></span><span style="flex:1.5"></span>
+              <span style="flex:2"></span><span style="flex:1"></span><span style="flex:2.5"></span><span style="flex:1"></span>
+              <span style="flex:3"></span><span style="flex:1"></span><span style="flex:2"></span><span style="flex:1"></span>
+            </div>
+            <p style="font-size:11px;color:var(--pd-color-ink-muted);line-height:1.45;margin-top:12px">
+              Check in 10 min early at West Lobby reception with this pass ready for scan.
+            </p>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px">
             <span class="mono" style="font-size:11px;color:var(--pd-color-ink-muted)">#YR-8824</span>
-            <button class="rc-done" id="rcDoneBtn">Done</button>
+            <button class="rc-done" id="btn-book-reset">Done</button>
           </div>
         </div>
       </aside>
@@ -939,10 +1305,14 @@
   <script>
     (() => {
       const $ = (id) => document.getElementById(id);
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const SPRING = 'cubic-bezier(0.34, 1.18, 0.64, 1)';
+      const DIAL_ARC_LEN = Math.PI * 86; // ~270.18
 
       const DOCTORS = [
-        { name: 'Dr. Maya Nair', spec: 'Cardiology', av: 'MN', pat: '+1.2k', exp: '14 yrs', rate: '4.9 (212)' },
-        { name: 'Dr. Owen Mensah', spec: 'Orthopedics', av: 'OM', pat: '+940', exp: '11 yrs', rate: '4.8 (186)' }
+        { name: 'Dr. Maya Nair', spec: 'Cardiology', av: 'MN', pat: '+1.2k', exp: '14 yrs', rate: '4.9 (212)', hr: 84, rest: 61, weight: 68.4 },
+        { name: 'Dr. Owen Mensah', spec: 'Orthopedics', av: 'OM', pat: '+940', exp: '11 yrs', rate: '4.8 (186)', hr: 79, rest: 58, weight: 71.4 }
       ];
 
       const MEDS = [
@@ -960,10 +1330,92 @@
         docIdx: 0,
         day: 23,
         slot: '10:30',
+        hr: 84,
         weight: 68.4,
         booked: false,
         meds: MEDS.map((m) => ({ ...m }))
       };
+
+      const weightToNorm = (w) => Math.max(0.06, Math.min(0.94, (w - 62) / 14));
+
+      // Animated numeral + dial rAF engines
+      let hrRaf = 0;
+      let weightRaf = 0;
+      let currentHrDisplay = state.hr;
+      let currentWeightDisplay = state.weight;
+      let snapTimer = 0;
+
+      function applyWeightVisuals(w) {
+        const norm = weightToNorm(w);
+        const deg = (norm - 0.5) * 156;
+        const offset = DIAL_ARC_LEN * (1 - norm);
+        const formatted = `${w.toFixed(1)} kg`;
+        $('weightReadout').textContent = formatted;
+        $('weightListReadout').textContent = formatted;
+        $('dialNeedle').style.transform = `rotate(${deg.toFixed(2)}deg)`;
+        $('dialProgressArc').setAttribute('stroke-dashoffset', offset.toFixed(2));
+      }
+
+      function animateHrTo(targetHr, duration = 400) {
+        if (hrRaf) cancelAnimationFrame(hrRaf);
+        const from = currentHrDisplay;
+        if (reducedMotion || Math.abs(targetHr - from) < 0.05) {
+          currentHrDisplay = targetHr;
+          $('hrVal').textContent = String(Math.round(targetHr));
+          return;
+        }
+        const start = performance.now();
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          currentHrDisplay = from + (targetHr - from) * eased;
+          $('hrVal').textContent = String(Math.round(currentHrDisplay));
+          if (p < 1) {
+            hrRaf = requestAnimationFrame(step);
+          } else {
+            currentHrDisplay = targetHr;
+            hrRaf = 0;
+          }
+        };
+        hrRaf = requestAnimationFrame(step);
+      }
+
+      function animateWeightTo(targetWeight, duration = 420) {
+        if (weightRaf) cancelAnimationFrame(weightRaf);
+        const from = currentWeightDisplay;
+        if (reducedMotion || Math.abs(targetWeight - from) < 0.01) {
+          currentWeightDisplay = targetWeight;
+          applyWeightVisuals(targetWeight);
+          return;
+        }
+        const start = performance.now();
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          currentWeightDisplay = from + (targetWeight - from) * eased;
+          applyWeightVisuals(currentWeightDisplay);
+          if (p < 1) {
+            weightRaf = requestAnimationFrame(step);
+          } else {
+            currentWeightDisplay = targetWeight;
+            applyWeightVisuals(targetWeight);
+            weightRaf = 0;
+          }
+        };
+        weightRaf = requestAnimationFrame(step);
+      }
+
+      function springPop(el) {
+        if (!el || reducedMotion || typeof el.animate !== 'function') return;
+        el.animate(
+          [
+            { transform: 'scale(0.92)' },
+            { transform: 'scale(1.06)', offset: 0.58 },
+            { transform: 'scale(1)' }
+          ],
+          { duration: 300, easing: SPRING }
+        );
+      }
 
       // Banner moods
       const moodPaths = [
@@ -981,7 +1433,11 @@
           b.className = 'b-mood' + (state.mood === idx ? ' is-active' : '');
           b.setAttribute('aria-label', `Mood ${idx + 1}`);
           b.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="${p}"/></svg>`;
-          b.addEventListener('click', () => { state.mood = idx; renderMoods(); });
+          b.addEventListener('click', () => {
+            state.mood = idx;
+            renderMoods();
+            springPop(el.children[idx]);
+          });
           el.appendChild(b);
         });
       }
@@ -995,25 +1451,73 @@
           const btn = document.createElement('button');
           btn.className = 'med-card' + (m.taken ? ' is-taken' : '');
           btn.innerHTML = `<span class="med-chk">${m.taken ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m5 12 5 5 9-10"/></svg>' : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M7 12h10"/></svg>'}</span><div style="min-width:0"><div class="med-name">${m.name}</div><div class="med-dose">${m.taken ? 'Taken' : m.dose}</div></div>`;
-          btn.addEventListener('click', () => { state.meds[idx].taken = !state.meds[idx].taken; renderMeds(); });
+          btn.addEventListener('click', () => {
+            state.meds[idx].taken = !state.meds[idx].taken;
+            renderMeds();
+            const card = grid.children[idx];
+            if (card) springPop(card.querySelector('.med-chk'));
+          });
           grid.appendChild(btn);
         });
         $('medProgress').textContent = `${taken} of ${state.meds.length} taken today`;
       }
 
-      function renderDoctor() {
+      function renderDoctor(dir = 0) {
         const d = DOCTORS[state.docIdx];
-        $('docAv').textContent = d.av;
-        $('docName').textContent = d.name;
-        $('docSpec').textContent = d.spec;
-        $('docPat').textContent = d.pat;
-        $('docExp').textContent = d.exp;
-        $('docRate').textContent = d.rate;
-        $('rcDoc').textContent = d.name;
-        $('rcSpec').textContent = d.spec;
+        const profile = $('docProfile');
+        const stats = $('docStats');
+
+        const applyContent = () => {
+          $('docAv').textContent = d.av;
+          $('docName').textContent = d.name;
+          $('docSpec').textContent = d.spec;
+          $('docPat').textContent = d.pat;
+          $('docExp').textContent = d.exp;
+          $('docRate').textContent = d.rate;
+          $('rcDoc').textContent = d.name;
+          $('rcSpec').textContent = d.spec;
+          $('rcDocAv').textContent = d.av;
+          $('hrUnit').textContent = `bpm · rest ${d.rest}`;
+        };
+
+        if (dir !== 0 && !reducedMotion && typeof profile.animate === 'function') {
+          const outX = dir > 0 ? -16 : 16;
+          const inX = dir > 0 ? 18 : -18;
+          profile.animate(
+            [{ transform: 'translateX(0px)', opacity: 1 }, { transform: `translateX(${outX}px)`, opacity: 0 }],
+            { duration: 120, easing: EASE_OUT }
+          ).onfinish = () => {
+            applyContent();
+            profile.animate(
+              [{ transform: `translateX(${inX}px)`, opacity: 0 }, { transform: 'translateX(0px)', opacity: 1 }],
+              { duration: 300, easing: EASE_OUT }
+            );
+          };
+          stats.animate(
+            [{ transform: 'translateX(0px)', opacity: 1 }, { transform: `translateX(${outX * 0.6}px)`, opacity: 0.2 }],
+            { duration: 120, easing: EASE_OUT }
+          ).onfinish = () => {
+            stats.animate(
+              [{ transform: `translateX(${inX * 0.6}px)`, opacity: 0.2 }, { transform: 'translateX(0px)', opacity: 1 }],
+              { duration: 280, easing: EASE_OUT }
+            );
+          };
+          state.hr = d.hr;
+          state.weight = d.weight;
+          animateHrTo(d.hr, 400);
+          animateWeightTo(d.weight, 420);
+        } else {
+          applyContent();
+          state.hr = d.hr;
+          state.weight = d.weight;
+          currentHrDisplay = d.hr;
+          currentWeightDisplay = d.weight;
+          $('hrVal').textContent = String(d.hr);
+          applyWeightVisuals(d.weight);
+        }
       }
 
-      function renderCalendar() {
+      function renderCalendar(popDay = null) {
         const grid = $('calGrid');
         grid.innerHTML = '';
         ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].forEach((d) => {
@@ -1025,179 +1529,313 @@
         for (let d = 13; d <= 31; d++) {
           const b = document.createElement('button');
           b.className = 'cal-day' + (d < 19 ? ' is-muted' : '') + (d === state.day ? ' is-active' : '');
+          b.id = `cal-day-${d}`;
           b.textContent = String(d);
           b.addEventListener('click', () => {
             state.day = d;
-            renderCalendar();
-            renderSummary();
+            renderCalendar(d);
+            renderSummary(true);
           });
           grid.appendChild(b);
+          if (popDay === d) springPop(b);
         }
       }
 
-      function renderSlots() {
+      function renderSlots(popSlot = null) {
         const grid = $('slotsGrid');
         grid.innerHTML = '';
         SLOTS.forEach((s) => {
           const b = document.createElement('button');
           b.className = 'slot-btn' + (s === state.slot ? ' is-active' : '');
+          b.id = `slot-${s.replace(':', '')}`;
           b.textContent = s;
           b.addEventListener('click', () => {
             state.slot = s;
-            renderSlots();
-            renderSummary();
+            renderSlots(s);
+            renderSummary(true);
           });
           grid.appendChild(b);
+          if (popSlot === s) springPop(b);
         });
       }
 
-      function renderSummary() {
-        $('bookSummary').textContent = `Dec ${state.day} · ${state.slot} · Room B-214`;
+      function renderSummary(animate = false) {
+        const summary = $('bookSummary');
+        summary.textContent = `Dec ${state.day} · ${state.slot} · Room B-214`;
         $('rcDay').textContent = String(state.day);
         $('rcTime').textContent = state.slot;
-      }
-
-      function renderLayout() {
-        $('vitalsGrid').classList.toggle('is-list', state.view === 'list');
-        $('gridBtn').classList.toggle('is-active', state.view === 'grid');
-        $('listBtn').classList.toggle('is-active', state.view === 'list');
-      }
-
-      function renderWeight() {
-        $('weightReadout').textContent = `${state.weight.toFixed(1)} kg`;
-        const deg = (state.weight - 68.4) * 18;
-        $('dialNeedle').style.transform = `rotate(${deg.toFixed(1)}deg)`;
-      }
-
-      function renderBooking() {
-        $('receiptCard').classList.toggle('is-open', state.booked);
-        if (!state.booked) {
-          $('slideHandle').style.transform = 'translateX(0px)';
-          $('slideLabel').textContent = 'Slide to book ›››';
+        if (animate && !reducedMotion && typeof summary.animate === 'function') {
+          summary.animate(
+            [{ opacity: 0.45, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0px)' }],
+            { duration: 220, easing: EASE_OUT }
+          );
         }
       }
 
-      $('gridBtn').addEventListener('click', () => { state.view = 'grid'; renderLayout(); });
-      $('listBtn').addEventListener('click', () => { state.view = 'list'; renderLayout(); });
-      $('docPrev').addEventListener('click', () => { state.docIdx = (state.docIdx + DOCTORS.length - 1) % DOCTORS.length; renderDoctor(); });
-      $('docNext').addEventListener('click', () => { state.docIdx = (state.docIdx + 1) % DOCTORS.length; renderDoctor(); });
-      $('logWeightBtn').addEventListener('click', () => {
-        state.weight = state.weight >= 71.2 ? 66.8 : Number((state.weight + 0.6).toFixed(1));
-        renderWeight();
-      });
+      // True FLIP grid <-> list morph
+      function setView(nextView) {
+        if (state.view === nextView) return;
+        const grid = $('vitalsGrid');
+        const cards = Array.from(grid.querySelectorAll('.vital-card'));
 
-      // Slide to book click or drag
+        // Cancel any running animations so First reflects current visual frame
+        const firstRects = cards.map((card) => {
+          card.getAnimations().forEach((anim) => anim.cancel());
+          return card.getBoundingClientRect();
+        });
+
+        state.view = nextView;
+        const isList = nextView === 'list';
+        grid.classList.toggle('is-list', isList);
+        $('viewSwitch').classList.toggle('is-list', isList);
+        $('btn-view-grid').classList.toggle('is-active', !isList);
+        $('btn-view-list').classList.toggle('is-active', isList);
+        $('btn-view-grid').setAttribute('aria-pressed', String(!isList));
+        $('btn-view-list').setAttribute('aria-pressed', String(isList));
+
+        if (reducedMotion) return;
+
+        // Measure Last after layout toggle & run WAAPI FLIP
+        cards.forEach((card, i) => {
+          const first = firstRects[i];
+          const last = card.getBoundingClientRect();
+          if (!last.width || !last.height) return;
+          const dx = first.left - last.left;
+          const dy = first.top - last.top;
+          const sx = first.width / last.width;
+          const sy = first.height / last.height;
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) {
+            return;
+          }
+          card.animate(
+            [
+              {
+                transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
+                transformOrigin: 'top left'
+              },
+              {
+                transform: 'none',
+                transformOrigin: 'top left'
+              }
+            ],
+            {
+              duration: 480,
+              easing: EASE_OUT
+            }
+          );
+        });
+      }
+
+      // Slide-to-book drag controller (window listeners, no setPointerCapture)
       const rail = $('slideRail');
-      const handle = $('slideHandle');
-      let dragging = false;
-      let startX = 0;
+      const handle = $('slide-handle');
+      const fill = $('slideFill');
+      const label = $('slideLabel');
+      let dragSource = null; // 'pointer' | 'mouse' | null
+      let dragStartX = 0;
+      let dragBaseOffset = 0;
+      let currentOffset = 0;
 
-      function completeBooking() {
-        const maxShift = rail.clientWidth - 44;
-        handle.style.transform = `translateX(${maxShift}px)`;
-        $('slideLabel').textContent = 'Confirmed';
-        state.booked = true;
-        renderBooking();
+      const getMaxShift = () => Math.max(1, rail.clientWidth - 44);
+
+      function updateSliderVisual(offsetX) {
+        const maxShift = getMaxShift();
+        const clamped = Math.max(0, Math.min(maxShift, offsetX));
+        const progress = clamped / maxShift;
+        currentOffset = clamped;
+        handle.style.transform = `translateX(${clamped.toFixed(1)}px)`;
+        fill.style.transform = `scaleX(${progress.toFixed(4)})`;
+        fill.classList.toggle('has-progress', progress > 0.01);
+        label.style.opacity = String(Math.max(0, 1 - progress * 1.45).toFixed(3));
+        return progress;
       }
 
-      rail.addEventListener('pointerdown', (e) => {
-        dragging = true;
-        startX = e.clientX;
-        rail.setPointerCapture(e.pointerId);
-      });
-      rail.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const maxShift = rail.clientWidth - 44;
-        const dx = Math.max(0, Math.min(maxShift, e.clientX - startX));
-        handle.style.transform = `translateX(${dx}px)`;
-      });
-      rail.addEventListener('pointerup', (e) => {
-        if (!dragging) return;
-        dragging = false;
-        const dx = e.clientX - startX;
-        if (dx > 60 || Math.abs(dx) < 8) {
-          completeBooking();
-        } else {
-          handle.style.transform = 'translateX(0px)';
+      function resetSlider() {
+        if (snapTimer) {
+          clearTimeout(snapTimer);
+          snapTimer = 0;
         }
+        rail.classList.remove('is-dragging', 'is-snapping');
+        currentOffset = 0;
+        handle.style.transform = 'translateX(0px)';
+        fill.style.transform = 'scaleX(0)';
+        fill.classList.remove('has-progress');
+        label.style.opacity = '1';
+      }
+
+      function openReceipt() {
+        state.booked = true;
+        $('bpForm').classList.add('is-dimmed');
+        const card = $('receiptCard');
+        card.classList.add('is-open');
+        card.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeReceiptAndReset() {
+        state.booked = false;
+        $('bpForm').classList.remove('is-dimmed');
+        const card = $('receiptCard');
+        card.classList.remove('is-open');
+        card.setAttribute('aria-hidden', 'true');
+        resetSlider();
+
+        // Restore booking panel & vitals to initial state
+        if (state.docIdx !== 0) {
+          state.docIdx = 0;
+          renderDoctor(-1);
+        } else if (state.weight !== DOCTORS[0].weight || state.hr !== DOCTORS[0].hr) {
+          state.weight = DOCTORS[0].weight;
+          state.hr = DOCTORS[0].hr;
+          animateWeightTo(state.weight, 380);
+          animateHrTo(state.hr, 360);
+        }
+        if (state.day !== 23) {
+          state.day = 23;
+          renderCalendar();
+        }
+        if (state.slot !== '10:30') {
+          state.slot = '10:30';
+          renderSlots();
+        }
+        renderSummary(true);
+      }
+
+      function finishDrag() {
+        if (!dragSource) return;
+        dragSource = null;
+        rail.classList.remove('is-dragging');
+        const progress = currentOffset / getMaxShift();
+
+        if (progress >= 0.75) {
+          rail.classList.add('is-snapping');
+          updateSliderVisual(getMaxShift());
+          if (snapTimer) clearTimeout(snapTimer);
+          snapTimer = setTimeout(() => {
+            rail.classList.remove('is-snapping');
+            openReceipt();
+            snapTimer = 0;
+          }, reducedMotion ? 0 : 120);
+        } else {
+          // Spring back to start
+          resetSlider();
+        }
+      }
+
+      function startDrag(clientX, source) {
+        if (state.booked || dragSource) return;
+        if (snapTimer) {
+          clearTimeout(snapTimer);
+          snapTimer = 0;
+        }
+        dragSource = source;
+        dragStartX = clientX;
+        dragBaseOffset = currentOffset;
+        rail.classList.remove('is-snapping');
+        rail.classList.add('is-dragging');
+      }
+
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        startDrag(e.clientX, 'pointer');
       });
+      rail.addEventListener('pointerdown', (e) => {
+        if (e.target === handle || handle.contains(e.target)) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        startDrag(e.clientX, 'pointer');
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (dragSource !== 'pointer') return;
+        updateSliderVisual(dragBaseOffset + (e.clientX - dragStartX));
+      });
+      window.addEventListener('pointerup', () => {
+        if (dragSource !== 'pointer') return;
+        finishDrag();
+      });
+      window.addEventListener('pointercancel', () => {
+        if (dragSource !== 'pointer') return;
+        finishDrag();
+      });
+
+      // Mouse fallback for synthetic mouse-only drivers
+      handle.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || dragSource === 'pointer') return;
+        startDrag(e.clientX, 'mouse');
+      });
+      rail.addEventListener('mousedown', (e) => {
+        if (e.target === handle || handle.contains(e.target)) return;
+        if (e.button !== 0 || dragSource === 'pointer') return;
+        startDrag(e.clientX, 'mouse');
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (dragSource !== 'mouse') return;
+        updateSliderVisual(dragBaseOffset + (e.clientX - dragStartX));
+      });
+      window.addEventListener('mouseup', () => {
+        if (dragSource !== 'mouse') return;
+        finishDrag();
+      });
+
       rail.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          completeBooking();
+          if (state.booked) return;
+          rail.classList.add('is-snapping');
+          updateSliderVisual(getMaxShift());
+          snapTimer = setTimeout(() => {
+            rail.classList.remove('is-snapping');
+            openReceipt();
+            snapTimer = 0;
+          }, reducedMotion ? 0 : 120);
         }
       });
 
-      $('rcDoneBtn').addEventListener('click', () => {
-        state.booked = false;
-        renderBooking();
+      // Wire controls
+      $('btn-view-grid').addEventListener('click', () => setView('grid'));
+      $('btn-view-list').addEventListener('click', () => setView('list'));
+      $('docPrev').addEventListener('click', () => {
+        state.docIdx = (state.docIdx + DOCTORS.length - 1) % DOCTORS.length;
+        renderDoctor(-1);
       });
+      $('btn-next-doc').addEventListener('click', () => {
+        state.docIdx = (state.docIdx + 1) % DOCTORS.length;
+        renderDoctor(1);
+      });
+      $('logWeightBtn').addEventListener('click', () => {
+        state.weight = state.weight >= 72.2 ? 66.8 : Number((state.weight + 0.8).toFixed(1));
+        animateWeightTo(state.weight, 420);
+      });
+      $('btn-book-reset').addEventListener('click', closeReceiptAndReset);
 
+      // Initial render
       renderMoods();
       renderMeds();
-      renderDoctor();
+      renderDoctor(0);
       renderCalendar();
       renderSlots();
-      renderSummary();
-      renderLayout();
-      renderWeight();
-      renderBooking();
+      renderSummary(false);
 
-      // Deterministic capture hook
-      if (new URLSearchParams(window.location.search).get('capture') === '1') {
-        const easeOut = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
-
-        window.__demoCapture = {
-          durationMs: 7500,
-          fps: 24,
-          seek(ms) {
-            const t = Math.max(0, Math.min(7500, ms));
-            state.view = 'grid';
-            state.docIdx = 0;
-            state.day = 23;
-            state.slot = '10:30';
-            state.weight = 68.4;
-            state.booked = false;
-            handle.style.transform = 'translateX(0px)';
-            $('slideLabel').textContent = 'Slide to book ›››';
-
-            if (t >= 1200 && t < 2700) {
-              state.view = 'list';
-            }
-            if (t >= 2700 && t < 4400) {
-              state.view = 'grid';
-              state.docIdx = 1;
-              state.day = 24;
-              state.slot = '09:00';
-              state.weight = 71.4;
-            }
-            if (t >= 4400 && t < 5100) {
-              state.docIdx = 1;
-              state.day = 24;
-              state.slot = '09:00';
-              state.weight = 71.4;
-              const p = easeOut((t - 4400) / 600);
-              handle.style.transform = `translateX(${Math.round(p * 222)}px)`;
-            }
-            if (t >= 5100 && t < 7000) {
-              state.docIdx = 1;
-              state.day = 24;
-              state.slot = '09:00';
-              state.weight = 71.4;
-              state.booked = true;
-            }
-
-            renderLayout();
-            renderDoctor();
-            renderCalendar();
-            renderSlots();
-            renderSummary();
-            renderWeight();
-            renderBooking();
-          }
-        };
-        window.__demoCapture.seek(0);
-      }
+      // 30fps live interaction director script
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 9000,
+        cursorStart: { x: 520, y: 200 },
+        steps: [
+          { at: 200, moveTo: '#btn-view-list', duration: 340 },
+          { at: 580, click: '#btn-view-list', pressMs: 90 },
+          { at: 1620, moveTo: '#btn-view-grid', duration: 320 },
+          { at: 1980, click: '#btn-view-grid', pressMs: 90 },
+          { at: 2880, moveTo: '#btn-next-doc', duration: 380 },
+          { at: 3300, click: '#btn-next-doc', pressMs: 90 },
+          { at: 3780, moveTo: '#cal-day-24', duration: 280 },
+          { at: 4100, click: '#cal-day-24', pressMs: 85 },
+          { at: 4320, moveTo: '#slot-0900', duration: 260 },
+          { at: 4620, click: '#slot-0900', pressMs: 85 },
+          { at: 4960, moveTo: '#slide-handle', duration: 320 },
+          { at: 5320, dragTo: '#slide-handle', to: '#slide-end', duration: 700 },
+          { at: 7420, moveTo: '#btn-book-reset', duration: 360 },
+          { at: 7820, click: '#btn-book-reset', pressMs: 90 }
+        ]
+      };
     })();
   </script>
 </body>
