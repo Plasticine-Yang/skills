@@ -478,7 +478,28 @@ async function installAnimationStepper(cdp) {
           try { anim.pause(); } catch {}
         }
       }
+      // 虚拟时间暂停期间 Chromium 的原生 rAF 会按真实 VSync 频率触发并传入墙钟时间戳，
+      // 导致 start = performance.now() 的 rAF 缓动在首帧瞬跳终值。
+      // 这里将 rAF 改为确定性队列，每视频帧仅触发一次并统一传入虚拟 performance.now()。
+      const rafQueue = new Map();
+      let nextRafId = 1;
+      window.requestAnimationFrame = (cb) => {
+        const id = nextRafId++;
+        rafQueue.set(id, cb);
+        return id;
+      };
+      window.cancelAnimationFrame = (id) => {
+        rafQueue.delete(id);
+      };
       window.__captureStepAnimations = (deltaMs) => {
+        const now = performance.now();
+        if (rafQueue.size > 0) {
+          const pending = [...rafQueue.values()];
+          rafQueue.clear();
+          for (const cb of pending) {
+            try { cb(now); } catch (error) { console.error(error); }
+          }
+        }
         const dt = Number(deltaMs) > 0 ? Number(deltaMs) : 0;
         for (const anim of document.getAnimations({ subtree: true })) {
           if (anim.playState === 'finished' || anim.playState === 'idle') continue;
