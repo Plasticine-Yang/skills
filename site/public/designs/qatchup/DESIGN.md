@@ -4,7 +4,7 @@ name: "Qatchup"
 mode: persuade
 dials:
   variance: 5
-  motion: 3
+  motion: 4
   density: 4
 colors:
   bg: "oklch(0.985 0.000 89.9)"
@@ -35,9 +35,10 @@ radius:
   full: "999px"
 motion:
   fast: "150ms"
-  base: "240ms"
+  base: "260ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: quiet-minimal
   theme: light
@@ -56,10 +57,10 @@ A near-achromatic canvas built on calm typographic restraint: fine gray grid pap
 
 ## Motion Thesis
 
-- **主角时刻**：切换好友近况卡片时，新便笺在细影叠层中以轻盈的纵向位移与透明度淡入，宛如桌面信笺被安静地抽出并置于最前。
-- **状态连续性**：轻回复选项选中后，胶囊状态栏与确认签名平滑过渡切换（`240ms`），保留当前对话上下文不闪断。
-- **即时触感**：深色与浅色胶囊按钮仅响应 `150ms` 内的色阶加深与 `1px` 轻压感，克制柔软，避免夸张回弹。
-- **预算**：仅对 `transform`、`opacity` 与颜色属性启用过渡，零持续背景动画；严格支持 `prefers-reduced-motion: reduce`。
+- **Focal Moment（主角时刻）**：轻回复确认后插入柔纸回复气泡，并触发全页唯一手写体签名的 SVG 路径 `stroke-dashoffset` 书写感描边绘制，将克制灰阶书信落点收束于一笔温润落款。
+- **Continuity（状态连续性）**：点击好友近况行时，条目轻抬升并承接右侧信笺的平滑淡出滑入切卡（`translateY` + `opacity`），让抽换便笺的先后次序清晰连续。
+- **Feedback（即时触感）**：深浅胶囊按钮与轻回复药丸响应 `150ms` 轻按压与 `spring`（过冲 ≤ 18%）微落位，选中态、气泡插入与 `Replied` 时间标同步联动。
+- **Budget（性能与频率预算）**：仅动画化 `transform`、`opacity`、`stroke-dashoffset` 与色阶，零布局属性过渡、零持续背景动画；严格支持 `prefers-reduced-motion: reduce`。
 
 ## Colors
 

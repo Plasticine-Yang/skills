@@ -4,7 +4,7 @@ name: "Ui"
 mode: operate
 dials:
   variance: 3
-  motion: 2
+  motion: 4
   density: 7
 colors:
   bg: "oklch(0.970 0.000 89.9)"
@@ -32,9 +32,10 @@ radius:
   xl: "24px"
 motion:
   fast: "120ms"
-  base: "180ms"
-  exit: "120ms"
+  base: "220ms"
+  exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: quiet-minimal
   theme: light
@@ -53,10 +54,10 @@ A monochromatic component workshop: pure white cards, soft warm-gray surfaces, a
 
 ## Motion Thesis
 
-- **主角时刻**：标签页切换与命令检索筛选时，纯黑胶囊指示器与结果列表通过水平轻移与透明度原地承接，体现工程器具般的精确刻度感。
-- **状态连续性**：表单报错态触发与解除时，红框描边与内联错误提示沿垂直方向轻柔滑入（`180ms`），避免突兀跳动打断输入焦点。
-- **即时触感**：胶囊按钮、导航项与筛选条目仅以 `120ms` 内的底色反转与细微缩放反馈操作意图，无回弹过冲、无光晕扩散。
-- **预算**：仅使用 compositor 友好的 `transform`、`opacity` 与色阶过渡，零循环装饰动画；全局遵循 `prefers-reduced-motion: reduce`。
+- **Focal Moment（主角时刻）**：保留克制的工具台气质，无装饰性首屏入场编排，将全部预算投入真实交互切换的精准刻度反馈。
+- **Continuity（状态连续性）**：分段 Tab 使用纯黑遮罩层 `clip-path` 滑动指示条在标签间连续滑移（反白文字同步揭露），命令筛选切换时列表项与索引卡片执行错峰淡入微移（`stagger 32ms`）。
+- **Feedback（即时触感）**：胶囊按钮按压采用 `120ms` 底色反转与轻按压；危险操作触发克制阻尼微抖动（`±4px`）与 `#e7000b` 行内校验提示滑出，点击重置利落收回恢复整洁态。
+- **Budget（性能与频率预算）**：仅动画化 `transform`、`opacity`、`clip-path` 与色阶，零布局属性过渡、零循环装饰；完整遵守 `prefers-reduced-motion: reduce`。
 
 ## Colors
 

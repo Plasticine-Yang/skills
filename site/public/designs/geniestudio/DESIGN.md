@@ -38,6 +38,7 @@ motion:
   base: "280ms"
   exit: "160ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: quiet-minimal
   theme: light
@@ -56,10 +57,10 @@ An airy daylight-studio visual language: a pale sky-blue canvas (`#ebf5ff`) hold
 
 ## Motion Thesis
 
-- **主角时刻**：切换分镜卡片时，选中卡面与时间线游标以柔顺的缓出曲线在浅蓝画布上原地滑移并展开当前场景矢量预览，呈现实拍分镜板翻页般的轻盈手感。
-- **状态连续性**：顶部场景药丸与下方时间码进度同步联动，切换期间保留标题锚点与画布留白，避免页面跳动。
-- **即时触感**：深炭主胶囊与淡色分镜药丸仅响应 `160ms` 内的色阶过渡与细微位移，不叠加荧光阴影或弹性抖动。
-- **预算**：全部动效严格限定于 `transform`、`opacity` 与颜色属性，零持续循环动画；全局遵守 `prefers-reduced-motion: reduce`。
+- **Focal Moment（主角时刻）**：点击场景药丸时，4 张 `32px` 大圆角分镜卡在淡天蓝画布上执行真实 FLIP 错峰滑动重排，并同步重绘主标题下唯一鲜蓝 `#0099ff` 单笔下划线描边（`stroke-dashoffset`）。
+- **Continuity（状态连续性）**：顶部场景药丸采用 `clip-path` 深炭滑块指示条连续滑移；主舞台内的局部粉紫 `#f1e6ff` 焦点块随切换平移缩放承接不同分镜，底部时间线游标同步扫动。
+- **Feedback（即时触感）**：深炭主胶囊与分镜卡响应 `160ms` 轻压与克制 `spring` 落位（过冲 ≤ 18%），导出操作弹出利落底部 Toast。
+- **Budget（性能与频率预算）**：全部动效严格限定于 `transform`、`opacity`、`clip-path`、`stroke-dashoffset` 与色阶，零布局属性过渡、零持续循环；全局遵守 `prefers-reduced-motion: reduce`。
 
 ## Colors
 

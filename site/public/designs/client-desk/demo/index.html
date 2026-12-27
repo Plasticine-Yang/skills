@@ -42,9 +42,10 @@
       --pd-radius-full: 9999px;
 
       --pd-motion-fast: 140ms;
-      --pd-motion-base: 240ms;
+      --pd-motion-base: 260ms;
       --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
     }
 
     *, *::before, *::after {
@@ -63,13 +64,6 @@
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
-    }
-
-    body.capture-mode *,
-    body.capture-mode *::before,
-    body.capture-mode *::after {
-      transition: none !important;
-      animation: none !important;
     }
 
     button {
@@ -172,6 +166,7 @@
     }
 
     .nav-pills {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -179,9 +174,35 @@
       background: var(--pd-color-surface);
       border-radius: var(--pd-radius-full);
       box-shadow: 0 1px 2px var(--pd-color-shadow-soft);
+      overflow: hidden;
+    }
+
+    .nav-pills-overlay {
+      position: absolute;
+      inset: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      pointer-events: none;
+      clip-path: inset(4px 66% 4px 4px round 9999px);
+      transition: clip-path 320ms var(--pd-motion-spring);
+      z-index: 2;
+    }
+
+    .nav-pill-ghost {
+      padding: 6px 14px;
+      border-radius: var(--pd-radius-full);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
     }
 
     .nav-pill {
+      position: relative;
+      z-index: 1;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -190,17 +211,20 @@
       font-size: 13px;
       font-weight: 500;
       color: var(--pd-color-ink-muted);
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform 200ms var(--pd-motion-spring);
     }
 
     .nav-pill:hover {
       color: var(--pd-color-ink);
     }
 
+    .nav-pill:active {
+      transform: scale(0.95);
+    }
+
     .nav-pill.is-active {
-      background: var(--pd-color-accent);
-      color: var(--pd-color-accent-ink);
+      color: var(--pd-color-ink);
     }
 
     .top-right {
@@ -264,7 +288,7 @@
       color: var(--pd-color-ink);
       white-space: nowrap;
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+                  transform 240ms var(--pd-motion-spring);
     }
 
     .pill-outline:hover {
@@ -284,7 +308,7 @@
       font-weight: 500;
       white-space: nowrap;
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+                  transform 260ms var(--pd-motion-spring);
     }
 
     .pill-dark:hover {
@@ -293,7 +317,7 @@
 
     .pill-dark:active,
     .pill-outline:active {
-      transform: translateY(1px);
+      transform: scale(0.94);
     }
 
     /* Header Title Row */
@@ -471,14 +495,14 @@
       margin-top: 2px;
     }
 
-    /* Activity Bar Chart */
+    /* Activity Bar Chart with smooth scaleY + tracking peak badge */
     .bars-wrap {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 8px;
       align-items: end;
       height: 158px;
-      padding-top: 8px;
+      padding-top: 28px;
     }
 
     .bar-col {
@@ -490,7 +514,20 @@
       gap: 6px;
     }
 
+    .bar-track {
+      position: relative;
+      width: 100%;
+      max-width: 24px;
+      height: 92px;
+      display: flex;
+      align-items: flex-end;
+      border-radius: var(--pd-radius-sm);
+    }
+
     .bar-badge {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
       padding: 2px 6px;
       border-radius: var(--pd-radius-full);
       background: var(--pd-color-lime);
@@ -501,23 +538,15 @@
       white-space: nowrap;
       line-height: 1.3;
       opacity: 0;
-      transform: translateY(4px);
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
-                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      pointer-events: none;
+      transform: translate(-50%, -44px) scale(0.88);
+      transition: opacity 260ms var(--pd-motion-ease),
+                  transform 460ms var(--pd-motion-ease);
+      z-index: 2;
     }
 
     .bar-col.is-peak .bar-badge {
       opacity: 1;
-      transform: translateY(0);
-    }
-
-    .bar-track {
-      width: 100%;
-      max-width: 24px;
-      height: 92px;
-      display: flex;
-      align-items: flex-end;
-      border-radius: var(--pd-radius-sm);
     }
 
     .bar-fill {
@@ -526,8 +555,9 @@
       border-radius: var(--pd-radius-sm);
       background: var(--pd-color-bar-muted);
       transform-origin: bottom center;
-      transition: transform var(--pd-motion-base) var(--pd-motion-ease),
-                  background-color var(--pd-motion-base) var(--pd-motion-ease);
+      will-change: transform;
+      transition: transform 460ms var(--pd-motion-ease),
+                  background-color 320ms var(--pd-motion-ease);
     }
 
     .bar-col.is-peak .bar-fill {
@@ -593,7 +623,7 @@
       border-radius: var(--pd-radius-full);
       background: var(--pd-color-lavender);
       transform-origin: left center;
-      transition: transform var(--pd-motion-base) var(--pd-motion-ease);
+      transition: transform 440ms var(--pd-motion-ease);
     }
 
     .alloc-fill.reserve {
@@ -644,7 +674,7 @@
       color: var(--pd-color-ink);
     }
 
-    /* Custom Switch Control */
+    /* Custom Spring Switch Control */
     .switch-btn {
       width: 40px;
       height: 22px;
@@ -653,7 +683,12 @@
       padding: 3px;
       display: flex;
       align-items: center;
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: background-color 220ms var(--pd-motion-ease),
+                  transform 200ms var(--pd-motion-spring);
+    }
+
+    .switch-btn:active {
+      transform: scale(0.94);
     }
 
     .switch-btn[aria-checked="true"] {
@@ -666,7 +701,8 @@
       border-radius: var(--pd-radius-full);
       background: var(--pd-color-surface);
       transform: translateX(0);
-      transition: transform var(--pd-motion-base) var(--pd-motion-ease);
+      will-change: transform;
+      transition: transform 340ms var(--pd-motion-spring);
     }
 
     .switch-btn[aria-checked="true"] .switch-thumb {
@@ -799,15 +835,15 @@
       gap: 8px;
       box-shadow: 0 12px 30px -12px var(--pd-color-shadow-float);
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(14px) scale(0.95);
       pointer-events: none;
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
-                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      transition: opacity 240ms var(--pd-motion-ease),
+                  transform 320ms var(--pd-motion-spring);
     }
 
     .toast.is-open {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -852,10 +888,15 @@
       <!-- Main Workspace -->
       <main class="workspace">
         <header class="topbar">
-          <nav class="nav-pills" aria-label="Primary navigation">
-            <button type="button" class="nav-pill is-active" data-nav="Dashboard">Dashboard</button>
-            <button type="button" class="nav-pill" data-nav="Payments">Payments</button>
-            <button type="button" class="nav-pill" data-nav="Reports">Reports</button>
+          <nav class="nav-pills" id="navPills" aria-label="Primary navigation">
+            <button type="button" class="nav-pill is-active" id="nav-dashboard" data-nav="Dashboard">Dashboard</button>
+            <button type="button" class="nav-pill" id="nav-payments" data-nav="Payments">Payments</button>
+            <button type="button" class="nav-pill" id="nav-reports" data-nav="Reports">Reports</button>
+            <div class="nav-pills-overlay" id="navPillsOverlay" aria-hidden="true">
+              <span class="nav-pill-ghost">Dashboard</span>
+              <span class="nav-pill-ghost">Payments</span>
+              <span class="nav-pill-ghost">Reports</span>
+            </div>
           </nav>
 
           <div class="top-right">
@@ -1071,73 +1112,82 @@
 
   <script>
     (() => {
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const SPRING = 'cubic-bezier(0.34, 1.18, 0.64, 1)';
       const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
       const PERIODS = [
         {
           label: '20–27 Jan',
-          activity: '186',
+          activity: 186,
           delta: '+8.30%',
           bars: [0.34, 0.48, 0.42, 0.62, 0.94, 0.56, 0.30],
           peak: 4,
-          vcTotal: '$6,010.29',
+          vcTotal: 6010.29,
           vcDelta: '+$218.50 vs last period',
           primary: 0.72,
           reserve: 0.20,
-          mintBal: '$390.00',
-          spent: '$820.65',
+          mintBal: 390.00,
+          spent: 820.65,
           spentCompare: '+$25.30',
-          wallets: '10',
-          assets: '26',
+          wallets: 10,
+          assets: 26,
           line: [[8, 78], [52, 70], [96, 74], [140, 58], [184, 48], [220, 34], [250, 24]],
-          pct: '88%',
-          mile: '140', serv: '46', hour: '16'
+          pct: 88,
+          mile: 140, serv: 46, hour: 16,
+          donut: [224, 62, 22]
         },
         {
           label: '13–20 Jan',
-          activity: '214',
+          activity: 214,
           delta: '+11.40%',
           bars: [0.42, 0.55, 0.68, 0.96, 0.64, 0.44, 0.36],
           peak: 3,
-          vcTotal: '$6,428.10',
+          vcTotal: 6428.10,
           vcDelta: '+$417.81 vs last period',
           primary: 0.78,
           reserve: 0.16,
-          mintBal: '$485.00',
-          spent: '$742.40',
+          mintBal: 485.00,
+          spent: 742.40,
           spentCompare: '-$78.25',
-          wallets: '12',
-          assets: '29',
+          wallets: 12,
+          assets: 29,
           line: [[8, 72], [52, 58], [96, 62], [140, 44], [184, 52], [220, 28], [250, 36]],
-          pct: '91%',
-          mile: '154', serv: '52', hour: '12'
+          pct: 91,
+          mile: 154, serv: 52, hour: 12,
+          donut: [242, 54, 14]
         },
         {
           label: '6–13 Jan',
-          activity: '162',
+          activity: 162,
           delta: '+4.10%',
           bars: [0.38, 0.88, 0.54, 0.46, 0.58, 0.34, 0.28],
           peak: 1,
-          vcTotal: '$5,792.00',
+          vcTotal: 5792.00,
           vcDelta: '+$96.40 vs last period',
           primary: 0.64,
           reserve: 0.28,
-          mintBal: '$310.00',
-          spent: '$688.15',
+          mintBal: 310.00,
+          spent: 688.15,
           spentCompare: '-$54.25',
-          wallets: '9',
-          assets: '24',
+          wallets: 9,
+          assets: 24,
           line: [[8, 82], [52, 66], [96, 72], [140, 60], [184, 46], [220, 44], [250, 32]],
-          pct: '84%',
-          mile: '128', serv: '40', hour: '18'
+          pct: 84,
+          mile: 128, serv: 40, hour: 18,
+          donut: [204, 70, 30]
         }
       ];
 
       let periodIdx = 0;
       let locked = false;
       let typeAll = true;
+      let activeNav = 'Dashboard';
       let toastTimer = null;
+      let periodRaf = 0;
 
       const els = {
+        navPills: document.getElementById('navPills'),
+        navOverlay: document.getElementById('navPillsOverlay'),
         rangeLabel: document.getElementById('rangeLabel'),
         activityKpi: document.getElementById('activityKpi'),
         activityDelta: document.getElementById('activityDelta'),
@@ -1159,6 +1209,9 @@
         spentPath: document.getElementById('spentPath'),
         spentArea: document.getElementById('spentArea'),
         spentDot: document.getElementById('spentDot'),
+        donutTeal: document.getElementById('donutTeal'),
+        donutSoft: document.getElementById('donutSoft'),
+        donutDark: document.getElementById('donutDark'),
         donutPct: document.getElementById('donutPct'),
         statMile: document.getElementById('statMile'),
         statServ: document.getElementById('statServ'),
@@ -1169,6 +1222,95 @@
         toastText: document.getElementById('toastText')
       };
 
+      const BAR_TRACK_H = 92;
+      const barCols = [];
+      const barFills = [];
+      const barBadges = [];
+
+      // Create bar DOM nodes once so scaleY & badge tracking transition smoothly
+      DAYS.forEach((day, idx) => {
+        const col = document.createElement('div');
+        col.className = 'bar-col';
+        col.innerHTML = `
+          <div class="bar-track">
+            <span class="bar-badge"></span>
+            <div class="bar-fill"></div>
+          </div>
+          <span class="bar-day">${day}</span>
+        `;
+        els.barsWrap.appendChild(col);
+        barCols.push(col);
+        barFills.push(col.querySelector('.bar-fill'));
+        barBadges.push(col.querySelector('.bar-badge'));
+      });
+
+      const fmtMoney = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Track currently rendered numeric & SVG state for seamless mid-flight retargeting
+      const cur = {
+        activity: PERIODS[0].activity,
+        vcTotal: PERIODS[0].vcTotal,
+        mintBal: PERIODS[0].mintBal,
+        spent: PERIODS[0].spent,
+        primary: PERIODS[0].primary,
+        reserve: PERIODS[0].reserve,
+        pct: PERIODS[0].pct,
+        mile: PERIODS[0].mile,
+        serv: PERIODS[0].serv,
+        hour: PERIODS[0].hour,
+        line: PERIODS[0].line.map(pt => [pt[0], pt[1]]),
+        donut: [...PERIODS[0].donut]
+      };
+
+      function applyLine(pts) {
+        const lineD = pts.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' ');
+        const last = pts[pts.length - 1];
+        const first = pts[0];
+        els.spentPath.setAttribute('d', lineD);
+        els.spentArea.setAttribute('d', `${lineD} L${last[0].toFixed(1)},92 L${first[0].toFixed(1)},92 Z`);
+        els.spentDot.setAttribute('cx', last[0].toFixed(1));
+        els.spentDot.setAttribute('cy', last[1].toFixed(1));
+      }
+
+      function applyDonut(d) {
+        const [a, b, c] = d;
+        els.donutTeal.setAttribute('stroke-dasharray', `${a.toFixed(1)} 327`);
+        els.donutSoft.setAttribute('stroke-dasharray', `${b.toFixed(1)} 327`);
+        els.donutSoft.setAttribute('stroke-dashoffset', `${-(a + 10).toFixed(1)}`);
+        els.donutDark.setAttribute('stroke-dasharray', `${c.toFixed(1)} 327`);
+        els.donutDark.setAttribute('stroke-dashoffset', `${-(a + b + 18).toFixed(1)}`);
+      }
+
+      function applyBarsAndStatic(p) {
+        els.rangeLabel.textContent = p.label;
+        els.activityDelta.textContent = p.delta;
+        els.vcDelta.textContent = p.vcDelta;
+        els.spentCompare.textContent = p.spentCompare;
+        els.walletsVal.textContent = String(p.wallets);
+        els.assetsVal.textContent = String(p.assets);
+        els.allocPrimaryBar.style.transform = `scaleX(${p.primary})`;
+        els.allocReserveBar.style.transform = `scaleX(${p.reserve})`;
+
+        p.bars.forEach((val, idx) => {
+          const isPeak = idx === p.peak;
+          barCols[idx].classList.toggle('is-peak', isPeak);
+          barFills[idx].style.transform = `scaleY(${val.toFixed(3)})`;
+          barBadges[idx].textContent = p.delta;
+          const badgeY = -(val * BAR_TRACK_H + 6);
+          barBadges[idx].style.transform = `translate(-50%, ${badgeY.toFixed(1)}px) scale(${isPeak ? 1 : 0.88})`;
+        });
+      }
+
+      function syncNavOverlay() {
+        const activeBtn = els.navPills.querySelector(`.nav-pill[data-nav="${activeNav}"]`);
+        if (!activeBtn) return;
+        const barRect = els.navPills.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        const left = Math.max(0, btnRect.left - barRect.left);
+        const right = Math.max(0, barRect.right - btnRect.right);
+        els.navOverlay.style.clipPath = `inset(4px ${right.toFixed(1)}px 4px ${left.toFixed(1)}px round 9999px)`;
+      }
+
       function showToast(msg) {
         els.toastText.textContent = msg;
         els.toast.classList.add('is-open');
@@ -1176,65 +1318,132 @@
         toastTimer = setTimeout(() => els.toast.classList.remove('is-open'), 2200);
       }
 
-      function renderPeriod() {
-        const p = PERIODS[periodIdx];
-        els.rangeLabel.textContent = p.label;
-        els.activityKpi.textContent = p.activity;
-        els.activityDelta.textContent = p.delta;
-        els.vcTotal.textContent = p.vcTotal;
-        els.vcDelta.textContent = p.vcDelta;
-        els.allocPrimaryLbl.textContent = `${Math.round(p.primary * 100)}%`;
-        els.allocPrimaryBar.style.transform = `scaleX(${p.primary})`;
-        els.allocReserveLbl.textContent = `${Math.round(p.reserve * 100)}%`;
-        els.allocReserveBar.style.transform = `scaleX(${p.reserve})`;
-        els.mintBalance.textContent = p.mintBal;
-        els.spentKpi.textContent = p.spent;
-        els.spentCompare.textContent = p.spentCompare;
-        els.walletsVal.textContent = p.wallets;
-        els.assetsVal.textContent = p.assets;
-        els.donutPct.textContent = typeAll ? p.pct : '94%';
-        els.statMile.textContent = p.mile;
-        els.statServ.textContent = p.serv;
-        els.statHour.textContent = typeAll ? p.hour : '0';
-
-        els.barsWrap.innerHTML = p.bars.map((val, idx) => `
-          <div class="bar-col ${idx === p.peak ? 'is-peak' : ''}">
-            <span class="bar-badge">${p.delta}</span>
-            <div class="bar-track">
-              <div class="bar-fill" style="transform:scaleY(${val.toFixed(2)})"></div>
-            </div>
-            <span class="bar-day">${DAYS[idx]}</span>
-          </div>
-        `).join('');
-
-        const lineD = p.line.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt[0]},${pt[1]}`).join(' ');
-        const last = p.line[p.line.length - 1];
-        const first = p.line[0];
-        els.spentPath.setAttribute('d', lineD);
-        els.spentArea.setAttribute('d', `${lineD} L${last[0]},92 L${first[0]},92 Z`);
-        els.spentDot.setAttribute('cx', String(last[0]));
-        els.spentDot.setAttribute('cy', String(last[1]));
+      function popEl(el) {
+        if (reducedMotion || !el || typeof el.animate !== 'function') return;
+        el.animate(
+          [{ transform: 'scale(0.9)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }],
+          { duration: 280, easing: SPRING }
+        );
       }
 
-      function renderLock() {
+      function renderPeriod(animate = true) {
+        const p = PERIODS[periodIdx];
+        const targetPct = typeAll ? p.pct : 94;
+        const targetHour = typeAll ? p.hour : 0;
+        const targetDonut = typeAll ? p.donut : [254, 52, 6];
+
+        applyBarsAndStatic(p);
+
+        if (periodRaf) cancelAnimationFrame(periodRaf);
+
+        if (!animate || reducedMotion) {
+          cur.activity = p.activity;
+          cur.vcTotal = p.vcTotal;
+          cur.mintBal = p.mintBal;
+          cur.spent = p.spent;
+          cur.primary = p.primary;
+          cur.reserve = p.reserve;
+          cur.pct = targetPct;
+          cur.mile = p.mile;
+          cur.serv = p.serv;
+          cur.hour = targetHour;
+          cur.line = p.line.map(pt => [pt[0], pt[1]]);
+          cur.donut = [...targetDonut];
+
+          els.activityKpi.textContent = String(p.activity);
+          els.vcTotal.textContent = fmtMoney(p.vcTotal);
+          els.mintBalance.textContent = fmtMoney(p.mintBal);
+          els.spentKpi.textContent = fmtMoney(p.spent);
+          els.allocPrimaryLbl.textContent = `${Math.round(p.primary * 100)}%`;
+          els.allocReserveLbl.textContent = `${Math.round(p.reserve * 100)}%`;
+          els.donutPct.textContent = `${targetPct}%`;
+          els.statMile.textContent = String(p.mile);
+          els.statServ.textContent = String(p.serv);
+          els.statHour.textContent = String(targetHour);
+          applyLine(cur.line);
+          applyDonut(cur.donut);
+          return;
+        }
+
+        const startSnap = {
+          activity: cur.activity,
+          vcTotal: cur.vcTotal,
+          mintBal: cur.mintBal,
+          spent: cur.spent,
+          primary: cur.primary,
+          reserve: cur.reserve,
+          pct: cur.pct,
+          mile: cur.mile,
+          serv: cur.serv,
+          hour: cur.hour,
+          line: cur.line.map(pt => [pt[0], pt[1]]),
+          donut: [...cur.donut]
+        };
+
+        const t0 = performance.now();
+        const dur = 480;
+        const tick = (now) => {
+          const raw = Math.min(1, (now - t0) / dur);
+          const e = 1 - Math.pow(1 - raw, 3);
+          const lerp = (a, b) => a + (b - a) * e;
+
+          cur.activity = lerp(startSnap.activity, p.activity);
+          cur.vcTotal = lerp(startSnap.vcTotal, p.vcTotal);
+          cur.mintBal = lerp(startSnap.mintBal, p.mintBal);
+          cur.spent = lerp(startSnap.spent, p.spent);
+          cur.primary = lerp(startSnap.primary, p.primary);
+          cur.reserve = lerp(startSnap.reserve, p.reserve);
+          cur.pct = lerp(startSnap.pct, targetPct);
+          cur.mile = lerp(startSnap.mile, p.mile);
+          cur.serv = lerp(startSnap.serv, p.serv);
+          cur.hour = lerp(startSnap.hour, targetHour);
+          cur.line = startSnap.line.map((pt, i) => [lerp(pt[0], p.line[i][0]), lerp(pt[1], p.line[i][1])]);
+          cur.donut = startSnap.donut.map((v, i) => lerp(v, targetDonut[i]));
+
+          els.activityKpi.textContent = String(Math.round(cur.activity));
+          els.vcTotal.textContent = fmtMoney(cur.vcTotal);
+          els.mintBalance.textContent = fmtMoney(cur.mintBal);
+          els.spentKpi.textContent = fmtMoney(cur.spent);
+          els.allocPrimaryLbl.textContent = `${Math.round(cur.primary * 100)}%`;
+          els.allocReserveLbl.textContent = `${Math.round(cur.reserve * 100)}%`;
+          els.donutPct.textContent = `${Math.round(cur.pct)}%`;
+          els.statMile.textContent = String(Math.round(cur.mile));
+          els.statServ.textContent = String(Math.round(cur.serv));
+          els.statHour.textContent = String(Math.round(cur.hour));
+          applyLine(cur.line);
+          applyDonut(cur.donut);
+
+          if (raw < 1) {
+            periodRaf = requestAnimationFrame(tick);
+          } else {
+            periodRaf = 0;
+          }
+        };
+        periodRaf = requestAnimationFrame(tick);
+      }
+
+      function renderLock(animate = false) {
         els.lockSwitch.setAttribute('aria-checked', String(locked));
         els.mintCard.classList.toggle('is-locked', locked);
         els.cardStatus.textContent = locked ? 'Locked' : 'Active';
+        if (animate) popEl(els.cardStatus);
       }
 
       document.getElementById('rangeBtn').addEventListener('click', () => {
         periodIdx = (periodIdx + 1) % PERIODS.length;
-        renderPeriod();
+        renderPeriod(true);
+        popEl(els.rangeLabel);
         showToast(`Range updated · ${PERIODS[periodIdx].label}`);
       });
 
       els.lockSwitch.addEventListener('click', () => {
         locked = !locked;
-        renderLock();
+        renderLock(true);
         showToast(locked ? 'Virtual card locked' : 'Virtual card unlocked');
       });
 
       document.getElementById('reportBtn').addEventListener('click', () => {
+        popEl(document.getElementById('reportBtn'));
         showToast(`Report exported · ${PERIODS[periodIdx].label} PDF`);
       });
 
@@ -1261,53 +1470,48 @@
       els.typeFilterBtn.addEventListener('click', () => {
         typeAll = !typeAll;
         els.typeFilterBtn.textContent = typeAll ? 'All' : 'Retainer';
-        renderPeriod();
+        renderPeriod(true);
       });
 
       document.querySelectorAll('.nav-pill').forEach(pill => {
         pill.addEventListener('click', () => {
           document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('is-active'));
           pill.classList.add('is-active');
-          els.crumbSection.textContent = pill.dataset.nav;
-          showToast(`Viewing ${pill.dataset.nav}`);
+          activeNav = pill.dataset.nav;
+          els.crumbSection.textContent = activeNav;
+          syncNavOverlay();
+          showToast(`Viewing ${activeNav}`);
         });
       });
 
-      const isCapture = new URLSearchParams(location.search).get('capture') === '1';
-      function seek(ms) {
-        const t = ((ms % 7000) + 7000) % 7000;
-        els.toast.classList.remove('is-open');
-        if (t < 1700) {
-          periodIdx = 0;
-          locked = false;
-        } else if (t < 3500) {
-          periodIdx = 1;
-          locked = false;
-        } else if (t < 5100) {
-          periodIdx = 1;
-          locked = true;
-        } else if (t < 6400) {
-          periodIdx = 0;
-          locked = true;
-          els.toastText.textContent = 'Report exported · 20–27 Jan PDF';
-          els.toast.classList.add('is-open');
-        } else {
-          periodIdx = 0;
-          locked = false;
-        }
-        renderPeriod();
-        renderLock();
+      window.addEventListener('resize', syncNavOverlay);
+
+      // Initial render (crisp static cover at t = 0)
+      renderPeriod(false);
+      renderLock(false);
+      requestAnimationFrame(syncNavOverlay);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncNavOverlay);
       }
 
-      window.__demoCapture = { durationMs: 7000, fps: 24, seek };
-
-      if (isCapture) {
-        document.body.classList.add('capture-mode');
-        seek(0);
-      } else {
-        renderPeriod();
-        renderLock();
-      }
+      // 30fps live interaction director script
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 8400,
+        cursorStart: { x: 640, y: 120 },
+        steps: [
+          { at: 160, moveTo: '#rangeBtn', duration: 320 },
+          { at: 520, click: '#rangeBtn', pressMs: 90 },
+          { at: 2120, moveTo: '#lockSwitch', duration: 420 },
+          { at: 2580, click: '#lockSwitch', pressMs: 90 },
+          { at: 3780, moveTo: '#lockSwitch', duration: 160 },
+          { at: 3980, click: '#lockSwitch', pressMs: 90 },
+          { at: 4880, moveTo: '#rangeBtn', duration: 400 },
+          { at: 5320, click: '#rangeBtn', pressMs: 90 },
+          { at: 6360, moveTo: '#reportBtn', duration: 340 },
+          { at: 6740, click: '#reportBtn', pressMs: 95 }
+        ]
+      };
     })();
   </script>
 </body>

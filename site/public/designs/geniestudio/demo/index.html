@@ -39,6 +39,7 @@
       --pd-motion-base: 280ms;
       --pd-motion-exit: 160ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
     }
 
     *, *::before, *::after {
@@ -57,13 +58,6 @@
       line-height: 1.4;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
-    }
-
-    body.capture-mode *,
-    body.capture-mode *::before,
-    body.capture-mode *::after {
-      transition: none !important;
-      animation: none !important;
     }
 
     button {
@@ -123,23 +117,52 @@
     }
 
     .scene-pills {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 4px;
       background: var(--pd-color-surface);
       border-radius: var(--pd-radius-full);
+      overflow: hidden;
+    }
+
+    .scene-pills-overlay {
+      position: absolute;
+      inset: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      pointer-events: none;
+      clip-path: inset(4px 74% 4px 4px round 9999px);
+      transition: clip-path 340ms var(--pd-motion-spring);
+      z-index: 2;
+    }
+
+    .scene-pill-ghost {
+      padding: 7px 14px;
+      border-radius: var(--pd-radius-full);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
     }
 
     .scene-pill {
+      position: relative;
+      z-index: 1;
       padding: 7px 14px;
       border-radius: var(--pd-radius-full);
       font-size: 13px;
       font-weight: 500;
       letter-spacing: -0.01em;
       color: var(--pd-color-ink-muted);
-      transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  color var(--pd-motion-fast) var(--pd-motion-ease);
+      transition: color var(--pd-motion-fast) var(--pd-motion-ease),
+                  background-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform 220ms var(--pd-motion-spring);
       white-space: nowrap;
     }
 
@@ -148,8 +171,21 @@
       background: var(--pd-color-surface-recessed);
     }
 
+    .scene-pill:active {
+      transform: scale(0.95);
+    }
+
     .scene-pill.is-active {
+      color: var(--pd-color-ink);
+    }
+
+    .scene-pill.pill-standalone {
       background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+    }
+
+    .scene-pill.pill-standalone:hover {
+      background: var(--pd-color-ink);
       color: var(--pd-color-accent-ink);
     }
 
@@ -170,7 +206,7 @@
       border-radius: var(--pd-radius-full);
       box-shadow: 0 0 0 1px var(--pd-color-ink), 0 1px 2px var(--pd-color-shadow-btn);
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+                  transform 220ms var(--pd-motion-spring);
       white-space: nowrap;
     }
 
@@ -179,7 +215,7 @@
     }
 
     .btn-dark:active {
-      transform: translateY(1px);
+      transform: scale(0.94);
     }
 
     /* Hero Band */
@@ -203,18 +239,27 @@
       position: relative;
       display: inline-block;
       color: var(--pd-color-iris-deep);
-      padding-bottom: 4px;
+      padding-bottom: 8px;
     }
 
-    .blue-stroke::after {
-      content: '';
+    .blue-stroke-svg {
       position: absolute;
       left: 0;
       right: 0;
-      bottom: -4px;
-      height: 3px;
-      border-radius: var(--pd-radius-full);
-      background: var(--pd-color-iris);
+      bottom: -2px;
+      width: 100%;
+      height: 12px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .blue-stroke-svg path {
+      fill: none;
+      stroke: var(--pd-color-iris);
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
     }
 
     .hero-meta {
@@ -309,6 +354,7 @@
     }
 
     .stage-canvas {
+      position: relative;
       flex: 1;
       background: var(--pd-color-bg);
       border-radius: var(--pd-radius-md);
@@ -316,7 +362,7 @@
       place-items: center;
       overflow: hidden;
       min-height: 220px;
-      transition: background-color var(--pd-motion-base) var(--pd-motion-ease);
+      transition: background-color 360ms var(--pd-motion-ease);
     }
 
     .stage-canvas.tone-lavender { background: var(--pd-color-lavender); }
@@ -324,11 +370,31 @@
     .stage-canvas.tone-mint { background: var(--pd-color-mint); }
     .stage-canvas.tone-powder { background: var(--pd-color-powder); }
 
+    /* Local lavender focus wash gliding smoothly behind active storyboard frame */
+    .focus-wash {
+      position: absolute;
+      width: 58%;
+      height: 78%;
+      left: 4%;
+      top: 11%;
+      border-radius: var(--pd-radius-lg);
+      background: var(--pd-color-lavender);
+      opacity: 0.72;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transform: translate3d(0%, 0%, 0) scale(1);
+      transition: transform 460ms var(--pd-motion-spring),
+                  opacity 320ms var(--pd-motion-ease);
+    }
+
     .stage-art {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       display: grid;
       place-items: center;
+      will-change: transform, opacity;
       transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
                   transform var(--pd-motion-base) var(--pd-motion-ease);
     }
@@ -383,18 +449,27 @@
       flex-direction: column;
       justify-content: space-between;
       text-align: left;
-      transition: transform var(--pd-motion-fast) var(--pd-motion-ease),
-                  outline-color var(--pd-motion-fast) var(--pd-motion-ease);
+      will-change: transform;
+      transition: outline-color var(--pd-motion-fast) var(--pd-motion-ease),
+                  box-shadow var(--pd-motion-base) var(--pd-motion-ease),
+                  transform 220ms var(--pd-motion-spring);
       outline: 2px solid transparent;
       outline-offset: -2px;
     }
 
-    .tile:hover {
-      transform: translateY(-2px);
+    @media (hover: hover) and (pointer: fine) {
+      .tile:hover {
+        transform: translateY(-2px);
+      }
+    }
+
+    .tile:active {
+      transform: scale(0.97);
     }
 
     .tile.is-active {
       outline: 2px solid var(--pd-color-iris);
+      box-shadow: 0 12px 26px -18px var(--pd-color-shadow-btn);
     }
 
     .tile-lavender { background: var(--pd-color-lavender); }
@@ -477,15 +552,15 @@
       font-size: 13px;
       font-weight: 500;
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(12px) scale(0.95);
       pointer-events: none;
-      transition: opacity var(--pd-motion-base) var(--pd-motion-ease),
-                  transform var(--pd-motion-base) var(--pd-motion-ease);
+      transition: opacity 220ms var(--pd-motion-ease),
+                  transform 300ms var(--pd-motion-spring);
     }
 
     .toast.is-open {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -514,12 +589,12 @@
     </header>
 
     <section class="hero-band">
-      <h1 class="hero-title">Shape frames<br /><span class="blue-stroke">with quiet rhythm.</span></h1>
+      <h1 class="hero-title">Shape frames<br /><span class="blue-stroke">with quiet rhythm.<svg class="blue-stroke-svg" viewBox="0 0 360 12" preserveAspectRatio="none" aria-hidden="true"><path id="blueUnderlinePath" pathLength="1" d="M2 7 C88 2, 198 11, 358 5" /></svg></span></h1>
       <div class="hero-meta">
         <p class="hero-sub">Daylight storyboard notebook for pacing motion beats before you touch a timeline.</p>
         <div class="play-strip">
           <span class="timecode" id="timecode">00:01.04 / 00:07.00</span>
-          <button type="button" class="scene-pill is-active" id="nextSceneBtn">Next frame</button>
+          <button type="button" class="scene-pill pill-standalone" id="nextSceneBtn">Next frame</button>
         </div>
       </div>
     </section>
@@ -534,7 +609,8 @@
           <span class="stage-easing" id="stageEasing">cubic-bezier(0.22, 1, 0.36, 1)</span>
         </div>
 
-        <div class="stage-canvas tone-lavender" id="stageCanvas">
+        <div class="stage-canvas tone-paper" id="stageCanvas">
+          <div class="focus-wash" id="focusWash" aria-hidden="true"></div>
           <div class="stage-art" id="stageArt"></div>
         </div>
 
@@ -657,6 +733,15 @@
         }
       ];
 
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const FOCUS_WASH_MAP = [
+        'translate3d(0%, 0%, 0) scale(1.0)',
+        'translate3d(32%, -3%, 0) scale(0.96, 1.04)',
+        'translate3d(58%, 4%, 0) scale(0.88, 0.96)',
+        'translate3d(26%, 6%, 0) scale(1.12, 0.86)'
+      ];
+
       let activeIdx = 0;
 
       const els = {
@@ -666,60 +751,172 @@
         title: document.getElementById('stageTitle'),
         easing: document.getElementById('stageEasing'),
         canvas: document.getElementById('stageCanvas'),
+        focusWash: document.getElementById('focusWash'),
         art: document.getElementById('stageArt'),
         fill: document.getElementById('timelineFill'),
         note: document.getElementById('stageNote'),
         timecode: document.getElementById('timecode'),
+        underline: document.getElementById('blueUnderlinePath'),
         toast: document.getElementById('toast')
       };
 
-      function renderControls() {
-        els.pills.innerHTML = SCENES.map((s, i) => `
-          <button type="button" class="scene-pill ${i === activeIdx ? 'is-active' : ''}" role="tab" aria-selected="${i === activeIdx}" data-scene="${i}">${s.pill}</button>
-        `).join('');
+      // Build stable pill bar with clip-path dark sliding overlay
+      els.pills.innerHTML =
+        SCENES.map((s, i) => `
+          <button type="button" class="scene-pill ${i === activeIdx ? 'is-active' : ''}" id="pill-${s.id}" role="tab" aria-selected="${i === activeIdx}" data-scene="${i}">${s.pill}</button>
+        `).join('') +
+        `<div class="scene-pills-overlay" id="scenePillsOverlay" aria-hidden="true">${SCENES.map(s => `<span class="scene-pill-ghost">${s.pill}</span>`).join('')}</div>`;
+      const pillsOverlay = document.getElementById('scenePillsOverlay');
 
-        els.grid.innerHTML = SCENES.map((s, i) => `
-          <button type="button" class="tile ${s.tileClass} ${i === activeIdx ? 'is-active' : ''}" data-scene="${i}">
-            <div class="tile-top">
-              <span class="tile-num">${s.num}</span>
-              <span class="tile-dot" aria-hidden="true"></span>
-            </div>
-            <div class="tile-glyph" aria-hidden="true">${s.glyph}</div>
-            <div>
-              <div class="tile-name">${s.title}</div>
-              <div class="tile-span">${s.span}</div>
-            </div>
-          </button>
-        `).join('');
+      // Build stable 32px rounded tile nodes once for true WAAPI FLIP reordering
+      const tileMap = new Map();
+      SCENES.forEach((s, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `tile-${s.id}`;
+        btn.className = `tile ${s.tileClass} ${i === activeIdx ? 'is-active' : ''}`;
+        btn.dataset.scene = String(i);
+        btn.innerHTML = `
+          <div class="tile-top">
+            <span class="tile-num">${s.num}</span>
+            <span class="tile-dot" aria-hidden="true"></span>
+          </div>
+          <div class="tile-glyph" aria-hidden="true">${s.glyph}</div>
+          <div>
+            <div class="tile-name">${s.title}</div>
+            <div class="tile-span">${s.span}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => selectScene(i));
+        tileMap.set(i, btn);
+        els.grid.appendChild(btn);
+      });
 
-        document.querySelectorAll('[data-scene]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activeIdx = Number(btn.dataset.scene);
-            renderAll();
-          });
-        });
+      els.pills.querySelectorAll('[data-scene]').forEach(btn => {
+        btn.addEventListener('click', () => selectScene(Number(btn.dataset.scene)));
+      });
+
+      function syncPillOverlay() {
+        const activeBtn = els.pills.querySelector(`.scene-pill[data-scene="${activeIdx}"]`);
+        if (!activeBtn) return;
+        const barRect = els.pills.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        const left = Math.max(0, btnRect.left - barRect.left);
+        const right = Math.max(0, barRect.right - btnRect.right);
+        pillsOverlay.style.clipPath = `inset(4px ${right.toFixed(1)}px 4px ${left.toFixed(1)}px round 9999px)`;
       }
 
-      function renderStage() {
+      let strokeAnim = null;
+      function playBlueUnderlineDraw() {
+        if (strokeAnim) strokeAnim.cancel();
+        if (reducedMotion || typeof els.underline.animate !== 'function') {
+          els.underline.style.strokeDashoffset = '0';
+          return;
+        }
+        strokeAnim = els.underline.animate(
+          [
+            { strokeDashoffset: 1 },
+            { strokeDashoffset: 0 }
+          ],
+          { duration: 540, easing: EASE_OUT, fill: 'both' }
+        );
+      }
+
+      function reorderTilesFlip(animate = true) {
+        const tiles = Array.from(tileMap.values());
+        const firstRects = new Map();
+        if (animate && !reducedMotion) {
+          tiles.forEach(t => {
+            t.getAnimations().forEach(a => a.cancel());
+            firstRects.set(t, t.getBoundingClientRect());
+          });
+        }
+
+        // Rotate order so active scene glides to the top-left focal slot
+        for (let k = 0; k < SCENES.length; k++) {
+          const idx = (activeIdx + k) % SCENES.length;
+          const tile = tileMap.get(idx);
+          tile.classList.toggle('is-active', idx === activeIdx);
+          els.grid.appendChild(tile);
+        }
+
+        if (!animate || reducedMotion) return;
+
+        for (let k = 0; k < SCENES.length; k++) {
+          const idx = (activeIdx + k) % SCENES.length;
+          const tile = tileMap.get(idx);
+          const first = firstRects.get(tile);
+          const last = tile.getBoundingClientRect();
+          if (!first || !last.width || !last.height) continue;
+          const dx = first.left - last.left;
+          const dy = first.top - last.top;
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+          tile.animate(
+            [
+              { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(0.97)` },
+              { transform: 'none' }
+            ],
+            {
+              duration: 460,
+              delay: k * 28,
+              easing: EASE_OUT
+            }
+          );
+        }
+      }
+
+      function renderControls(animate = false) {
+        els.pills.querySelectorAll('.scene-pill').forEach(btn => {
+          const isOn = Number(btn.dataset.scene) === activeIdx;
+          btn.classList.toggle('is-active', isOn);
+          btn.setAttribute('aria-selected', String(isOn));
+        });
+        syncPillOverlay();
+        reorderTilesFlip(animate);
+      }
+
+      function renderStage(animate = false, dir = 1) {
         const s = SCENES[activeIdx];
         els.index.textContent = s.num;
         els.title.textContent = s.title;
         els.easing.textContent = s.easing;
-        els.canvas.className = `stage-canvas tone-${s.tone}`;
+        els.canvas.className = `stage-canvas tone-${s.id === 'intro' ? 'paper' : s.tone}`;
+        els.focusWash.style.transform = FOCUS_WASH_MAP[activeIdx];
+        els.focusWash.style.opacity = s.id === 'intro' ? '0.88' : '0.46';
         els.art.innerHTML = s.art;
         els.fill.style.transform = `scaleX(${s.progress})`;
         els.note.textContent = s.note;
         els.timecode.textContent = s.timecode;
+
+        if (animate && !reducedMotion && typeof els.art.animate === 'function') {
+          els.art.animate(
+            [
+              { opacity: 0.15, transform: `translateX(${dir >= 0 ? 18 : -18}px) scale(0.96)` },
+              { opacity: 1, transform: 'translateX(0px) scale(1)' }
+            ],
+            { duration: 340, easing: EASE_OUT }
+          );
+          els.title.animate(
+            [
+              { opacity: 0.25, transform: 'translateY(6px)' },
+              { opacity: 1, transform: 'translateY(0px)' }
+            ],
+            { duration: 240, easing: EASE_OUT }
+          );
+        }
       }
 
-      function renderAll() {
-        renderControls();
-        renderStage();
+      function selectScene(nextIdx) {
+        if (nextIdx === activeIdx) return;
+        const dir = nextIdx > activeIdx ? 1 : -1;
+        activeIdx = nextIdx;
+        renderControls(true);
+        renderStage(true, dir);
+        playBlueUnderlineDraw();
       }
 
       document.getElementById('nextSceneBtn').addEventListener('click', () => {
-        activeIdx = (activeIdx + 1) % SCENES.length;
-        renderAll();
+        selectScene((activeIdx + 1) % SCENES.length);
       });
 
       let toastTimer = null;
@@ -729,28 +926,35 @@
         toastTimer = setTimeout(() => els.toast.classList.remove('is-open'), 2200);
       });
 
-      const isCapture = new URLSearchParams(location.search).get('capture') === '1';
-      function seek(ms) {
-        const t = ((ms % 7000) + 7000) % 7000;
-        els.toast.classList.remove('is-open');
-        if (t < 1750) activeIdx = 0;
-        else if (t < 3500) activeIdx = 1;
-        else if (t < 5250) activeIdx = 2;
-        else activeIdx = 3;
-        renderControls();
-        renderStage();
-        const prog = Math.max(0.08, Math.min(0.98, t / 7000 || SCENES[0].progress));
-        els.fill.style.transform = `scaleX(${t < 100 ? SCENES[0].progress : prog.toFixed(3)})`;
+      window.addEventListener('resize', syncPillOverlay);
+
+      // Initial render (clean static cover at t = 0)
+      renderControls(false);
+      renderStage(false, 1);
+      els.underline.style.strokeDashoffset = '0';
+      requestAnimationFrame(syncPillOverlay);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncPillOverlay);
       }
 
-      window.__demoCapture = { durationMs: 7000, fps: 24, seek };
-
-      if (isCapture) {
-        document.body.classList.add('capture-mode');
-        seek(0);
-      } else {
-        renderAll();
-      }
+      // 30fps live interaction director script
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 8200,
+        cursorStart: { x: 460, y: 120 },
+        steps: [
+          { at: 160, moveTo: '#pill-reveal', duration: 320 },
+          { at: 520, click: '#pill-reveal', pressMs: 90 },
+          { at: 1920, moveTo: '#pill-focus', duration: 300 },
+          { at: 2260, click: '#pill-focus', pressMs: 90 },
+          { at: 3680, moveTo: '#pill-outro', duration: 300 },
+          { at: 4020, click: '#pill-outro', pressMs: 90 },
+          { at: 5360, moveTo: '#exportBtn', duration: 380 },
+          { at: 5780, click: '#exportBtn', pressMs: 95 },
+          { at: 6780, moveTo: '#pill-intro', duration: 360 },
+          { at: 7180, click: '#pill-intro', pressMs: 90 }
+        ]
+      };
     })();
   </script>
 </body>

@@ -39,9 +39,10 @@
       --pd-radius-full: 999px;
 
       --pd-motion-fast: 150ms;
-      --pd-motion-base: 240ms;
+      --pd-motion-base: 260ms;
       --pd-motion-exit: 140ms;
       --pd-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --pd-motion-spring: cubic-bezier(0.34, 1.18, 0.64, 1);
     }
 
     *, *::before, *::after {
@@ -65,13 +66,6 @@
       -webkit-font-smoothing: antialiased;
       font-feature-settings: "ss01" on, "cv11" on;
       overflow-x: hidden;
-    }
-
-    body.capture-mode *,
-    body.capture-mode *::before,
-    body.capture-mode *::after {
-      transition: none !important;
-      animation: none !important;
     }
 
     button {
@@ -148,7 +142,8 @@
       padding: 9px 20px;
       border-radius: var(--pd-radius-full);
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+                  color var(--pd-motion-fast) var(--pd-motion-ease),
+                  transform 220ms var(--pd-motion-spring);
     }
 
     .pill-dark:hover {
@@ -156,7 +151,7 @@
     }
 
     .pill-dark:active {
-      transform: translateY(1px);
+      transform: scale(0.95);
     }
 
     .pill-light {
@@ -168,11 +163,15 @@
       border-radius: var(--pd-radius-full);
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
                   color var(--pd-motion-fast) var(--pd-motion-ease),
-                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+                  transform 220ms var(--pd-motion-spring);
     }
 
     .pill-light:hover {
       background: var(--pd-color-surface-recessed);
+    }
+
+    .pill-light:active {
+      transform: scale(0.94);
     }
 
     .pill-light.is-selected {
@@ -261,17 +260,28 @@
       padding: 12px 12px;
       border-radius: var(--pd-radius-md);
       text-align: left;
+      will-change: transform;
       transition: background-color var(--pd-motion-fast) var(--pd-motion-ease),
-                  transform var(--pd-motion-fast) var(--pd-motion-ease);
+                  box-shadow var(--pd-motion-base) var(--pd-motion-ease),
+                  transform 280ms var(--pd-motion-spring);
     }
 
-    .friend-row:hover {
-      background: var(--pd-color-surface-raised);
+    @media (hover: hover) and (pointer: fine) {
+      .friend-row:hover {
+        background: var(--pd-color-surface-raised);
+        transform: translateY(-1px);
+      }
+    }
+
+    .friend-row:active {
+      transform: scale(0.985);
     }
 
     .friend-row.is-active {
       background: var(--pd-color-surface-raised);
-      box-shadow: inset 0 0 0 1px var(--pd-color-border);
+      box-shadow: inset 0 0 0 1px var(--pd-color-border),
+                  0 8px 20px -12px var(--pd-color-shadow-deep);
+      transform: translateY(-2px);
     }
 
     .avatar {
@@ -387,15 +397,78 @@
       max-width: 50ch;
     }
 
-    /* Single Handwritten Signature Accent */
+    /* Single Handwritten Signature Accent with stroke-dashoffset writing reveal */
+    .sig-wrap {
+      margin-top: 14px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      max-width: 100%;
+    }
+
     .signature {
-      margin-top: 20px;
       font-family: var(--pd-font-script);
       font-size: 30px;
       font-weight: 500;
-      line-height: 1.15;
+      line-height: 1.1;
       color: var(--pd-color-border-strong);
       letter-spacing: -0.01em;
+      clip-path: inset(0 0 0 0);
+      will-change: clip-path, opacity;
+    }
+
+    .sig-flourish {
+      width: 196px;
+      height: 12px;
+      margin-top: -2px;
+      overflow: visible;
+      display: block;
+    }
+
+    .sig-flourish path {
+      fill: none;
+      stroke: var(--pd-color-border-strong);
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-opacity: 0.72;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 0;
+    }
+
+    /* Inserted Quick-Reply Bubble */
+    .reply-bubble-slot {
+      min-height: 0;
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .reply-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--pd-radius-full);
+      background: var(--pd-color-surface-raised);
+      box-shadow: inset 0 0 0 1px var(--pd-color-border);
+      font-size: 13px;
+      color: var(--pd-color-ink);
+      will-change: transform, opacity;
+    }
+
+    .reply-bubble.is-sent {
+      background: var(--pd-color-accent);
+      color: var(--pd-color-accent-ink);
+      box-shadow: none;
+    }
+
+    .reply-bubble-meta {
+      font-size: 11px;
+      color: var(--pd-color-ink-muted);
+    }
+
+    .reply-bubble.is-sent .reply-bubble-meta {
+      color: var(--pd-color-mist);
     }
 
     .reply-zone {
@@ -472,7 +545,7 @@
       </aside>
 
       <!-- Right Floating Letter Card -->
-      <article class="float-card letter-card" aria-live="polite">
+      <article class="float-card letter-card" id="letterCard" aria-live="polite">
         <div class="letter-body-wrap" id="letterWrap">
           <div class="letter-head">
             <div class="sender">
@@ -486,14 +559,20 @@
           </div>
 
           <p class="letter-text" id="letterBody"></p>
-          <div class="signature" id="letterSig"></div>
+          <div class="sig-wrap">
+            <div class="signature" id="letterSig"></div>
+            <svg class="sig-flourish" viewBox="0 0 210 12" aria-hidden="true">
+              <path id="sigStrokePath" d="M2 8 C46 1, 108 11, 166 5 C184 3, 198 4, 206 3" />
+            </svg>
+          </div>
+          <div class="reply-bubble-slot" id="replyBubbleSlot" aria-live="polite"></div>
         </div>
 
         <div class="reply-zone">
           <div class="reply-pills" id="replyPills" role="group" aria-label="Quick replies">
-            <button type="button" class="pill-light" data-reply="Coffee soon">Coffee soon</button>
-            <button type="button" class="pill-light" data-reply="Thinking of you">Thinking of you</button>
-            <button type="button" class="pill-light" data-reply="Call Sunday">Call Sunday</button>
+            <button type="button" class="pill-light" id="reply-coffee" data-reply="Coffee soon">Coffee soon</button>
+            <button type="button" class="pill-light" id="reply-thinking" data-reply="Thinking of you">Thinking of you</button>
+            <button type="button" class="pill-light" id="reply-sunday" data-reply="Call Sunday">Call Sunday</button>
           </div>
           <button type="button" class="pill-dark" id="sendReplyBtn">Send reply</button>
         </div>
@@ -554,6 +633,10 @@
         }
       ];
 
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const SPRING = 'cubic-bezier(0.34, 1.18, 0.64, 1)';
+
       const state = {
         activeId: 'maya',
         selectedReply: '',
@@ -562,19 +645,59 @@
 
       const els = {
         list: document.getElementById('friendList'),
+        card: document.getElementById('letterCard'),
+        wrap: document.getElementById('letterWrap'),
         avatar: document.getElementById('senderAvatar'),
         name: document.getElementById('senderName'),
         place: document.getElementById('senderPlace'),
         time: document.getElementById('senderTime'),
         body: document.getElementById('letterBody'),
         sig: document.getElementById('letterSig'),
+        sigPath: document.getElementById('sigStrokePath'),
+        bubbleSlot: document.getElementById('replyBubbleSlot'),
         sendBtn: document.getElementById('sendReplyBtn'),
         status: document.getElementById('statusLine')
       };
 
+      let sigAnimList = [];
+      function playSignatureWrite(delay = 80) {
+        sigAnimList.forEach(a => a.cancel());
+        sigAnimList = [];
+        if (reducedMotion || typeof els.sigPath.animate !== 'function') {
+          els.sig.style.clipPath = 'inset(0 0% 0 0)';
+          els.sigPath.style.strokeDashoffset = '0';
+          return;
+        }
+        const len = Math.ceil(els.sigPath.getTotalLength());
+        els.sigPath.style.strokeDasharray = String(len);
+        const textAnim = els.sig.animate(
+          [
+            { clipPath: 'inset(0 100% 0 0)', opacity: 0.35 },
+            { clipPath: 'inset(0 0% 0 0)', opacity: 1 }
+          ],
+          { duration: 680, delay, easing: EASE_OUT, fill: 'both' }
+        );
+        const strokeAnim = els.sigPath.animate(
+          [
+            { strokeDashoffset: len },
+            { strokeDashoffset: 0 }
+          ],
+          { duration: 720, delay: delay + 60, easing: EASE_OUT, fill: 'both' }
+        );
+        sigAnimList = [textAnim, strokeAnim];
+      }
+
+      function popEl(el) {
+        if (reducedMotion || !el || typeof el.animate !== 'function') return;
+        el.animate(
+          [{ transform: 'scale(0.94)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }],
+          { duration: 280, easing: SPRING }
+        );
+      }
+
       function renderList() {
         els.list.innerHTML = NOTES.map(n => `
-          <button type="button" class="friend-row ${n.id === state.activeId ? 'is-active' : ''}" data-note="${n.id}" role="option" aria-selected="${n.id === state.activeId}">
+          <button type="button" class="friend-row ${n.id === state.activeId ? 'is-active' : ''}" id="note-${n.id}" data-note="${n.id}" role="option" aria-selected="${n.id === state.activeId}">
             <span class="avatar">${n.initials}</span>
             <span class="friend-meta">
               <span class="friend-top">
@@ -588,15 +711,36 @@
 
         els.list.querySelectorAll('[data-note]').forEach(btn => {
           btn.addEventListener('click', () => {
-            state.activeId = btn.dataset.note;
-            state.selectedReply = state.sentMap[state.activeId] || '';
-            renderList();
-            renderLetter();
+            const nextId = btn.dataset.note;
+            if (nextId === state.activeId) return;
+            switchNote(nextId);
           });
         });
       }
 
-      function renderLetter() {
+      function renderBubble(animate = false) {
+        const sent = state.sentMap[state.activeId];
+        const draft = state.selectedReply;
+        if (!draft && !sent) {
+          els.bubbleSlot.innerHTML = '';
+          return;
+        }
+        const text = sent || draft;
+        const meta = sent ? 'Sent' : 'Draft';
+        els.bubbleSlot.innerHTML = `<div class="reply-bubble ${sent ? 'is-sent' : ''}"><span>"${text}"</span><span class="reply-bubble-meta">${meta}</span></div>`;
+        const bubble = els.bubbleSlot.firstElementChild;
+        if (animate && bubble && !reducedMotion && typeof bubble.animate === 'function') {
+          bubble.animate(
+            [
+              { opacity: 0, transform: 'translateY(10px) scale(0.95)' },
+              { opacity: 1, transform: 'translateY(0px) scale(1)' }
+            ],
+            { duration: 300, easing: SPRING }
+          );
+        }
+      }
+
+      function renderLetter(opts = {}) {
         const note = NOTES.find(n => n.id === state.activeId) || NOTES[0];
         els.avatar.textContent = note.initials;
         els.name.textContent = note.name;
@@ -610,6 +754,8 @@
           btn.classList.toggle('is-selected', btn.dataset.reply === state.selectedReply);
         });
 
+        renderBubble(Boolean(opts.animateBubble));
+
         if (sent) {
           els.sendBtn.textContent = 'Sent quietly';
           els.status.textContent = `Replied "${sent}" to ${note.name}`;
@@ -617,14 +763,56 @@
           els.sendBtn.textContent = 'Send reply';
           els.status.textContent = 'Quiet circle · Delivered once each evening at 19:00';
         }
+
+        if (opts.writeSig) {
+          playSignatureWrite(opts.sigDelay ?? 90);
+        }
+      }
+
+      function switchNote(nextId) {
+        state.activeId = nextId;
+        state.selectedReply = state.sentMap[state.activeId] || '';
+        renderList();
+        const activeRow = document.getElementById(`note-${nextId}`);
+        popEl(activeRow?.querySelector('.avatar'));
+
+        if (reducedMotion || typeof els.wrap.animate !== 'function') {
+          renderLetter({ writeSig: false });
+          return;
+        }
+        els.card.animate(
+          [
+            { transform: 'translateY(0px)' },
+            { transform: 'translateY(-4px)', offset: 0.45 },
+            { transform: 'translateY(0px)' }
+          ],
+          { duration: 360, easing: EASE_OUT }
+        );
+        els.wrap.animate(
+          [
+            { opacity: 1, transform: 'translateY(0px)' },
+            { opacity: 0, transform: 'translateY(-8px)' }
+          ],
+          { duration: 120, easing: EASE_OUT }
+        ).onfinish = () => {
+          renderLetter({ writeSig: true, sigDelay: 110 });
+          els.wrap.animate(
+            [
+              { opacity: 0, transform: 'translateY(12px)' },
+              { opacity: 1, transform: 'translateY(0px)' }
+            ],
+            { duration: 300, easing: EASE_OUT }
+          );
+        };
       }
 
       document.querySelectorAll('#replyPills [data-reply]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.selectedReply = btn.dataset.reply;
           delete state.sentMap[state.activeId];
-          renderLetter();
+          renderLetter({ animateBubble: true, writeSig: true, sigDelay: 40 });
           renderList();
+          popEl(btn);
         });
       });
 
@@ -633,7 +821,8 @@
         state.selectedReply = reply;
         state.sentMap[state.activeId] = reply;
         renderList();
-        renderLetter();
+        renderLetter({ animateBubble: true, writeSig: true, sigDelay: 50 });
+        popEl(els.sendBtn);
       });
 
       document.getElementById('composeBtn').addEventListener('click', () => {
@@ -644,39 +833,31 @@
         els.status.textContent = 'Archive · 18 kept letters from the past season';
       });
 
-      const isCapture = new URLSearchParams(location.search).get('capture') === '1';
-      function seek(ms) {
-        const t = ((ms % 7000) + 7000) % 7000;
-        if (t < 1600) {
-          state.activeId = 'maya';
-          state.selectedReply = '';
-          state.sentMap = {};
-        } else if (t < 3300) {
-          state.activeId = 'theo';
-          state.selectedReply = '';
-          state.sentMap = {};
-        } else if (t < 5200) {
-          state.activeId = 'theo';
-          state.selectedReply = 'Coffee soon';
-          state.sentMap = t >= 4100 ? { theo: 'Coffee soon' } : {};
-        } else {
-          state.activeId = 'maya';
-          state.selectedReply = '';
-          state.sentMap = {};
-        }
-        renderList();
-        renderLetter();
-      }
+      // Initial render (calm static cover at t = 0)
+      renderList();
+      renderLetter({ writeSig: false });
+      const initLen = Math.ceil(els.sigPath.getTotalLength());
+      els.sigPath.style.strokeDasharray = String(initLen);
+      els.sigPath.style.strokeDashoffset = '0';
 
-      window.__demoCapture = { durationMs: 7000, fps: 24, seek };
-
-      if (isCapture) {
-        document.body.classList.add('capture-mode');
-        seek(0);
-      } else {
-        renderList();
-        renderLetter();
-      }
+      // 30fps live interaction director script
+      window.__demoDirector = {
+        fps: 30,
+        durationMs: 8400,
+        cursorStart: { x: 240, y: 200 },
+        steps: [
+          { at: 160, moveTo: '#note-theo', duration: 340 },
+          { at: 540, click: '#note-theo', pressMs: 90 },
+          { at: 2140, moveTo: '#reply-coffee', duration: 360 },
+          { at: 2540, click: '#reply-coffee', pressMs: 90 },
+          { at: 3820, moveTo: '#sendReplyBtn', duration: 340 },
+          { at: 4200, click: '#sendReplyBtn', pressMs: 95 },
+          { at: 5460, moveTo: '#note-clara', duration: 380 },
+          { at: 5880, click: '#note-clara', pressMs: 90 },
+          { at: 7060, moveTo: '#note-maya', duration: 340 },
+          { at: 7440, click: '#note-maya', pressMs: 90 }
+        ]
+      };
     })();
   </script>
 </body>

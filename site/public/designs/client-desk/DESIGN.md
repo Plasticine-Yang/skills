@@ -4,7 +4,7 @@ name: "Client Desk"
 mode: operate
 dials:
   variance: 4
-  motion: 3
+  motion: 5
   density: 7
 colors:
   bg: "oklch(0.971 0.007 277.2)"
@@ -38,9 +38,10 @@ radius:
   full: "9999px"
 motion:
   fast: "140ms"
-  base: "240ms"
+  base: "260ms"
   exit: "140ms"
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+  spring: "cubic-bezier(0.34, 1.18, 0.64, 1)"
 gallery:
   category: quiet-minimal
   theme: light
@@ -59,10 +60,10 @@ A calm, light-first client operations workbench framed inside a soft lavender-fo
 
 ## Motion Thesis
 
-- **主角时刻**：周期范围切换时，周活动柱状图峰值荧光青柠高亮与总支出折线图平滑衔接重绘，直观聚焦当前周期的关键运营波动。
-- **状态连续性**：虚拟卡锁定开关拨动后，薄荷磨砂卡面透明度、锁态标签与顶部余额状态原地同步过渡（`240ms`），避免模块闪跳。
-- **即时触感**：黑胶囊导航、`Create a report` 主按钮与 Bento 工具按钮仅以 `140ms` 内的色阶收敛和轻压位移反馈，干脆克制。
-- **预算**：仅使用 `transform`、`opacity` 与色阶过渡，零循环装饰动画；全局遵循 `prefers-reduced-motion: reduce`。
+- **Focal Moment（主角时刻）**：`operate` 模式下无装饰性首屏入场，聚焦日期周期切换时的联动插值——周活动青柠高亮柱通过 `scaleY` 与顶部跟随徽章同步升降，KPI 读数通过 `rAF` 滚变（`186 → 214`），`Total spent` SVG 折线与面积顶点同步形变。
+- **Continuity（状态连续性）**：主导航黑胶囊采用 `clip-path` 滑动指示层连续切换；虚拟卡分配条与合同类型环形弧线随周期平滑过渡，保持数据阅读焦点连贯。
+- **Feedback（即时触感）**：薄荷虚拟卡 `role="switch"` 锁卡开关采用 `spring`（过冲 ≤ 18%）弹性滑移并联动磨砂卡面透明度/锁态胶囊；`Create a report` 主按钮响应按压回弹并滑出底部 Toast。
+- **Budget（性能与频率预算）**：仅动画化 `transform`、`opacity`、`clip-path`、SVG 几何属性与色阶，零布局属性过渡、零循环装饰；全局遵循 `prefers-reduced-motion: reduce`。
 
 ## Colors
 
