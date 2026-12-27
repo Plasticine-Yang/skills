@@ -224,7 +224,7 @@ test('CLI dry run has no side effects; a failed local check preserves main and r
     await git('init', '-q', '--initial-branch=main');
     await git('add', '--', '.gitignore', 'package.json', 'scripts/release.mjs', '.changeset/README.md');
     await git('commit', '-qm', '初始化发布检查项目');
-    await run('git', ['init', '-q', '--bare', remote], { env });
+    await run('git', ['init', '-q', '--bare', '--initial-branch=main', remote], { env });
     await git('remote', 'add', 'origin', remote);
     await git('push', '-q', 'origin', 'main');
     const initial = await git('rev-parse', 'HEAD');
@@ -272,7 +272,7 @@ async function withCleanupSandbox(fn) {
     await writeFile(join(project, 'package.json'), '{"name":"plasticine-skills","version":"1.0.0"}\n');
     await git('add', 'package.json');
     await git('commit', '-qm', 'base');
-    await run('git', ['init', '-q', '--bare', remote], { env });
+    await run('git', ['init', '-q', '--bare', '--initial-branch=main', remote], { env });
     await git('remote', 'add', 'origin', remote);
     await git('push', '-q', 'origin', 'main');
     await run('git', ['clone', '-q', remote, other], { env });
