@@ -205,6 +205,48 @@ class Github {
   }
 }
 
+async function isAncestor(run, ancestor, descendant) {
+  try {
+    await run('git', ['merge-base', '--is-ancestor', ancestor, descendant]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function cleanupAfterRelease(branch, releaseHead, run = command) {
+  const status = await run('git', ['status', '--porcelain']);
+  if (status) throw new Error(`工作区不干净，跳过发布后分支清理：\n${status}`);
+  await run('git', ['fetch', '--prune', 'origin']);
+  const remoteMain = await run('git', ['rev-parse', 'origin/main']);
+  const localMain = await run('git', ['rev-parse', 'refs/heads/main']);
+  const canFastForward = await isAncestor(run, localMain, remoteMain);
+  const mainContainedInRelease = !canFastForward && releaseHead
+    ? await isAncestor(run, localMain, releaseHead)
+    : false;
+  if (!canFastForward && !mainContainedInRelease) {
+    throw new Error('本地 main 包含发布分支之外的提交，无法自动对齐 origin/main；请手动检查后再清理临时分支。');
+  }
+  await run('git', ['switch', 'main']);
+  if (canFastForward) {
+    await run('git', ['merge', '--ff-only', 'origin/main']);
+  } else {
+    await run('git', ['reset', '--hard', 'origin/main']);
+  }
+  if (branch && branch !== 'main') {
+    await run('git', ['branch', '-D', branch]);
+    const remoteBranch = await run('git', ['ls-remote', '--heads', 'origin', branch]);
+    if (remoteBranch) {
+      await run('git', ['push', 'origin', '--delete', branch]);
+    }
+  }
+  const remoteChangeset = await run('git', ['ls-remote', '--heads', 'origin', 'changeset-release/main']);
+  if (remoteChangeset) {
+    await run('git', ['push', 'origin', '--delete', 'changeset-release/main']);
+  }
+  await run('git', ['fetch', '--prune', 'origin']);
+}
+
 export function nextVersion(current, bump) {
   const match = current.match(/^(\d+)\.(\d+)\.(\d+)$/);
   if (!match) throw new Error(`${bump} 发布需要正式的三段版本号。`);
@@ -249,7 +291,7 @@ async function main(args) {
   }
   summary ??= state?.summary;
   if (dryRun) {
-    console.log(`v${pkg.version} → v${version}\n${summary}\n检查 → ${bump} Changeset → 修正 PR → 版本 PR → 确认 Release\n发布后保留当前分支。`);
+    console.log(`v${pkg.version} → v${version}\n${summary}\n检查 → ${bump} Changeset → 修正 PR → 版本 PR → 确认 Release\n发布后切回并同步 main，清理临时发布分支。`);
     return;
   }
   const repo = JSON.parse(await command('gh', ['repo', 'view', '--json', 'nameWithOwner'])).nameWithOwner;
@@ -318,6 +360,8 @@ async function main(args) {
   }
   const release = await finishRelease(github, source, version);
   console.log(`已发布 v${version}：${release.url}`);
+  const releaseHead = state.checkedHead ?? await command('git', ['rev-parse', 'HEAD']);
+  await cleanupAfterRelease(branch, releaseHead);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -5,7 +5,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/pr
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { command, checksFromRollup, readChecks, requestVersionChecks, finishRelease, mergeCheckedPr, nextVersion, validateVersion, waitFor } from './release.mjs';
+import { cleanupAfterRelease, command, checksFromRollup, readChecks, requestVersionChecks, finishRelease, mergeCheckedPr, nextVersion, validateVersion, waitFor } from './release.mjs';
 
 function boundedWait() {
   let time = 0;
@@ -249,4 +249,119 @@ test('CLI dry run has no side effects; a failed local check preserves main and r
   } finally {
     await rm(sandbox, { recursive: true, force: true });
   }
+});
+
+async function withCleanupSandbox(fn) {
+  const root = dirname(dirname(fileURLToPath(import.meta.url)));
+  const temporary = join(root, '.agent-tmp/release-cleanup-tests');
+  await mkdir(temporary, { recursive: true });
+  const sandbox = await mkdtemp(join(temporary, 'case-'));
+  const project = join(sandbox, 'project');
+  const other = join(sandbox, 'other');
+  const remote = join(sandbox, 'remote.git');
+  const run = promisify(execFile);
+  const env = { ...process.env,
+    GIT_AUTHOR_NAME: 'Release check', GIT_AUTHOR_EMAIL: 'release-check@example.invalid',
+    GIT_COMMITTER_NAME: 'Release check', GIT_COMMITTER_EMAIL: 'release-check@example.invalid' };
+  const gitIn = (cwd) => async (...args) => (await run('git', args, { cwd, env })).stdout.trim();
+  const gitRun = async (binary, args) => (await run(binary, args, { cwd: project, env })).stdout.trim();
+  try {
+    await mkdir(project, { recursive: true });
+    const git = gitIn(project);
+    await git('init', '-q', '--initial-branch=main');
+    await writeFile(join(project, 'package.json'), '{"name":"plasticine-skills","version":"1.0.0"}\n');
+    await git('add', 'package.json');
+    await git('commit', '-qm', 'base');
+    await run('git', ['init', '-q', '--bare', remote], { env });
+    await git('remote', 'add', 'origin', remote);
+    await git('push', '-q', 'origin', 'main');
+    await run('git', ['clone', '-q', remote, other], { env });
+    await fn({ project, other, remote, git, gitOther: gitIn(other), gitRun });
+  } finally {
+    await rm(sandbox, { recursive: true, force: true });
+  }
+}
+
+test('cleanupAfterRelease aligns squash-merged main and removes temporary local and remote branches', async () => {
+  await withCleanupSandbox(async ({ project, other, git, gitOther, gitRun }) => {
+    await writeFile(join(project, 'feature.txt'), 'feat\n');
+    await git('add', 'feature.txt');
+    await git('commit', '-qm', 'feature on local main');
+    await git('switch', '-c', 'codex/release-v1.0.1');
+    await writeFile(join(project, 'changeset.txt'), 'patch\n');
+    await git('add', 'changeset.txt');
+    await git('commit', '-qm', 'add changeset');
+    const releaseHead = await git('rev-parse', 'HEAD');
+    await git('push', '-q', 'origin', 'codex/release-v1.0.1');
+
+    // Simulate squash-merged PR and leftover changeset-release/main on origin.
+    await writeFile(join(other, 'package.json'), '{"name":"plasticine-skills","version":"1.0.1"}\n');
+    await writeFile(join(other, 'feature.txt'), 'feat\n');
+    await gitOther('add', 'package.json', 'feature.txt');
+    await gitOther('commit', '-qm', 'chore: 发布 v1.0.1');
+    const originMain = await gitOther('rev-parse', 'HEAD');
+    await gitOther('push', '-q', 'origin', 'main');
+    await gitOther('switch', '-c', 'changeset-release/main');
+    await gitOther('push', '-q', 'origin', 'changeset-release/main');
+
+    await cleanupAfterRelease('codex/release-v1.0.1', releaseHead, gitRun);
+    assert.equal(await git('branch', '--show-current'), 'main');
+    assert.equal(await git('rev-parse', 'main'), originMain);
+    assert.equal(await git('branch', '--format=%(refname:short)'), 'main');
+    const remoteHeads = (await git('ls-remote', '--heads', 'origin')).split('\n').filter(Boolean)
+      .map((line) => line.split(/\s+/)[1]);
+    assert.deepEqual(remoteHeads, ['refs/heads/main']);
+  });
+});
+
+test('cleanupAfterRelease fast-forwards main behind origin/main and cleans temporary branch', async () => {
+  await withCleanupSandbox(async ({ project, other, git, gitOther, gitRun }) => {
+    await git('switch', '-c', 'codex/release-v1.0.1');
+    await writeFile(join(project, 'changeset.txt'), 'patch\n');
+    await git('add', 'changeset.txt');
+    await git('commit', '-qm', 'add changeset');
+    const releaseHead = await git('rev-parse', 'HEAD');
+    await git('push', '-q', 'origin', 'codex/release-v1.0.1');
+
+    await writeFile(join(other, 'package.json'), '{"name":"plasticine-skills","version":"1.0.1"}\n');
+    await gitOther('add', 'package.json');
+    await gitOther('commit', '-qm', 'chore: 发布 v1.0.1');
+    const originMain = await gitOther('rev-parse', 'HEAD');
+    await gitOther('push', '-q', 'origin', 'main');
+
+    await cleanupAfterRelease('codex/release-v1.0.1', releaseHead, gitRun);
+    assert.equal(await git('branch', '--show-current'), 'main');
+    assert.equal(await git('rev-parse', 'main'), originMain);
+    assert.equal(await git('branch', '--format=%(refname:short)'), 'main');
+    assert.equal(await git('ls-remote', '--heads', 'origin', 'codex/release-v1.0.1'), '');
+  });
+});
+
+test('cleanupAfterRelease refuses to clean when main has extra commits or working tree is dirty', async () => {
+  await withCleanupSandbox(async ({ project, other, git, gitOther, gitRun }) => {
+    await git('switch', '-c', 'codex/release-v1.0.1');
+    await writeFile(join(project, 'changeset.txt'), 'patch\n');
+    await git('add', 'changeset.txt');
+    await git('commit', '-qm', 'add changeset');
+    const releaseHead = await git('rev-parse', 'HEAD');
+
+    await git('switch', 'main');
+    await writeFile(join(project, 'unrelated.txt'), 'keep me\n');
+    await git('add', 'unrelated.txt');
+    await git('commit', '-qm', 'unrelated commit on main');
+    const localMain = await git('rev-parse', 'main');
+    await git('switch', 'codex/release-v1.0.1');
+
+    await writeFile(join(other, 'package.json'), '{"name":"plasticine-skills","version":"1.0.1"}\n');
+    await gitOther('add', 'package.json');
+    await gitOther('commit', '-qm', 'chore: 发布 v1.0.1');
+    await gitOther('push', '-q', 'origin', 'main');
+
+    await assert.rejects(() => cleanupAfterRelease('codex/release-v1.0.1', releaseHead, gitRun), /发布分支之外的提交/);
+    assert.equal(await git('rev-parse', 'main'), localMain);
+    assert.equal(await git('branch', '--show-current'), 'codex/release-v1.0.1');
+
+    await writeFile(join(project, 'dirty.txt'), 'uncommitted\n');
+    await assert.rejects(() => cleanupAfterRelease('codex/release-v1.0.1', releaseHead, gitRun), /工作区不干净/);
+  });
 });
