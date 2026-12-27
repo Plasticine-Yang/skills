@@ -17,5 +17,5 @@
 | --- | --- | --- | --- |
 | **1. 组件底座** | `shadcn/ui`（源码直接进入仓库，完全可控） | 沿用既有组件库；Vue 用 Radix Vue / Reka UI，Svelte 用 Bits UI / Melt UI，静态页可用原生 `<dialog>` + Popover API | `<select>`、`date`、`checkbox`、`radio`、`range` 禁用裸露浏览器默认外观，必须使用组件库或 `appearance: none` 定制；禁止手搓无障碍残缺的浮层 |
 | **2. 主题与变量** | `tweakcn` 思路调试圆角与 OKLCH 配色后沉淀进 `DESIGN.md`，经 `design-tokens.mjs` 输出 CSS 变量 | 直接用 `DESIGN.md` + `design-tokens.mjs export --format css` 驱动 `:root` 变量 | 业务组件源码不裸写散落 hex |
-| **3. 交互与动效** | `motion-primitives`（弹簧阻尼交互原语）；`persuade` 营销页按需局部选用 `react-bits` | 优先原生 CSS View Transitions 与 `animation-timeline: view()`，必要时用框架内置过渡 | 必须支持 `prefers-reduced-motion`；单页非交互入场只编排一次 |
+| **3. 交互与动效** | 三层阶梯：① CSS-first（`--pd-motion-*` 与 View Transitions）；② 弹簧/`layoutId`/`AnimatePresence` 用 `motion/react` 或 `motion-primitives`；③ `motion >= 8` 强编排按需用 GSAP 或 `react-bits` | 优先原生 CSS 过渡、View Transitions 与 `animation-timeline: view()`，必要时用框架内置过渡 | 遵循 [动效编排](motion-choreography.md) 与 `prefers-reduced-motion`；禁 `useState` 驱动每帧动画 |
 | **4. 图标与氛围光影** | `lucide-react` 统一 2px 线性 SVG 图标；高 `variance` 营销首屏按需局部用 `paper-design/shaders` | 同生态单套 SVG 图标（如 `lucide` / `lucide-vue-next`）；氛围背景用轻量 CSS 径向渐变 | 禁止 Emoji 充当 UI 图标；`operate` 后台禁用重型 WebGL 背景 Shader |

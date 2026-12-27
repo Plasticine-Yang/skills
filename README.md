@@ -30,7 +30,7 @@ npx skills@latest add Plasticine-Yang/skills --list
 
 仅允许用户手动触发：Claude Code 使用 `/plasticine-design`（frontmatter 设置 `disable-model-invocation: true`）；Codex 显式选择 skill 或输入 `$plasticine-design`（`agents/openai.yaml` 设置 `policy.allow_implicit_invocation: false`）。
 
-主 `SKILL.md` 保持在 160 行以内作为薄路由，采用“6 意图按需加载 + 全 UI 编前必读 `anti-slop.md`”两层模型，并将精修调档拆分为纯 5 动作的 `refine-modes.md`；前端组件、动效与图标按项目技术栈路由推荐，不将第三方组件库打包进技能。
+主 `SKILL.md` 保持在 160 行以内作为薄路由，采用“6 意图按需加载 + 全 UI 编前必读 `anti-slop.md`”两层模型，并将精修调档拆分为 6 动作的 `refine-modes.md`（含专项补动效的 `animate`）与独立 `motion-choreography.md`；前端组件、动效与图标按项目技术栈路由推荐，不将第三方组件库打包进技能。
 
 随 skill 分发三个零外部依赖的 Node.js 22+ 脚本：
 

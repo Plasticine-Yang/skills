@@ -729,6 +729,44 @@ function buildAuditExpression(targetWidth, { thesisSelector = null, actionSelect
 
   const hiddenRatio = totalChars > 0 ? Number((hiddenChars / totalChars).toFixed(2)) : 0;
 
+  // Motion signals snapshot (read-only)
+  let transitionElements = 0;
+  let keyframeElements = 0;
+  const hasPositiveDuration = (raw) => String(raw || '').split(',').some((d) => parseFloat(d) > 0);
+  for (const el of document.body ? document.body.querySelectorAll('*') : []) {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    if (cs.transitionProperty && cs.transitionProperty !== 'none' && hasPositiveDuration(cs.transitionDuration)) {
+      transitionElements++;
+    }
+    if (cs.animationName && cs.animationName !== 'none' && hasPositiveDuration(cs.animationDuration)) {
+      keyframeElements++;
+    }
+  }
+  const anims = typeof document.getAnimations === 'function' ? document.getAnimations() : [];
+  const activeAnimations = anims.length;
+  const infiniteAnimations = anims.filter((a) => {
+    try { return a.effect?.getTiming?.().iterations === Infinity; } catch { return false; }
+  }).length;
+  let hasReducedMotionRule = false;
+  const scanRules = (rules) => {
+    for (const rule of rules || []) {
+      const cond = rule.conditionText || rule.media?.mediaText || '';
+      if (typeof cond === 'string' && cond.includes('prefers-reduced-motion')) {
+        hasReducedMotionRule = true;
+        return;
+      }
+      if (rule.cssRules) {
+        scanRules(rule.cssRules);
+        if (hasReducedMotionRule) return;
+      }
+    }
+  };
+  for (const sheet of document.styleSheets || []) {
+    try { scanRules(sheet.cssRules); } catch { /* cross-origin stylesheet */ }
+    if (hasReducedMotionRule) break;
+  }
+
   return {
     title: document.title,
     targetWidth,
@@ -754,6 +792,14 @@ function buildAuditExpression(targetWidth, { thesisSelector = null, actionSelect
       totalChars,
       hiddenRatio,
       suspicious: hiddenChars >= 40 && hiddenRatio >= 0.25,
+    },
+    motionSignals: {
+      hasMotion: transitionElements > 0 || keyframeElements > 0 || activeAnimations > 0,
+      transitionElements,
+      keyframeElements,
+      activeAnimations,
+      infiniteAnimations,
+      hasReducedMotionRule,
     },
     typography: {
       undersizedTextCount,

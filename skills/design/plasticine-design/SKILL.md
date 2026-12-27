@@ -1,6 +1,6 @@
 ---
 name: plasticine-design
-description: 面向前端与界面设计的统一工作流：定调、DESIGN.md 契约、编前反塑料味门禁、精修减法、按栈生态选型与双视口验收。
+description: 面向前端与界面设计的统一工作流：定调、DESIGN.md 契约、动效编排、编前反塑料味门禁、精修减法、按栈生态选型与双视口验收。
 disable-model-invocation: true
 ---
 
@@ -16,7 +16,7 @@ disable-model-invocation: true
 2. **语义变量驱动**：色板、字体、圆角与间距由 `DESIGN.md` 统一输出 CSS 变量（优先 OKLCH）；业务组件内不散落裸写 hex、脱轨字体或散乱圆角。
 3. **减法建立层级与精修边界**：依靠字号比例、留白与栅格对齐区分主次；初版完成后必做视觉减法。**精修保原貌，重做换世界**：`refine` / `polish` 保持既有视觉体系与业务文案，不借机偷换风格；缺少 `DESIGN.md` 不等于绿地，现存代码视觉规范优先于空缺文档。
 4. **语义原生与控件定制**：语义结构（`<button>`、`<a href>`、`<nav>`、`<main>`、`<dialog>`、`<details>`）保持原生 HTML；外观失控的表单选择器（`<select>`、`date`、`time`、`checkbox`、`radio`、`range`）禁止裸露浏览器默认外观，改用组件库或 `appearance: none` 全量定制。全站统一单套线性 SVG 图标，不以 Emoji 充当 UI 图标。
-5. **克制动效与无障碍**：单页非交互入场只编排一次，尊重 `prefers-reduced-motion`；守住 WCAG AA 对比度（正文与按钮字/底 ≥ 4.5:1，大字与非文本控件 ≥ 3:1）、可见 `:focus-visible` 焦点环、44×44px 触控热区与生产边界韧性。
+5. **有目的动效与无障碍**：静止不是默认安全选项。按 `dials.motion` 交付基础触感微反馈（`1–3`）与单次主角编排（`>= 4`），尊重 `prefers-reduced-motion`；守住 WCAG AA 对比度（正文与按钮字/底 ≥ 4.5:1，大字与非文本控件 ≥ 3:1）、可见 `:focus-visible` 焦点环、44×44px 触控热区与生产边界韧性。
 6. **硬证据双门禁验收**：交付前必须实跑静态体检与桌面（`1440x900`）+ 移动（`390x844`）双视口渲染体检（含暗色主题核验，如有 `dark:`），在回报中贴出真实命令输出计数，严禁口头代跑。
 
 ## 1. 嗅探项目并路由意图
@@ -29,11 +29,11 @@ disable-model-invocation: true
 
 | 意图分支 | 适用场景 | 必读参考文档 | `anti-slop.md` |
 | --- | --- | --- | --- |
-| `shape` 新建定调 | 0-to-1 新产品或新页面定调并落地实现 | [契约规范](references/design-md-spec.md)、[模式与拨盘](references/surface-and-dials.md)；方向未定时读 [发散与复刻](references/explore-and-recreate.md) | 编码前必读 |
+| `shape` 新建定调 | 0-to-1 新产品或新页面定调并落地实现 | [契约规范](references/design-md-spec.md)、[模式与拨盘](references/surface-and-dials.md)、[动效编排](references/motion-choreography.md)；方向未定时读 [发散与复刻](references/explore-and-recreate.md) | 编码前必读 |
 | `extract` 逆向抽取 | 已有项目缺 `DESIGN.md` 或导入外部规范 | [契约规范](references/design-md-spec.md) | 跳过（不写 UI） |
 | `recreate` 截图复刻 | 用户给出参考截图或线上站要求 1:1 还原 | [发散与复刻](references/explore-and-recreate.md)、[契约规范](references/design-md-spec.md) | 编码前必读 |
-| `build` 契约开发 | 已有 `DESIGN.md`，新增或修改页面与组件 | 读取项目 `DESIGN.md` 及单页覆写，按需读 [现代 Web 与无障碍](references/modern-web-a11y.md) | 编码前必读 |
-| `refine` 精修减法 | `critique` / `polish` / `distill` / `bolder` / `quieter` | [精修动作模式](references/refine-modes.md) | 编码前必读 |
+| `build` 契约开发 | 已有 `DESIGN.md`，新增或修改页面与组件 | 读取项目 `DESIGN.md` 及单页覆写，按需读 [动效编排](references/motion-choreography.md)、[现代 Web 与无障碍](references/modern-web-a11y.md) | 编码前必读 |
+| `refine` 精修减法 | `critique` / `polish` / `distill` / `bolder` / `quieter` / `animate` | [精修动作模式](references/refine-modes.md)（`animate` 同时读 [动效编排](references/motion-choreography.md)） | 编码前必读 |
 | `audit` 体检验收 | 专项排查视觉溢出、对比度、焦点与响应断点 | [现代 Web 与无障碍](references/modern-web-a11y.md) | 必读核对 |
 
 外置按需参考（仅在对应场景出现时读取）：
@@ -81,7 +81,7 @@ node <skill-dir>/scripts/shoot.mjs <url-or-html-file> --out <temp-dir> --sizes d
 
 - 亲自读取生成的桌面与移动截图及 `report.json`；若未检测到本机 Chromium，按 `shoot.mjs` 降级指引改用环境内浏览器工具完成双视口检查并明确说明。
 
-完成条件：`lint-ui.mjs` 零未解释 `error`；`shoot.mjs` 双视口（及暗色模式）零水平溢出、零对比度不足（`lowContrastCount === 0`）、零断图、零静止隐身卡死（`hiddenAtRest.suspicious === false`）且零控制台报错。
+完成条件：`lint-ui.mjs` 零未解释 `error`；`shoot.mjs` 双视口（及暗色模式）零水平溢出、零对比度不足（`lowContrastCount === 0`）、零断图、零静止隐身卡死（`hiddenAtRest.suspicious === false`）、核对 `motionSignals` 符合 `dials.motion` 预期，且零控制台报错。
 
 ## 4. 硬证据交付回报
 
