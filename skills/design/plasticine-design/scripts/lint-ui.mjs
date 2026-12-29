@@ -5,6 +5,7 @@ import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { basename, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadDesign } from './design-tokens.mjs';
+import { lintCopy } from './copy-rules.mjs';
 
 const SCAN_EXTS = new Set(['.html', '.htm', '.css', '.scss', '.js', '.jsx', '.ts', '.tsx', '.vue', '.svelte', '.astro']);
 const MARKUP_EXTS = new Set(['.html', '.htm', '.jsx', '.tsx', '.vue', '.svelte', '.astro']);
@@ -35,6 +36,8 @@ export const IMMEDIATE_TIER_RULES = new Set([
   'no-raw-hex-in-components',
   'design-system-font',
   'design-system-radius',
+  'no-ai-copy-phrase',
+  'no-vague-cta',
 ]);
 
 function stripCssCommentsPreserveLines(text) {
@@ -999,6 +1002,21 @@ export function lintSource(content, filePath, options = {}) {
         file: filePath,
         line,
         message: 'Avoid heavy WebGL background shaders in operate (workbench) mode.',
+        snippet: snippetAt(text, line),
+      });
+    }
+  }
+
+  // 12. Copy de-AI rules (skipped for stylesheets and token files)
+  if (!isStyle && !isTokenFile) {
+    for (const item of lintCopy(text, { ext, isMarkup, copyConfig: designData?.copy })) {
+      const line = lineNumberAt(text, item.index);
+      addFinding({
+        rule: item.rule,
+        severity: item.severity,
+        file: filePath,
+        line,
+        message: item.message,
         snippet: snippetAt(text, line),
       });
     }

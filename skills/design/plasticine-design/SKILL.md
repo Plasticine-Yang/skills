@@ -23,9 +23,10 @@ disable-model-invocation: true
 
 先检查项目根目录的 `DESIGN.md`、`design/pages/` 与技术栈标识（`package.json`、`tsconfig.json`、`pubspec.yaml`、`*.xcodeproj` 等），绝不预设框架。
 
-**两层加载规则**：
+**加载规则**：
 1. 按唯一主意图只读取下表对应参考文档。
 2. **只要本轮会新建或修改 UI（除纯抽契约的 `extract` 外），编写或修改任何 UI 代码前必须立即读取 [反塑料味底线](references/anti-slop.md)。**
+3. 本轮新写或改写成段界面文案（首屏标题、功能介绍、空态、报错、引导）时，写文案前读取 [文案去 AI 味](references/copy-voice.md)。
 
 | 意图分支 | 适用场景 | 必读参考文档 | `anti-slop.md` |
 | --- | --- | --- | --- |
@@ -33,7 +34,7 @@ disable-model-invocation: true
 | `extract` 逆向抽取 | 已有项目缺 `DESIGN.md` 或导入外部规范 | [契约规范](references/design-md-spec.md) | 跳过（不写 UI） |
 | `recreate` 截图复刻 | 用户给出参考截图或线上站要求 1:1 还原 | [发散与复刻](references/explore-and-recreate.md)、[契约规范](references/design-md-spec.md) | 编码前必读 |
 | `build` 契约开发 | 已有 `DESIGN.md`，新增或修改页面与组件 | 读取项目 `DESIGN.md` 及单页覆写，按需读 [动效编排](references/motion-choreography.md)、[现代 Web 与无障碍](references/modern-web-a11y.md) | 编码前必读 |
-| `refine` 精修减法 | `critique` / `polish` / `distill` / `bolder` / `quieter` / `animate` | [精修动作模式](references/refine-modes.md)（`animate` 同时读 [动效编排](references/motion-choreography.md)） | 编码前必读 |
+| `refine` 精修减法 | `critique` / `polish` / `distill` / `bolder` / `quieter` / `animate` / `clarify` | [精修动作模式](references/refine-modes.md)（`animate` 同时读 [动效编排](references/motion-choreography.md)，`clarify` 同时读 [文案去 AI 味](references/copy-voice.md)） | 编码前必读 |
 | `audit` 体检验收 | 专项排查视觉溢出、对比度、焦点与响应断点 | [现代 Web 与无障碍](references/modern-web-a11y.md) | 必读核对 |
 
 外置按需参考（仅在对应场景出现时读取）：

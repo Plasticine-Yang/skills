@@ -224,6 +224,9 @@ export async function checkPlasticineDesign(skillDir) {
       '<html lang="zh"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>',
       '<body>',
       '  <main>',
+      '    <h1>按项目查看本月 API 用量</h1>',
+      '    <button type="button">导出 CSV</button>',
+      '    <p>上传失败：文件超过 20 MB，请压缩后重新上传。</p>',
       '    <img src="hero.webp" alt="Product preview">',
       '    <button aria-label="Close panel" class="outline-none focus-visible:ring-2"><svg></svg></button>',
       '  </main>',
@@ -243,6 +246,9 @@ export async function checkPlasticineDesign(skillDir) {
     assert(!cleanLint.findings.some((f) => f.rule === 'no-ease-in-ui'), 'ease-in-out must not trigger no-ease-in-ui');
     assert(!cleanLint.findings.some((f) => f.rule === 'no-bounce-easing'), 'subtle overshoot cubic-bezier(0.34, 1.18, 0.64, 1) must not trigger no-bounce-easing');
     assert(!cleanLint.findings.some((f) => f.rule === 'no-global-transition-kill'), 'transition/animation: none !important inside prefers-reduced-motion must be allowed');
+    for (const copyRule of ['no-ai-copy-phrase', 'no-vague-cta', 'no-generic-error', 'no-negative-parallel', 'no-triad-slogan', 'cjk-latin-spacing']) {
+      assert(!cleanLint.findings.some((f) => f.rule === copyRule), `clean fixture should not trigger ${copyRule}: ${JSON.stringify(cleanLint.findings)}`);
+    }
 
     // 5. lint-ui.mjs: defective fixture detects all mechanical rules
     const badDir = join(sandbox, 'bad-app');
@@ -386,6 +392,84 @@ export async function checkPlasticineDesign(skillDir) {
       runScript('scripts/lint-ui.mjs', [twCleanDir, '--design', masterDesign, '--json']).stdout,
     );
     assert.equal(twCleanLint.errors, 0, JSON.stringify(twCleanLint.findings));
+
+    // 5c. lint-ui.mjs: copy de-AI rules, immediate tier, waivers, and DESIGN.md copy contract
+    const copyDir = join(sandbox, 'copy-app');
+    await mkdir(copyDir, { recursive: true });
+    await writeFile(join(copyDir, 'Landing.tsx'), [
+      'const unlockedCount = 0;',
+      "const features = [{ title: 'Seamless sync for every team', description: '一站式管理你的全部数据' }];",
+      'export function Landing() {',
+      '  return (',
+      '    <main>',
+      '      <h1>重新定义团队协作</h1>',
+      '      <p>不只是工具，更是你的伙伴。</p>',
+      '      <p>更快、更稳、更智能</p>',
+      '      <a href="/signup">立即开始 →</a>',
+      '      {/* pd-disable-next-line no-vague-cta: fixture waiver */}',
+      '      <button type="button">Learn more</button>',
+      '      <p>出错了，请稍后再试</p>',
+      '      <p>支持Markdown导出</p>',
+      '      <p>黑科技加持</p>',
+      '      {/* 赋能 只出现在注释里 */}',
+      '      <input placeholder="Unlock your potential" />',
+      '    </main>',
+      '  );',
+      '}',
+      '',
+    ].join('\n'));
+
+    const copyLint = JSON.parse(runScript('scripts/lint-ui.mjs', [copyDir, '--json']).stdout);
+    const copyRulesHit = new Set(copyLint.findings.map((f) => f.rule));
+    for (const expectedCopyRule of [
+      'no-ai-copy-phrase',
+      'no-vague-cta',
+      'no-generic-error',
+      'no-negative-parallel',
+      'no-triad-slogan',
+      'cjk-latin-spacing',
+    ]) {
+      assert(copyRulesHit.has(expectedCopyRule), `Expected copy rule "${expectedCopyRule}" to fire; got: ${[...copyRulesHit].join(', ')}`);
+    }
+    const vagueCtaHits = copyLint.findings.filter((f) => f.rule === 'no-vague-cta');
+    assert.equal(vagueCtaHits.length, 1, `Expected exactly 1 no-vague-cta (Learn more waived), got: ${JSON.stringify(vagueCtaHits)}`);
+    assert(!copyLint.findings.some((f) => f.message.includes('赋能')), 'Comment-only 赋能 must not trigger copy rule');
+    const unlockHits = copyLint.findings.filter((f) => f.rule === 'no-ai-copy-phrase' && /unlock/i.test(f.message));
+    assert.equal(unlockHits.length, 1, `Expected exactly 1 unlock hit (not unlockedCount identifier), got: ${JSON.stringify(unlockHits)}`);
+    for (const expectedPhrase of ['Seamless', '一站式', '重新定义']) {
+      assert(
+        copyLint.findings.some((f) => f.rule === 'no-ai-copy-phrase' && f.message.includes(expectedPhrase)),
+        `Expected no-ai-copy-phrase to flag "${expectedPhrase}": ${JSON.stringify(copyLint.findings)}`,
+      );
+    }
+
+    const copyImmLint = JSON.parse(runScript('scripts/lint-ui.mjs', [copyDir, '--tier', 'immediate', '--json']).stdout);
+    assert(copyImmLint.findings.some((f) => f.rule === 'no-ai-copy-phrase'), 'immediate tier should include no-ai-copy-phrase');
+    assert(!copyImmLint.findings.some((f) => f.rule === 'no-generic-error'), 'immediate tier should exclude no-generic-error');
+
+    const copyDesignPath = join(sandbox, 'copy-DESIGN.md');
+    await writeFile(
+      copyDesignPath,
+      (await readFile(masterDesign, 'utf8')).replace(/copy:[\s\S]*?(?=\n---)/, 'copy:\n  voice: [直接, 精确, 克制]\n  banned: [黑科技]\n  allowed: [一站式]'),
+    );
+    const copyDesignVal = JSON.parse(runScript('scripts/design-tokens.mjs', ['validate', copyDesignPath, '--json']).stdout);
+    assert.equal(copyDesignVal.valid, true, `copy-DESIGN.md failed validation: ${copyDesignVal.errors.join('; ')}`);
+    assert.deepEqual(copyDesignVal.warnings, [], `copy-DESIGN.md emitted warnings: ${copyDesignVal.warnings.join('; ')}`);
+
+    const copyContractLint = await lintMod.lintTargets([copyDir], { designPath: copyDesignPath, cwd: sandbox });
+    assert(!copyContractLint.findings.some((f) => f.message.includes('一站式')), 'copy.allowed should suppress 一站式');
+    assert(copyContractLint.findings.some((f) => f.rule === 'no-ai-copy-phrase' && f.message.includes('黑科技')), 'copy.banned should flag 黑科技');
+
+    const badCopyDesignPath = join(sandbox, 'bad-copy-DESIGN.md');
+    await writeFile(
+      badCopyDesignPath,
+      (await readFile(masterDesign, 'utf8')).replace(/copy:[\s\S]*?(?=\n---)/, 'copy:\n  banned: oops'),
+    );
+    const badCopyVal = JSON.parse(runScript('scripts/design-tokens.mjs', ['validate', badCopyDesignPath, '--json'], { expectStatus: 1 }).stdout);
+    assert(
+      badCopyVal.errors.some((e) => e.includes('copy.banned must be a list of strings')),
+      `Expected copy.banned validation error, got: ${JSON.stringify(badCopyVal.errors)}`,
+    );
 
     // 6. lint-ui.mjs: allow list in DESIGN.md suppresses exempted rule
     const exemptDesign = join(sandbox, 'exempt-DESIGN.md');
