@@ -1,5 +1,11 @@
 # plasticine-skills
 
+## 1.2.4
+
+### Patch Changes
+
+- [#45](https://github.com/Plasticine-Yang/skills/pull/45) [`9f71df0`](https://github.com/Plasticine-Yang/skills/commit/9f71df0fd75d02b750276281e48d93381787d385) Thanks [@Plasticine-Yang](https://github.com/Plasticine-Yang)! - plasticine-design 新增文案去 AI 味：copy-voice 参考文档、DESIGN.md copy 契约、clarify 精修模式与 6 条 lint 文案规则
+
 ## 1.2.3
 
 ### Patch Changes
