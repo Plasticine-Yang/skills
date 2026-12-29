@@ -484,6 +484,22 @@ export function validateDesign(data, body = '') {
     errors.push('allow must be a list of lint rule IDs');
   }
 
+  if (data.copy !== undefined) {
+    const knownCopyKeys = new Set(['voice', 'banned', 'allowed']);
+    if (!data.copy || typeof data.copy !== 'object' || Array.isArray(data.copy)) {
+      errors.push('copy must be a mapping with optional voice, banned, allowed lists');
+    } else {
+      for (const [k, v] of Object.entries(data.copy)) {
+        if (!knownCopyKeys.has(k)) {
+          warnings.push(`copy.${k} is not a known key (expected voice, banned, allowed)`);
+        }
+        if (!Array.isArray(v) || !v.every((item) => typeof item === 'string' && item.trim().length > 0)) {
+          errors.push(`copy.${k} must be a list of strings`);
+        }
+      }
+    }
+  }
+
   if (!body || body.trim().length < 20) {
     warnings.push('Markdown body is short or empty; document Visual North Star and anti-slop redlines below frontmatter');
   }
@@ -644,8 +660,15 @@ function formatYamlValue(value) {
   return JSON.stringify(String(value));
 }
 
+const DEFAULT_COPY_VOICE = {
+  operate: ['直接', '精确', '克制'],
+  persuade: ['具体', '可信', '有温度'],
+  read: ['清晰', '平实', '克制'],
+};
+
 function renderPresetYaml(mode, name) {
   const preset = MODE_PRESETS[mode];
+  const voice = DEFAULT_COPY_VOICE[mode] ?? DEFAULT_COPY_VOICE.operate;
   const lines = [
     '---',
     'schema: plasticine-design/v1',
@@ -665,6 +688,10 @@ function renderPresetYaml(mode, name) {
     ...Object.entries(preset.radius).map(([k, v]) => `  ${k}: ${formatYamlValue(v)}`),
     'motion:',
     ...Object.entries(preset.motion).map(([k, v]) => `  ${k}: ${formatYamlValue(v)}`),
+    'copy:',
+    `  voice: [${voice.join(', ')}]`,
+    '  banned: []',
+    '  allowed: []',
     '---',
   ];
   return lines.join('\n');

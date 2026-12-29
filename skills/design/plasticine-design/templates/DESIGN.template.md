@@ -43,6 +43,10 @@ motion:
   base: 220ms
   exit: 100ms
   ease: "cubic-bezier(0.22, 1, 0.36, 1)"
+copy:
+  voice: [直接, 克制, 具体]
+  banned: []
+  allowed: []
 ---
 
 # Visual North Star
@@ -59,6 +63,13 @@ motion:
 - **动效命题（Motion Thesis）**：写清主角时刻（`operate` / `read` 留空）、状态连续性、即时触感与频率预算；消费 `--pd-motion-fast / base / exit / ease`，兑现当前 `mode` 与 `dials.motion` 基线。
 - 图标全站统一使用单套线性 SVG 图标库（默认 2px 线宽），不混用风格，不以 Emoji 充当 UI 图标。
 - 交互控件覆盖 `default` / `hover` / `focus-visible` / `active` / `disabled` 五态，表单校验错误紧贴字段展示。
+
+## Voice & Copy
+
+- **语气三词**：与 `copy.voice` 一致，每个词配一句「是 / 不是」。
+- **术语表**：同一事物只用一个名字。
+- **禁用词**：内置词表由 `no-ai-copy-phrase` 检查；本产品额外禁用词写进 `copy.banned`，确需使用的内置词写进 `copy.allowed`。
+- **微文案职责**：按钮写「动词 + 对象」；报错写哪里失败加下一步；空态写为什么空并给一个动作；缺真实数据时留 `TODO`，不编数字。
 
 ## Anti-Slop Redlines
 

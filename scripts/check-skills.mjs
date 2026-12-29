@@ -28,6 +28,7 @@ const plasticineByteBudgets = {
     'references/modern-web-a11y.md': 7000,
     'references/motion-choreography.md': 6500,
     'references/surface-and-dials.md': 7500,
+    'references/copy-voice.md': 6500,
   },
   intents: {
     shape: {
@@ -57,6 +58,18 @@ const plasticineByteBudgets = {
     audit: {
       loads: ['SKILL.md', 'references/modern-web-a11y.md', 'references/anti-slop.md'],
       max: 22000,
+    },
+    'build-copy': {
+      loads: ['SKILL.md', 'references/anti-slop.md', 'references/modern-web-a11y.md', 'references/copy-voice.md'],
+      max: 28000,
+    },
+    'refine-clarify': {
+      loads: ['SKILL.md', 'references/refine-modes.md', 'references/copy-voice.md', 'references/anti-slop.md'],
+      max: 26000,
+    },
+    'shape-copy': {
+      loads: ['SKILL.md', 'references/design-md-spec.md', 'references/surface-and-dials.md', 'references/motion-choreography.md', 'references/anti-slop.md', 'references/copy-voice.md'],
+      max: 40500,
     },
   },
 };
